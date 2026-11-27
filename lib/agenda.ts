@@ -5,10 +5,10 @@ export type Activity = 'yoga' | 'pilates' | 'functional' | 'pt';
 export type Slot = { id: string; starts_at: string; duration_min: number; location: string; title: string | null; capacity: number; taken?: number; waiting?: number; activity?: Activity };
 
 export const ACTIVITIES: { key: Activity; label: string; color: string; capacity: number; duration: number }[] = [
-  { key: 'yoga', label: 'Yoga', color: '#8B7CF6', capacity: 6, duration: 45 },
-  { key: 'pilates', label: 'Pilates', color: '#3DDC84', capacity: 6, duration: 45 },
-  { key: 'functional', label: 'Functional training', color: '#E04FD7', capacity: 6, duration: 45 },
-  { key: 'pt', label: 'Personal training', color: '#498AC9', capacity: 1, duration: 45 },
+  { key: 'yoga', label: 'Yoga', color: '#6B4E9B', capacity: 6, duration: 45 },
+  { key: 'pilates', label: 'Pilates', color: '#166534', capacity: 6, duration: 45 },
+  { key: 'functional', label: 'Functional training', color: '#0B7285', capacity: 6, duration: 45 },
+  { key: 'pt', label: 'Personal training', color: '#2D557C', capacity: 1, duration: 45 },
 ];
 export const activityOf = (a?: string | null) => ACTIVITIES.find((x) => x.key === a) ?? ACTIVITIES[3];
 
