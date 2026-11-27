@@ -1,0 +1,149 @@
+import { withUnlock } from '../../components/Locked';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Linking, Pressable, View } from 'react-native';
+import { Text, dl } from '../../lib/i18n';
+import { asymmetry } from '../../components/KinventCard';
+import { BiodyProgress } from '../../components/BiodyProgress';
+import { Body, Card, Chip, Label, Loading, Row, Screen, Title } from '../../components/ui';
+import { SelfMeasures } from '../../components/SelfMeasures';
+import type { Frequency } from '../../lib/measures';
+import { useAuth } from '../../lib/auth';
+import { supabase } from '../../lib/supabase';
+import { colors, fonts } from '../../lib/theme';
+
+type Metric = {
+  measured_on: string;
+  weight_kg: number | null;
+  fat_pct: number | null;
+  fat_kg: number | null;
+  fat_ref_pct: number | null;
+  muscle_kg: number | null;
+  muscle_ref_kg: number | null;
+  water_l: number | null;
+  healthy_weight_kg: number | null;
+};
+type Test = { id: string; tested_on: string; test_type: string; metric: string | null; left_value: number | null; right_value: number | null; value: number | null; unit: string | null };
+type Doc = { id: string; title: string; kind: string; storage_path: string; created_at: string };
+type Prof = { start_weight_kg: number | null; target_weight_kg: number | null };
+
+
+function ProgresInner() {
+  const { session } = useAuth();
+  const uid = session?.user.id;
+  const [metrics, setMetrics] = useState<Metric[] | null>(null);
+  const [tests, setTests] = useState<Test[]>([]);
+  const [docs, setDocs] = useState<Doc[]>([]);
+  const [prof, setProf] = useState<Prof | null>(null);
+  const [stats, setStats] = useState<{ sessions: number; weeks: number } | null>(null);
+  const { profile } = useAuth();
+  const freq = (profile?.measure_frequency ?? 'none') as Frequency;
+  const [tab, setTab] = useState<'bilans' | 'mesures'>(freq !== 'none' ? 'mesures' : 'bilans');
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!uid) return;
+      (async () => {
+        const [m, t, d, p] = await Promise.all([
+          supabase.from('body_metrics').select('*').eq('client_id', uid).order('measured_on'),
+          supabase.from('kinvent_tests').select('*').eq('client_id', uid).order('tested_on', { ascending: false }),
+          supabase.from('documents').select('*').eq('client_id', uid).order('created_at', { ascending: false }),
+          supabase.from('profiles').select('start_weight_kg, target_weight_kg').eq('id', uid).single(),
+        ]);
+        setMetrics((m.data as Metric[]) ?? []);
+        setTests((t.data as Test[]) ?? []);
+        setDocs((d.data as Doc[]) ?? []);
+        setProf(p.data as Prof);
+        // Séances réalisées et semaines complètes
+        const { data: logs } = await supabase.from('workout_logs').select('workout_id').eq('client_id', uid).eq('completed', true);
+        const done = new Set((logs ?? []).map((l) => l.workout_id));
+        const { data: prog } = await supabase.from('programs').select('id').eq('client_id', uid).eq('active', true).limit(1).maybeSingle();
+        let weeks = 0;
+        if (prog) {
+          const { data: ws } = await supabase.from('workouts').select('id, week').eq('program_id', prog.id);
+          const byWeek = new Map<number, string[]>();
+          (ws ?? []).forEach((w) => byWeek.set(w.week, [...(byWeek.get(w.week) ?? []), w.id]));
+          weeks = [...byWeek.values()].filter((ids) => ids.length > 0 && ids.every((id) => done.has(id))).length;
+        }
+        setStats({ sessions: (logs ?? []).length, weeks });
+      })();
+    }, [uid])
+  );
+
+  async function openDoc(d: Doc) {
+    const { data } = await supabase.storage.from('documents').createSignedUrl(d.storage_path, 3600);
+    if (data?.signedUrl) Linking.openURL(data.signedUrl);
+  }
+
+  if (metrics === null) return <Screen><Loading /></Screen>;
+  // Dernier test par type pour l'affichage client
+  const latestTests = tests.filter((t, i) => tests.findIndex((x) => x.test_type === t.test_type && x.metric === t.metric) === i);
+
+  return (
+    <Screen>
+      <Title accent="Mesurés.">Mes progrès.</Title>
+      <Row style={{ gap: 6 }}>
+        <Chip label="Bilans & séances" active={tab === 'bilans'} onPress={() => setTab('bilans')} />
+        <Chip label="Mes mesures" active={tab === 'mesures'} onPress={() => setTab('mesures')} />
+      </Row>
+
+      {tab === 'mesures' && uid ? (
+        <SelfMeasures clientId={uid} frequency={freq} tape={profile?.measure_tape !== false} />
+      ) : (
+      <>
+
+      {stats ? (
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          <Card style={{ flex: 1, alignItems: 'center' }}>
+            <Text style={{ fontFamily: fonts.head, color: colors.orange, fontSize: 40 }}>{stats.sessions}</Text>
+            <Body muted style={{ textAlign: 'center' }}>séances réalisées</Body>
+          </Card>
+          <Card style={{ flex: 1, alignItems: 'center' }}>
+            <Text style={{ fontFamily: fonts.head, color: colors.blueText, fontSize: 40 }}>{stats.weeks}</Text>
+            <Body muted style={{ textAlign: 'center' }}>semaines complètes à 100 %</Body>
+          </Card>
+        </View>
+      ) : null}
+
+      {uid ? <BiodyProgress clientId={uid} startWeight={prof?.start_weight_kg} targetWeight={prof?.target_weight_kg} /> : null}
+
+      {latestTests.length > 0 ? (
+        <Card>
+          <Label>Tests Kinvent</Label>
+          {latestTests.map((t) => {
+            const a = asymmetry(t.left_value, t.right_value);
+            return (
+              <View key={t.id} style={{ paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line, gap: 2 }}>
+                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 15 }}>
+                  {t.test_type}
+                  {t.metric ? ` · ${t.metric}` : ''}
+                </Text>
+                <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 14 }}>
+                  {t.value != null
+                    ? `${t.value} ${t.unit ?? ''}`
+                    : `Gauche ${t.left_value ?? '—'} · Droite ${t.right_value ?? '—'} ${t.unit ?? ''}${a != null ? ` · asymétrie ${a} %` : ''}`}
+                  {'  '}· {new Date(t.tested_on + 'T00:00:00').toLocaleDateString(dl())}
+                </Text>
+              </View>
+            );
+          })}
+        </Card>
+      ) : null}
+
+      {docs.length > 0 ? (
+        <Card>
+          <Label>Mes bilans (PDF)</Label>
+          {docs.map((d) => (
+            <Pressable key={d.id} accessibilityRole="link" onPress={() => openDoc(d)} style={{ minHeight: 44, justifyContent: 'center', borderTopWidth: 1, borderTopColor: colors.line }}>
+              <Text style={{ fontFamily: fonts.bodyBold, color: colors.blueText, fontSize: 15 }}>📄 {d.title}</Text>
+            </Pressable>
+          ))}
+        </Card>
+      ) : null}
+      </>
+      )}
+    </Screen>
+  );
+}
+
+export default withUnlock(ProgresInner, 'Mes progrès.');

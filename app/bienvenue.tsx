@@ -1,0 +1,149 @@
+import { useRouter } from 'expo-router';
+import { useEffect, useRef } from 'react';
+import { Animated, Easing, Image, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LangSwitch } from '../components/LangSwitch';
+import { markWelcomed } from '../lib/welcome';
+import { useAuth } from '../lib/auth';
+import { Text, t } from '../lib/i18n';
+import { colors, fonts, radius } from '../lib/theme';
+
+// Page d'accueil affichée à chaque lancement : logo, offre HMT, et un grand bouton pour réserver.
+const OFFERS = [
+  { icon: '🏋️', color: colors.blue, title: 'Personal training', text: 'Une séance 100 % pour toi avec Eric, au Studio Nations, au Studio Versoix ou en visio.', price: '150 CHF la séance' },
+  { icon: '🧘', color: '#8B7CF6', title: 'Yoga · Pilates · Functional training', text: 'Small groups de 6 personnes maximum, 45 minutes, au Studio Versoix.', price: 'dès 35 CHF le cours' },
+  { icon: '📱', color: colors.orange, title: 'Coaching en ligne', text: 'Programme sur mesure dans l’app, plan alimentaire, suivi et messagerie avec ton coach.', price: '300 CHF / mois' },
+  { icon: '📊', color: '#3DDC84', title: 'Bilans & suivi', text: 'Bilans Biody, mensurations et progrès suivis dans l’app, semaine après semaine.', price: 'inclus dans ton suivi' },
+];
+const POINTS = ['Réservation en 2 clics', 'Cartes 5 ou 10 cours', 'Annulation gratuite jusqu’à 24 h avant'];
+
+function useEntrance(delay: number) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(v, { toValue: 1, duration: 600, delay, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, []);
+  return { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] };
+}
+
+function Appear({ delay, children }: { delay: number; children: React.ReactNode }) {
+  return <Animated.View style={useEntrance(delay)}>{children}</Animated.View>;
+}
+
+export default function Bienvenue() {
+  const router = useRouter();
+  const { session } = useAuth();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const logo = Math.min(width * 0.62, 300);
+
+  const scale = useRef(new Animated.Value(0.6)).current;
+  const fade = useRef(new Animated.Value(0)).current;
+  const spin = useRef(new Animated.Value(0)).current;
+  const pulse = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.spring(scale, { toValue: 1, friction: 5, tension: 60, useNativeDriver: true }),
+      Animated.timing(fade, { toValue: 1, duration: 700, useNativeDriver: true }),
+      Animated.timing(spin, { toValue: 1, duration: 1100, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+    ]).start();
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1.06, duration: 750, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 1, duration: 750, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      ])
+    ).start();
+  }, []);
+
+  function go() {
+    markWelcomed();
+    router.replace(session ? '/reserver' : '/login');
+  }
+  function skip() {
+    markWelcomed();
+    router.replace(session ? '/' : '/login');
+  }
+
+  const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['-25deg', '0deg'] });
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      {/* Halos de couleur en fond */}
+      <View pointerEvents="none" style={{ position: 'absolute', top: -120, left: -100, width: 320, height: 320, borderRadius: 160, backgroundColor: colors.tintBlue }} />
+      <View pointerEvents="none" style={{ position: 'absolute', top: 260, right: -140, width: 300, height: 300, borderRadius: 150, backgroundColor: colors.tintOrange }} />
+
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 130, paddingHorizontal: 20, alignItems: 'center', gap: 22 }}>
+        <View style={{ alignSelf: 'center', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', maxWidth: 560, width: '100%' }}>
+          <LangSwitch />
+          <Pressable accessibilityRole="button" onPress={skip} hitSlop={12}>
+            <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 14 }}>{t('Passer')} ›</Text>
+          </Pressable>
+        </View>
+
+        <Animated.View style={{ opacity: fade, transform: [{ scale }, { rotate }] }}>
+          <Image source={require('../assets/logo-large.png')} style={{ width: logo, height: logo }} resizeMode="contain" accessibilityLabel="Health & Mobility Training" />
+        </Animated.View>
+
+        <Appear delay={350}>
+          <View style={{ alignItems: 'center', gap: 8, maxWidth: 520 }}>
+            <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 30, textAlign: 'center', lineHeight: 36 }}>
+              {t('Bouge mieux.')} <Text style={{ color: colors.orange }}>{t('Vis plus fort.')}</Text>
+            </Text>
+            <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, textAlign: 'center', lineHeight: 23 }}>
+              {t('Personal training, small groups et coaching en ligne à Genève et Versoix. Ton prochain entraînement t’attend.')}
+            </Text>
+          </View>
+        </Appear>
+
+        <View style={{ width: '100%', maxWidth: 560, gap: 12 }}>
+          {OFFERS.map((o, i) => (
+            <Appear key={o.title} delay={550 + i * 140}>
+              <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, borderLeftWidth: 4, borderLeftColor: o.color, padding: 14 }}>
+                <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontSize: 24 }}>{o.icon}</Text>
+                </View>
+                <View style={{ flex: 1, gap: 3 }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{t(o.title)}</Text>
+                  <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 14, lineHeight: 19 }}>{t(o.text)}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: o.color === colors.blue ? colors.blueText : o.color, fontSize: 13 }}>{t(o.price)}</Text>
+                </View>
+              </View>
+            </Appear>
+          ))}
+        </View>
+
+        <Appear delay={550 + OFFERS.length * 140}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, maxWidth: 560 }}>
+            {POINTS.map((p) => (
+              <View key={p} style={{ paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.tintBlue }}>
+                <Text style={{ fontFamily: fonts.body, color: colors.blueText, fontSize: 13 }}>✓ {t(p)}</Text>
+              </View>
+            ))}
+          </View>
+        </Appear>
+
+        <Appear delay={700 + OFFERS.length * 140}>
+          <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 13, textAlign: 'center' }}>
+            📍 Studio Nations · Genève   ·   📍 Studio Versoix
+          </Text>
+        </Appear>
+      </ScrollView>
+
+      {/* Bouton d'action fixe en bas de l'écran */}
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 14, paddingBottom: insets.bottom + 18, backgroundColor: 'rgba(10,14,26,0.94)', borderTopWidth: 1, borderTopColor: colors.line, alignItems: 'center' }}>
+        <Animated.View style={{ width: '100%', maxWidth: 560, transform: [{ scale: pulse }] }}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={go}
+            style={({ pressed }) => ({ backgroundColor: colors.orange, borderRadius: radius.button, paddingVertical: 18, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}
+          >
+            <Text style={{ fontFamily: fonts.bodyBold, color: colors.onOrange, fontSize: 18, letterSpacing: 1 }}>{t('Allons-y, c’est parti !')} 🚀</Text>
+          </Pressable>
+        </Animated.View>
+        <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12, marginTop: 8 }}>
+          {session ? t('Réserve ta prochaine séance maintenant') : t('Crée ton compte ou connecte-toi pour réserver')}
+        </Text>
+      </View>
+    </View>
+  );
+}

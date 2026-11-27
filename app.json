@@ -1,25 +1,60 @@
 {
   "expo": {
-    "name": "hmt-coaching-app",
-    "slug": "hmt-coaching-app",
-    "version": "1.0.0",
+    "name": "HMT Coaching",
+    "slug": "hmt-coaching",
+    "owner": "hmt-coaching",
+    "version": "0.1.0",
+    "scheme": "hmtcoaching",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0A0E1A",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0A0E1A"
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "ch.healthandmobilitytraining.coaching"
     },
     "android": {
+      "package": "ch.healthandmobilitytraining.coaching",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0A0E1A",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false
+      }
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "name": "HMT Coaching",
+      "shortName": "HMT",
+      "themeColor": "#0A0E1A",
+      "backgroundColor": "#0A0E1A",
+      "display": "standalone",
+      "lang": "fr"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-audio"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "820781a9-a790-476c-926f-00e3b27dfe12"
+      },
+      "supabaseUrl": "https://mspohtleqhhgfscosobf.supabase.co",
+      "supabasePublishableKey": "sb_publishable_UE68Sm4Fm-v_w-3InsaNSw_AjXJt9sV",
+      "coachWhatsApp": "41767276415",
+      "bookingUrl": "https://sport.nubapp.com/web/setApplication.php?id_application=33332692"
     }
   }
 }
