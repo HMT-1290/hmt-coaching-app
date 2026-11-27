@@ -10,10 +10,10 @@ import { colors, fonts, radius } from '../lib/theme';
 
 // Page d'accueil affichée à chaque lancement : logo, offre HMT, et un grand bouton pour réserver.
 const OFFERS = [
-  { icon: '🏋️', color: colors.blue, title: 'Personal training', text: 'Une séance 100 % pour toi avec Eric, au Studio Nations, au Studio Versoix ou en visio.', price: '150 CHF la séance' },
-  { icon: '🧘', color: '#5B21B6', title: 'Yoga · Pilates · Functional training', text: 'Small groups de 6 personnes maximum, 45 minutes, au Studio Versoix.', price: 'dès 35 CHF le cours' },
-  { icon: '📱', color: colors.orange, title: 'Coaching en ligne', text: 'Programme sur mesure dans l’app, plan alimentaire, suivi et messagerie avec ton coach.', price: '300 CHF / mois' },
-  { icon: '📊', color: '#3DDC84', title: 'Bilans & suivi', text: 'Bilans Biody, mensurations et progrès suivis dans l’app, semaine après semaine.', price: 'inclus dans ton suivi' },
+  { icon: '🏋️', color: colors.brand, title: 'Personal training', text: 'Une séance 100 % pour toi avec Eric, au Studio Nations, au Studio Versoix ou en visio.', price: '150 CHF la séance' },
+  { icon: '🧘', color: colors.brandSoft, title: 'Yoga · Pilates · Functional training', text: 'Small groups de 6 personnes maximum, 45 minutes, au Studio Versoix.', price: 'dès 35 CHF le cours' },
+  { icon: '📱', color: '#0B7285', title: 'Coaching en ligne', text: 'Programme sur mesure dans l’app, plan alimentaire, suivi et messagerie avec ton coach.', price: '300 CHF / mois' },
+  { icon: '📊', color: colors.bronze, title: 'Bilans & suivi', text: 'Bilans Biody, mensurations et progrès suivis dans l’app, semaine après semaine.', price: 'inclus dans ton suivi' },
 ];
 const POINTS = ['Réservation en 2 clics', 'Cartes 5 ou 10 cours', 'Annulation gratuite jusqu’à 24 h avant'];
 
@@ -105,7 +105,7 @@ export default function Bienvenue() {
                 <View style={{ flex: 1, gap: 3 }}>
                   <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{t(o.title)}</Text>
                   <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, lineHeight: 19 }}>{t(o.text)}</Text>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: o.color === colors.blue ? colors.blueText : o.color, fontSize: 16 }}>{t(o.price)}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: o.color, fontSize: 16 }}>{t(o.price)}</Text>
                 </View>
               </View>
             </Appear>
