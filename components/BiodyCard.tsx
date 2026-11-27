@@ -222,7 +222,10 @@ export default function BiodyCard({ clientId, goal: initialGoal, onSaved }: { cl
             {row('Masse musculaire squelettique', fmt(values.muscle_kg, 'kg'), fmt(values.muscle_ref_kg, 'kg'))}
             {row('Masse maigre', fmt(values.fat_free_kg, 'kg'))}
             {row('Eau totale', fmt(values.water_l, 'L'))}
-            {row('Métabolisme de base', fmt(values.bmr_kcal, 'kcal', 0))}
+            {row('Métabolisme de base (Biody)', fmt(values.bmr_kcal, 'kcal', 0))}
+            {targets?.energy.bmr_lean_kcal != null
+              ? row('Métabolisme de base (masse maigre)', fmt(targets.energy.bmr_lean_kcal, 'kcal', 0))
+              : null}
             {row(`Dépense énergétique${values.activity ? ` (activité ${values.activity.toLowerCase()})` : ''}`, fmt(values.tdee_kcal, 'kcal', 0))}
           </View>
 

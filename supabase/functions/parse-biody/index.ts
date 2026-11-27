@@ -123,7 +123,73 @@ type MacroTargets = {
   carbs_g: number;
   healthy_weight_kg: number | null; // poids correspondant au % de masse grasse de référence
   notes: string[];
+  energy: Energy;
 };
+
+// --- Copie conforme de lib/biody.ts : les deux doivent rester identiques. ---
+
+/** Katch-McArdle : 370 + 21,6 × masse maigre mesurée. Voir lib/biody.ts pour le pourquoi. */
+function bmrFromLeanMass(fatFreeKg: number): number {
+  return Math.round(370 + 21.6 * fatFreeKg);
+}
+
+const ACTIVITY_FACTORS: { match: RegExp; factor: number; label: string }[] = [
+  { match: /tr[èe]s\s*(intense|[ée]lev)/i, factor: 1.725, label: "très intense" },
+  { match: /intense|[ée]lev/i, factor: 1.55, label: "intense" },
+  { match: /mod[ée]r/i, factor: 1.375, label: "modérée" },
+  { match: /l[ée]g[èe]r|faible|basse/i, factor: 1.2, label: "légère" },
+  { match: /s[ée]dentaire|aucune/i, factor: 1.1, label: "sédentaire" },
+];
+
+function activityFactor(activity: string | null): { factor: number; label: string } {
+  const hit = activity ? ACTIVITY_FACTORS.find((a) => a.match.test(activity)) : undefined;
+  return hit ? { factor: hit.factor, label: hit.label } : { factor: 1.375, label: "modérée (par défaut)" };
+}
+
+type EnergySource = "biody" | "masse maigre" | "aucune";
+
+type Energy = {
+  bmr_kcal: number | null;
+  bmr_source: EnergySource;
+  bmr_lean_kcal: number | null;
+  bmr_gap_pct: number | null;
+  tdee_kcal: number | null;
+  tdee_source: EnergySource;
+  activity_label: string;
+  notes: string[];
+};
+
+function computeEnergy(v: BiodyValues): Energy {
+  const notes: string[] = [];
+  const { factor, label } = activityFactor(v.activity);
+  const lean = v.fat_free_kg != null && v.fat_free_kg > 0 ? bmrFromLeanMass(v.fat_free_kg) : null;
+
+  let bmr = v.bmr_kcal ?? null;
+  let bmr_source: EnergySource = bmr != null ? "biody" : "aucune";
+  if (bmr == null && lean != null) {
+    bmr = lean;
+    bmr_source = "masse maigre";
+    notes.push("Métabolisme de base absent du bilan : calculé depuis la masse maigre mesurée.");
+  }
+
+  const gap = v.bmr_kcal != null && lean != null ? Math.round(((v.bmr_kcal - lean) / lean) * 100) : null;
+  if (gap != null && Math.abs(gap) >= 10) {
+    notes.push(
+      `Écart de ${gap > 0 ? "+" : ""}${gap} % entre le métabolisme affiché par le Biody (${v.bmr_kcal} kcal) ` +
+        `et celui calculé depuis la masse maigre (${lean} kcal). À regarder avant de fixer les calories.`,
+    );
+  }
+
+  let tdee = v.tdee_kcal ?? null;
+  let tdee_source: EnergySource = tdee != null ? "biody" : "aucune";
+  if (tdee == null && bmr != null) {
+    tdee = Math.round(bmr * factor);
+    tdee_source = "masse maigre";
+    notes.push(`Dépense énergétique absente du bilan : métabolisme × ${factor} (activité ${label}).`);
+  }
+
+  return { bmr_kcal: bmr, bmr_source, bmr_lean_kcal: lean, bmr_gap_pct: gap, tdee_kcal: tdee, tdee_source, activity_label: label, notes };
+}
 
 /**
  * Règles HMT (modifiables par le coach avant validation) :
@@ -134,17 +200,18 @@ type MacroTargets = {
  * - Glucides : le reste.
  */
 function computeTargets(v: BiodyValues, goal: Goal): MacroTargets | null {
-  if (!v.weight_kg || !v.tdee_kcal) return null;
-  const notes: string[] = [];
+  const energy = computeEnergy(v);
+  if (!v.weight_kg || !energy.tdee_kcal) return null;
+  const notes: string[] = [...energy.notes];
   let effectiveGoal = goal;
   if (v.age != null && v.age < 18 && goal === 'loss') {
     effectiveGoal = 'maintain';
     notes.push('Client mineur : pas de déficit calorique, objectif « maintien » appliqué.');
   }
   const factor = effectiveGoal === 'loss' ? 0.8 : effectiveGoal === 'gain' ? 1.1 : 1;
-  let kcal = v.tdee_kcal * factor;
-  if (v.bmr_kcal && kcal < v.bmr_kcal) {
-    kcal = v.bmr_kcal;
+  let kcal = energy.tdee_kcal * factor;
+  if (energy.bmr_kcal && kcal < energy.bmr_kcal) {
+    kcal = energy.bmr_kcal;
     notes.push('Calories relevées au niveau du métabolisme de base.');
   }
   kcal = Math.round(kcal / 10) * 10;
@@ -157,7 +224,7 @@ function computeTargets(v: BiodyValues, goal: Goal): MacroTargets | null {
   const healthy_weight_kg =
     v.fat_free_kg && v.fat_ref_pct ? +(v.fat_free_kg / (1 - v.fat_ref_pct / 100)).toFixed(1) : null;
 
-  return { kcal, protein_g, fat_g, carbs_g, healthy_weight_kg, notes };
+  return { kcal, protein_g, fat_g, carbs_g, healthy_weight_kg, notes, energy };
 }
 
 
