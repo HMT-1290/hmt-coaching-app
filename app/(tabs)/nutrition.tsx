@@ -10,11 +10,40 @@ import { buildDayPlan, dietFrom, MEALS, portionLabel, type Meal, type Targets } 
 import { supabase } from '../../lib/supabase';
 import { colors, fonts } from '../../lib/theme';
 
-type Entry = { id: string; meal: Meal; name: string; grams: number | null; kcal: number | null; protein_g: number | null; carbs_g: number | null; fat_g: number | null };
-type Candidate = { key: string; name: string; per100: { kcal: number; p: number; c: number; f: number }; defaultGrams: number; barcode?: string; source: 'hmt' | 'off' };
+type Entry = {
+  id: string; meal: Meal; name: string; grams: number | null;
+  kcal: number | null; protein_g: number | null; carbs_g: number | null; fat_g: number | null;
+  fibres_g: number | null; calcium_mg: number | null; vit_d_ug: number | null;
+};
+/** Micronutriments suivis : fibres, calcium, vitamine D. Les trois qui comptent après 55 ans. */
+type Micro = { fib?: number; ca?: number; vd?: number };
+type Candidate = {
+  key: string; name: string;
+  per100: { kcal: number; p: number; c: number; f: number } & Micro;
+  defaultGrams: number; barcode?: string; source: 'hmt' | 'off' | 'osav';
+};
+
+/** Proportionne un micronutriment à la quantité pesée. Absent de la source = null, pas zéro. */
+const micro = (v: number | undefined, grams: number) => (v == null ? null : +((v * grams) / 100).toFixed(1));
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const fromFood = (f: Food): Candidate => ({ key: 'hmt-' + f.id, name: f.name, per100: { kcal: f.kcal, p: f.p, c: f.c, f: f.f }, defaultGrams: f.unit?.grams ?? 100, source: 'hmt' });
+
+/** Base suisse des valeurs nutritives (OSAV). Données officielles : elles passent avant tout le reste. */
+type ChRow = {
+  id: string; nom: string; kcal: number | null; proteines_g: number | null; glucides_g: number | null;
+  lipides_g: number | null; fibres_g: number | null; calcium_mg: number | null; vit_d_ug: number | null;
+};
+const fromCh = (r: ChRow): Candidate => ({
+  key: 'osav-' + r.id,
+  name: r.nom,
+  per100: {
+    kcal: Math.round(r.kcal ?? 0), p: r.proteines_g ?? 0, c: r.glucides_g ?? 0, f: r.lipides_g ?? 0,
+    fib: r.fibres_g ?? undefined, ca: r.calcium_mg ?? undefined, vd: r.vit_d_ug ?? undefined,
+  },
+  defaultGrams: 100,
+  source: 'osav',
+});
 
 // Open Food Facts : base collaborative gratuite (produits vendus en Suisse inclus)
 function fromOff(p: Record<string, any>): Candidate | null {
@@ -73,8 +102,11 @@ function NutritionInner() {
 
   const plan = useMemo(() => (targets ? buildDayPlan(targets, diet, day) : []), [targets, diet, day]);
   const eaten = entries.reduce(
-    (s, e) => ({ kcal: s.kcal + (e.kcal ?? 0), p: s.p + (e.protein_g ?? 0), c: s.c + (e.carbs_g ?? 0), f: s.f + (e.fat_g ?? 0) }),
-    { kcal: 0, p: 0, c: 0, f: 0 }
+    (s, e) => ({
+      kcal: s.kcal + (e.kcal ?? 0), p: s.p + (e.protein_g ?? 0), c: s.c + (e.carbs_g ?? 0), f: s.f + (e.fat_g ?? 0),
+      fib: s.fib + (e.fibres_g ?? 0), ca: s.ca + (e.calcium_mg ?? 0), vd: s.vd + (e.vit_d_ug ?? 0),
+    }),
+    { kcal: 0, p: 0, c: 0, f: 0, fib: 0, ca: 0, vd: 0 }
   );
 
   async function insertRows(rows: Omit<Entry, 'id'>[]) {
@@ -91,7 +123,7 @@ function NutritionInner() {
     await insertRows(
       pm.items.map((it) => {
         const m = macrosFor(it.food, it.grams);
-        return { meal, name: it.food.name, grams: it.grams, kcal: m.kcal, protein_g: m.p, carbs_g: m.c, fat_g: m.f };
+        return { meal, name: it.food.name, grams: it.grams, kcal: m.kcal, protein_g: m.p, carbs_g: m.c, fat_g: m.f, fibres_g: null, calcium_mg: null, vit_d_ug: null };
       })
     );
     setMsg({ kind: 'ok', text: `${pm.label} ajouté à ton journal.` });
@@ -155,6 +187,31 @@ function NutritionInner() {
           ))}
         </Card>
       )}
+      {eaten.fib || eaten.ca || eaten.vd ? (
+        <Card>
+          <Label>Ce qu'on surveille aussi</Label>
+          <Row style={{ justifyContent: 'space-between' }}>
+            {[
+              { l: 'Fibres', v: eaten.fib, u: 'g', cible: 30 },
+              { l: 'Calcium', v: eaten.ca, u: 'mg', cible: 1000 },
+              { l: 'Vitamine D', v: eaten.vd, u: 'µg', cible: 20 },
+            ].map((x) => (
+              <View key={x.l} style={{ gap: 4, flexGrow: 1, flexBasis: 90 }}>
+                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 22 }}>
+                  {Math.round(x.v)}
+                  <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{` ${x.u}`}</Text>
+                </Text>
+                <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{`${x.l} · repère ${x.cible} ${x.u}`}</Text>
+              </View>
+            ))}
+          </Row>
+          <Body muted>
+            Comptés seulement sur les aliments issus de la base suisse. Les repères sont des ordres de grandeur pour un adulte,
+            pas une prescription.
+          </Body>
+        </Card>
+      ) : null}
+
       <Notice text={msg?.text ?? null} kind={msg?.kind} />
 
       {MEALS.map((m) => {
@@ -205,7 +262,15 @@ function NutritionInner() {
                 onCancel={() => setAdding(null)}
                 onAdd={async (c, grams) => {
                   const mm = macrosFor(c.per100, grams);
-                  await insertRows([{ meal: m.key, name: c.name, grams, kcal: mm.kcal, protein_g: mm.p, carbs_g: mm.c, fat_g: mm.f }]);
+                  await insertRows([
+                    {
+                      meal: m.key, name: c.name, grams,
+                      kcal: mm.kcal, protein_g: mm.p, carbs_g: mm.c, fat_g: mm.f,
+                      fibres_g: micro(c.per100.fib, grams),
+                      calcium_mg: micro(c.per100.ca, grams),
+                      vit_d_ug: micro(c.per100.vd, grams),
+                    },
+                  ]);
                   setAdding(null);
                 }}
               />
@@ -222,6 +287,7 @@ function NutritionInner() {
 
 function AddFood({ onAdd, onCancel }: { onAdd: (c: Candidate, grams: number) => Promise<void>; onCancel: () => void }) {
   const [q, setQ] = useState('');
+  const [osav, setOsav] = useState<Candidate[]>([]);
   const [off, setOff] = useState<Candidate[]>([]);
   const [searching, setSearching] = useState(false);
   const [sel, setSel] = useState<Candidate | null>(null);
@@ -232,6 +298,26 @@ function AddFood({ onAdd, onCancel }: { onAdd: (c: Candidate, grams: number) => 
   const local = useMemo(() => {
     const s = q.trim().toLowerCase();
     return s ? FOODS.filter((f) => f.name.toLowerCase().includes(s)).slice(0, 5).map(fromFood) : [];
+  }, [q]);
+
+  // Base suisse OSAV : interrogée côté serveur, l'app ne télécharge que ce qu'elle affiche.
+  useEffect(() => {
+    const s = q.trim();
+    if (s.length < 3) return setOsav([]);
+    let annule = false;
+    const id = setTimeout(async () => {
+      const { data } = await supabase
+        .from('foods_ch')
+        .select('id, nom, kcal, proteines_g, glucides_g, lipides_g, fibres_g, calcium_mg, vit_d_ug')
+        .ilike('nom', `%${s}%`)
+        .order('nom')
+        .limit(8);
+      if (!annule) setOsav(((data ?? []) as ChRow[]).map(fromCh));
+    }, 250);
+    return () => {
+      annule = true;
+      clearTimeout(id);
+    };
   }, [q]);
 
   useEffect(() => {
@@ -300,7 +386,9 @@ function AddFood({ onAdd, onCancel }: { onAdd: (c: Candidate, grams: number) => 
     );
   }
 
-  const results = [...local, ...off];
+  // Ordre délibéré : la liste HMT d'abord (portions calées à la main), puis la base
+  // officielle suisse, puis Open Food Facts dont les valeurs sont saisies par le public.
+  const results = [...local, ...osav, ...off];
   return (
     <View style={{ gap: 8 }}>
       <TextInput
@@ -325,11 +413,16 @@ function AddFood({ onAdd, onCancel }: { onAdd: (c: Candidate, grams: number) => 
         >
           <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{c.name}</Text>
           <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
-            {c.per100.kcal} kcal / 100 g · {c.source === 'hmt' ? 'liste HMT' : 'Open Food Facts'}
+            {c.per100.kcal} kcal / 100 g ·{' '}
+            {c.source === 'hmt' ? 'liste HMT' : c.source === 'osav' ? 'base suisse OSAV' : 'Open Food Facts'}
+            {c.per100.fib != null ? ` · ${c.per100.fib} g de fibres` : ''}
           </Text>
         </Pressable>
       ))}
       {q.trim().length >= 3 && !searching && results.length === 0 ? <Body muted>Aucun aliment trouvé.</Body> : null}
+      <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, lineHeight: 24 }}>
+        Valeurs nutritives : Base de données suisse des valeurs nutritives, OSAV. Produits de marque : Open Food Facts.
+      </Text>
       <Row>
         <Chip label="Annuler" onPress={onCancel} />
       </Row>
