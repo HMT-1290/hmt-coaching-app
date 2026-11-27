@@ -21,7 +21,7 @@ function Kpi({ value, label, color = colors.text }: { value: string; label: stri
   return (
     <View style={{ flexGrow: 1, flexBasis: 140, backgroundColor: colors.surface2, borderRadius: 10, padding: 14, gap: 4 }}>
       <Text style={{ fontFamily: fonts.head, color, fontSize: 28 }}>{value}</Text>
-      <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 13 }}>{t(label)}</Text>
+      <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{t(label)}</Text>
     </View>
   );
 }
@@ -30,8 +30,8 @@ function Bar({ label, value, max, color, right }: { label: string; value: number
   return (
     <View style={{ gap: 4 }}>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 14 }}>{t(label)}</Text>
-        <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 13 }}>{right}</Text>
+        <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{t(label)}</Text>
+        <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{right}</Text>
       </Row>
       <View style={{ height: 10, borderRadius: 5, backgroundColor: colors.surface2, overflow: 'hidden' }}>
         <View style={{ width: `${max ? Math.min(100, (value / max) * 100) : 0}%`, height: 10, backgroundColor: color }} />
@@ -155,14 +155,14 @@ export default function Statistiques() {
                   <View style={{ flexDirection: 'row', gap: 3 }}>
                     <View style={{ width: 34 }} />
                     {HOURS.map((h) => (
-                      <Text key={h} style={{ flex: 1, textAlign: 'center', fontFamily: fonts.body, fontSize: 9, color: colors.muted }}>
+                      <Text key={h} style={{ flex: 1, textAlign: 'center', fontFamily: fonts.body, fontSize: 16, color: colors.muted }}>
                         {h}
                       </Text>
                     ))}
                   </View>
                   {DAYS.map((d, di) => (
                     <View key={d} style={{ flexDirection: 'row', gap: 3, alignItems: 'center' }}>
-                      <Text style={{ width: 34, fontFamily: fonts.bodyBold, fontSize: 11, color: colors.muted }}>{t(d)}</Text>
+                      <Text style={{ width: 34, fontFamily: fonts.bodyBold, fontSize: 16, color: colors.muted }}>{t(d)}</Text>
                       {HOURS.map((h) => {
                         const v = st.heat.get(`${di}-${h}`) ?? 0;
                         return (
@@ -203,8 +203,8 @@ export default function Statistiques() {
                 {st.clients.length === 0 ? <Body muted>—</Body> : null}
                 {st.clients.slice(0, 8).map((c, i) => (
                   <Row key={c.name + i} style={{ justifyContent: 'space-between' }}>
-                    <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 14 }}>{`${i + 1}. ${c.name}`}</Text>
-                    <Text style={{ fontFamily: fonts.bodyBold, color: colors.orange, fontSize: 14 }}>{c.n}</Text>
+                    <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 16 }}>{`${i + 1}. ${c.name}`}</Text>
+                    <Text style={{ fontFamily: fonts.bodyBold, color: colors.orange, fontSize: 16 }}>{c.n}</Text>
                   </Row>
                 ))}
               </Card>

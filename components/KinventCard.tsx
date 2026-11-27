@@ -147,7 +147,7 @@ export default function KinventCard({ clientId }: { clientId: string }) {
               <Field label={`Gauche${unit ? ` (${unit})` : ''}`} value={left} onChangeText={setLeft} keyboardType="decimal-pad" />
               <Field label={`Droite${unit ? ` (${unit})` : ''}`} value={right} onChangeText={setRight} keyboardType="decimal-pad" />
               <View style={{ flexGrow: 1, flexBasis: 140, gap: 6 }}>
-                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 14 }}>Asymétrie</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>Asymétrie</Text>
                 <Text style={{ fontFamily: fonts.head, color: colors.orange, fontSize: 26 }}>
                   {asymmetry(num(left), num(right)) != null ? `${fmt(asymmetry(num(left), num(right)))} %` : '—'}
                 </Text>
@@ -179,11 +179,11 @@ export default function KinventCard({ clientId }: { clientId: string }) {
         return (
           <View key={t.id} style={{ padding: 12, borderRadius: 8, backgroundColor: colors.surface2, gap: 4 }}>
             <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-              <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 15, flex: 1 }}>
+              <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17, flex: 1 }}>
                 {t.test_type}
                 {t.metric ? ` · ${t.metric}` : ''}
               </Text>
-              <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 13 }}>{new Date(t.tested_on + 'T00:00:00').toLocaleDateString(dl())}</Text>
+              <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{new Date(t.tested_on + 'T00:00:00').toLocaleDateString(dl())}</Text>
               <Pressable accessibilityRole="button" accessibilityLabel="Supprimer ce test" onPress={() => remove(t.id)} style={{ width: 44, height: 32, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ color: colors.muted }}>✕</Text>
               </Pressable>
@@ -192,7 +192,7 @@ export default function KinventCard({ clientId }: { clientId: string }) {
               <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 22 }}>
                 {fmt(t.value)} {t.unit}
                 {prev?.value != null ? (
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: colors.blueText }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.blueText }}>
                     {'  '}
                     {t.value - prev.value >= 0 ? '+' : ''}
                     {fmt(t.value - prev.value)} vs précédent
@@ -201,12 +201,12 @@ export default function KinventCard({ clientId }: { clientId: string }) {
               </Text>
             ) : (
               <Row style={{ gap: 16 }}>
-                <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 15 }}>
+                <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 17 }}>
                   G <Text style={{ fontFamily: fonts.head, fontSize: 20 }}>{fmt(t.left_value)}</Text> · D{' '}
                   <Text style={{ fontFamily: fonts.head, fontSize: 20 }}>{fmt(t.right_value)}</Text> {t.unit}
                 </Text>
                 {asym != null ? (
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: asym > 15 ? colors.danger : asym > 10 ? colors.orange : '#7DDB9B' }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: asym > 15 ? colors.danger : asym > 10 ? colors.orange : colors.success }}>
                     Asymétrie {fmt(asym)} %
                     {prevAsym != null ? ` (avant ${fmt(prevAsym)} %)` : ''}
                   </Text>
@@ -214,7 +214,7 @@ export default function KinventCard({ clientId }: { clientId: string }) {
               </Row>
             )}
             {t.notes ? <Body muted>{t.notes}</Body> : null}
-            {def2?.lowerIsBetter ? <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12 }}>Pour ce test, une valeur plus basse est meilleure.</Text> : null}
+            {def2?.lowerIsBetter ? <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>Pour ce test, une valeur plus basse est meilleure.</Text> : null}
           </View>
         );
       })}

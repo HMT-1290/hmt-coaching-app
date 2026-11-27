@@ -11,7 +11,7 @@ export function LegalLinks({ prefix }: { prefix?: string }) {
     </Text>
   );
   return (
-    <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12, textAlign: 'center', lineHeight: 18 }}>
+    <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, textAlign: 'center', lineHeight: 18 }}>
       {prefix ? `${t(prefix)} ` : ''}
       {link('Conditions générales', '/legal/cgv')}
       {'  ·  '}

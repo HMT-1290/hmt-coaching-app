@@ -37,7 +37,7 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.line, height: 84, paddingTop: 8 },
         tabBarActiveTintColor: colors.orange,
         tabBarInactiveTintColor: colors.muted,
-        tabBarLabelStyle: { fontFamily: fonts.label, fontSize: 9, letterSpacing: 0 },
+        tabBarLabelStyle: { fontFamily: fonts.label, fontSize: 16, letterSpacing: 0 },
         tabBarIcon: ({ color }) => <Icon name={route.name} color={String(color)} />,
       })}
     >

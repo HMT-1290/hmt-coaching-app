@@ -35,18 +35,18 @@ export default function NutritionSummary({ clientId, kcalTarget, proteinTarget }
       {days.length === 0 ? <Body muted>Le client n'a encore rien noté cette semaine.</Body> : null}
       {days.map((d) => {
         const pct = kcalTarget ? Math.round((d.kcal / kcalTarget) * 100) : null;
-        const color = pct == null ? colors.text : pct > 115 || pct < 75 ? colors.orange : '#7DDB9B';
+        const color = pct == null ? colors.text : pct > 115 || pct < 75 ? colors.orange : colors.success;
         return (
           <Row key={d.date} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-            <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 14, width: 110 }}>
+            <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, width: 110 }}>
               {new Date(d.date + 'T00:00:00').toLocaleDateString(dl(), { weekday: 'short', day: 'numeric', month: 'numeric' })}
             </Text>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontFamily: fonts.bodyBold, color, fontSize: 14 }}>
+              <Text style={{ fontFamily: fonts.bodyBold, color, fontSize: 16 }}>
                 {Math.round(d.kcal)} kcal{pct != null ? ` (${pct} %)` : ''}
               </Text>
             </View>
-            <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 14 }}>
+            <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 16 }}>
               P {Math.round(d.p)}
               {proteinTarget ? ` / ${proteinTarget}` : ''} g
             </Text>

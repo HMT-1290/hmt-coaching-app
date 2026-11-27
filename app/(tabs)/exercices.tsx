@@ -81,12 +81,12 @@ export default function Exercices() {
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, minHeight: 52 }}
               >
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 15 }}>{exName(e)}</Text>
-                  <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 13 }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{exName(e)}</Text>
+                  <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
                     {[e.category, e.equipment].filter(Boolean).join(' · ')}
                   </Text>
                 </View>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: e.youtube_id ? colors.blueText : colors.muted }}>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: e.youtube_id ? colors.blueText : colors.muted }}>
                   {e.youtube_id ? 'VIDÉO ✓' : 'SANS VIDÉO'}
                 </Text>
               </Pressable>

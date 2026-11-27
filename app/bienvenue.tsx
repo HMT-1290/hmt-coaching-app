@@ -11,7 +11,7 @@ import { colors, fonts, radius } from '../lib/theme';
 // Page d'accueil affichée à chaque lancement : logo, offre HMT, et un grand bouton pour réserver.
 const OFFERS = [
   { icon: '🏋️', color: colors.blue, title: 'Personal training', text: 'Une séance 100 % pour toi avec Eric, au Studio Nations, au Studio Versoix ou en visio.', price: '150 CHF la séance' },
-  { icon: '🧘', color: '#8B7CF6', title: 'Yoga · Pilates · Functional training', text: 'Small groups de 6 personnes maximum, 45 minutes, au Studio Versoix.', price: 'dès 35 CHF le cours' },
+  { icon: '🧘', color: '#5B21B6', title: 'Yoga · Pilates · Functional training', text: 'Small groups de 6 personnes maximum, 45 minutes, au Studio Versoix.', price: 'dès 35 CHF le cours' },
   { icon: '📱', color: colors.orange, title: 'Coaching en ligne', text: 'Programme sur mesure dans l’app, plan alimentaire, suivi et messagerie avec ton coach.', price: '300 CHF / mois' },
   { icon: '📊', color: '#3DDC84', title: 'Bilans & suivi', text: 'Bilans Biody, mensurations et progrès suivis dans l’app, semaine après semaine.', price: 'inclus dans ton suivi' },
 ];
@@ -76,7 +76,7 @@ export default function Bienvenue() {
         <View style={{ alignSelf: 'center', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', maxWidth: 560, width: '100%' }}>
           <LangSwitch />
           <Pressable accessibilityRole="button" onPress={skip} hitSlop={12}>
-            <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 14 }}>{t('Passer')} ›</Text>
+            <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{t('Passer')} ›</Text>
           </Pressable>
         </View>
 
@@ -98,14 +98,14 @@ export default function Bienvenue() {
         <View style={{ width: '100%', maxWidth: 560, gap: 12 }}>
           {OFFERS.map((o, i) => (
             <Appear key={o.title} delay={550 + i * 140}>
-              <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, borderLeftWidth: 4, borderLeftColor: o.color, padding: 14 }}>
-                <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, padding: 14 }}>
+                <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: o.color + '1A', alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ fontSize: 24 }}>{o.icon}</Text>
                 </View>
                 <View style={{ flex: 1, gap: 3 }}>
                   <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{t(o.title)}</Text>
-                  <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 14, lineHeight: 19 }}>{t(o.text)}</Text>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: o.color === colors.blue ? colors.blueText : o.color, fontSize: 13 }}>{t(o.price)}</Text>
+                  <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, lineHeight: 19 }}>{t(o.text)}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: o.color === colors.blue ? colors.blueText : o.color, fontSize: 16 }}>{t(o.price)}</Text>
                 </View>
               </View>
             </Appear>
@@ -116,21 +116,21 @@ export default function Bienvenue() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, maxWidth: 560 }}>
             {POINTS.map((p) => (
               <View key={p} style={{ paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.tintBlue }}>
-                <Text style={{ fontFamily: fonts.body, color: colors.blueText, fontSize: 13 }}>✓ {t(p)}</Text>
+                <Text style={{ fontFamily: fonts.body, color: colors.blueText, fontSize: 16 }}>✓ {t(p)}</Text>
               </View>
             ))}
           </View>
         </Appear>
 
         <Appear delay={700 + OFFERS.length * 140}>
-          <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 13, textAlign: 'center' }}>
+          <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, textAlign: 'center' }}>
             📍 Studio Nations · Genève   ·   📍 Studio Versoix
           </Text>
         </Appear>
       </ScrollView>
 
       {/* Bouton d'action fixe en bas de l'écran */}
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 14, paddingBottom: insets.bottom + 18, backgroundColor: 'rgba(10,14,26,0.94)', borderTopWidth: 1, borderTopColor: colors.line, alignItems: 'center' }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 14, paddingBottom: insets.bottom + 18, backgroundColor: 'rgba(250,250,249,0.96)', borderTopWidth: 1, borderTopColor: colors.line, alignItems: 'center' }}>
         <Animated.View style={{ width: '100%', maxWidth: 560, transform: [{ scale: pulse }] }}>
           <Pressable
             accessibilityRole="button"
@@ -140,7 +140,7 @@ export default function Bienvenue() {
             <Text style={{ fontFamily: fonts.bodyBold, color: colors.onOrange, fontSize: 18, letterSpacing: 1 }}>{t('Allons-y, c’est parti !')} 🚀</Text>
           </Pressable>
         </Animated.View>
-        <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12, marginTop: 8 }}>
+        <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, marginTop: 8 }}>
           {session ? t('Réserve ta prochaine séance maintenant') : t('Crée ton compte ou connecte-toi pour réserver')}
         </Text>
       </View>

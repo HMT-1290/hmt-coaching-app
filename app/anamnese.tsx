@@ -169,7 +169,7 @@ export default function Anamnese() {
       </View>
 
       {isCoach && approved !== null ? (
-        <Card style={{ borderColor: approved ? '#7DDB9B' : colors.orange }}>
+        <Card style={{ borderColor: approved ? colors.success : colors.orange }}>
           <Label>Accès à l'app</Label>
           {approved ? (
             <>
@@ -214,7 +214,7 @@ export default function Anamnese() {
           <Check label="J'accepte les conditions ci-dessus et l'utilisation de photos/vidéos de suivi (usage interne)" on={consentInternal} onPress={() => setConsentInternal(!consentInternal)} />
           <Check label="J'accepte l'usage de mes photos/vidéos à des fins marketing (facultatif)" on={consentMarketing} onPress={() => setConsentMarketing(!consentMarketing)} />
           <View style={{ gap: 6 }}>
-            <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 14 }}>Signature : tape ton prénom et ton nom</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>Signature : tape ton prénom et ton nom</Text>
             <TextInput
               accessibilityLabel="Signature : prénom et nom"
               value={signedName}
@@ -269,7 +269,7 @@ function Check({ label, on, onPress }: { label: string; on: boolean; onPress: ()
       >
         <Text style={{ color: colors.onOrange, fontFamily: fonts.bodyBold }}>{on ? '✓' : ''}</Text>
       </View>
-      <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 15, flex: 1 }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 17, flex: 1 }}>{label}</Text>
     </Pressable>
   );
 }

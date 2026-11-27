@@ -283,8 +283,8 @@ export default function ClientDetail() {
             >
               <Text style={{ fontFamily: fonts.head, color: colors.orange, fontSize: 18, width: 44 }}>{t(DAYS[w.day - 1])}</Text>
               <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 15 }}>{w.title}</Text>
-                <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 13 }}>
+                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{w.title}</Text>
+                <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
                   {w.workout_exercises?.[0]?.count ?? 0} exercice(s){w.duration_min ? ` · ${w.duration_min} min` : ''}
                 </Text>
               </View>
@@ -359,7 +359,7 @@ export default function ClientDetail() {
           <Row key={l.id} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: fonts.bodyBold, color: colors.text }}>{l.workouts?.title ?? 'Séance'}</Text>
-              <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 13 }}>
+              <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
                 {new Date(l.performed_on + 'T00:00:00').toLocaleDateString(dl())}
                 {l.notes ? ` · « ${l.notes} »` : ''}
               </Text>

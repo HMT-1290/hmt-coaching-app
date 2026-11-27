@@ -117,8 +117,8 @@ const styles = StyleSheet.create({
   inner: { flex: 1, justifyContent: 'center', padding: 24, gap: 24, maxWidth: 480, width: '100%', alignSelf: 'center' },
   logo: { width: 88, height: 88 },
   form: { gap: 12 },
-  label: { fontFamily: fonts.bodyBold, color: colors.text, fontSize: 15 },
-  help: { fontFamily: fonts.body, color: colors.muted, fontSize: 15 },
+  label: { fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 },
+  help: { fontFamily: fonts.body, color: colors.muted, fontSize: 17 },
   input: {
     height: 52,
     borderRadius: 8,
@@ -131,6 +131,6 @@ const styles = StyleSheet.create({
     fontSize: 17,
   },
   code: { fontFamily: fonts.head, fontSize: 28, letterSpacing: 8, textAlign: 'center' },
-  link: { fontFamily: fonts.bodyBold, color: colors.blueText, fontSize: 15, textAlign: 'center', paddingVertical: 12 },
-  error: { fontFamily: fonts.bodyMedium, color: colors.danger, fontSize: 15 },
+  link: { fontFamily: fonts.bodyBold, color: colors.blueText, fontSize: 17, textAlign: 'center', paddingVertical: 12 },
+  error: { fontFamily: fonts.bodyMedium, color: colors.danger, fontSize: 17 },
 });

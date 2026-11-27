@@ -86,28 +86,28 @@ export function BiodyProgress({
         <Label>{`${t('Évolution · bilans Biody')} (${rows.length})`}</Label>
         <Body muted>{rows.length > 1 ? `${d(first.measured_on)} → ${d(last.measured_on)}` : `${t('Premier bilan le')} ${d(first.measured_on)}`}</Body>
         <View style={{ flexDirection: 'row', paddingVertical: 6 }}>
-          <Text style={{ flex: 1.6, fontFamily: fonts.label, fontSize: 11, color: colors.muted }}> </Text>
-          {rows.length > 1 ? <Text style={{ flex: 1, fontFamily: fonts.label, fontSize: 11, color: colors.muted, textAlign: 'right' }}>{t('PREMIER')}</Text> : null}
-          <Text style={{ flex: 1, fontFamily: fonts.label, fontSize: 11, color: colors.muted, textAlign: 'right' }}>{t('DERNIER')}</Text>
-          {rows.length > 1 ? <Text style={{ flex: 1, fontFamily: fonts.label, fontSize: 11, color: colors.muted, textAlign: 'right' }}>{t('ÉCART')}</Text> : null}
+          <Text style={{ flex: 1.6, fontFamily: fonts.label, fontSize: 16, color: colors.muted }}> </Text>
+          {rows.length > 1 ? <Text style={{ flex: 1, fontFamily: fonts.label, fontSize: 16, color: colors.muted, textAlign: 'right' }}>{t('PREMIER')}</Text> : null}
+          <Text style={{ flex: 1, fontFamily: fonts.label, fontSize: 16, color: colors.muted, textAlign: 'right' }}>{t('DERNIER')}</Text>
+          {rows.length > 1 ? <Text style={{ flex: 1, fontFamily: fonts.label, fontSize: 16, color: colors.muted, textAlign: 'right' }}>{t('ÉCART')}</Text> : null}
         </View>
         {ROWS.filter((r) => last[r.key] != null || first[r.key] != null).map((r) => {
           const a = first[r.key] as number | null;
           const b = last[r.key] as number | null;
           const diff = a != null && b != null ? b - a : null;
           const color =
-            diff == null || Math.abs(diff) < 0.05 || r.good === 0 ? colors.text : (diff > 0) === (r.good === 1) ? '#7DDB9B' : colors.danger;
+            diff == null || Math.abs(diff) < 0.05 || r.good === 0 ? colors.text : (diff > 0) === (r.good === 1) ? colors.success : colors.danger;
           return (
             <View key={r.key} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line }}>
-              <Text style={{ flex: 1.6, fontFamily: fonts.body, color: colors.text, fontSize: 14 }}>{t(r.label)}</Text>
+              <Text style={{ flex: 1.6, fontFamily: fonts.body, color: colors.text, fontSize: 16 }}>{t(r.label)}</Text>
               {rows.length > 1 ? (
-                <Text style={{ flex: 1, fontFamily: fonts.body, color: colors.muted, fontSize: 14, textAlign: 'right' }}>{fmt(a, r.d ?? 1)}</Text>
+                <Text style={{ flex: 1, fontFamily: fonts.body, color: colors.muted, fontSize: 16, textAlign: 'right' }}>{fmt(a, r.d ?? 1)}</Text>
               ) : null}
-              <Text style={{ flex: 1, fontFamily: fonts.bodyBold, color: colors.text, fontSize: 14, textAlign: 'right' }}>
+              <Text style={{ flex: 1, fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16, textAlign: 'right' }}>
                 {fmt(b, r.d ?? 1)} {r.unit}
               </Text>
               {rows.length > 1 ? (
-                <Text style={{ flex: 1, fontFamily: fonts.bodyBold, color, fontSize: 14, textAlign: 'right' }}>
+                <Text style={{ flex: 1, fontFamily: fonts.bodyBold, color, fontSize: 16, textAlign: 'right' }}>
                   {diff == null ? '—' : `${diff > 0 ? '+' : ''}${fmt(diff, r.d ?? 1)}`}
                 </Text>
               ) : null}

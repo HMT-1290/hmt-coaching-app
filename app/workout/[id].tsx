@@ -115,7 +115,7 @@ export default function WorkoutEditor() {
             style={({ pressed }) => ({ padding: 12, borderRadius: 8, backgroundColor: colors.surface2, opacity: pressed ? 0.75 : 1 })}
           >
             <Text style={{ fontFamily: fonts.bodyBold, color: colors.text }}>+ {exName(e)}</Text>
-            <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 13 }}>
+            <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
               {[e.category, e.equipment, e.youtube_id ? 'vidéo ✓' : 'sans vidéo'].filter(Boolean).join(' · ')}
             </Text>
           </Pressable>
@@ -174,7 +174,7 @@ function SmallBtn({ label, a11y, onPress }: { label: string; a11y: string; onPre
 function Mini({ label, value, onChange, numeric }: { label: string; value: string; onChange: (v: string) => void; numeric?: boolean }) {
   return (
     <View style={{ gap: 6, width: 110 }}>
-      <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 13 }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
         value={value}

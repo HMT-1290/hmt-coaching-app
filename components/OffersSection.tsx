@@ -84,7 +84,7 @@ export function OffersSection() {
           <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }}>
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 22 }}>{o.title}</Text>
-              {o.period ? <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 14 }}>{o.period}</Text> : null}
+              {o.period ? <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{o.period}</Text> : null}
             </View>
             {price(o) ? <Text style={{ fontFamily: fonts.head, color: colors.orange, fontSize: 24 }}>{price(o)}</Text> : null}
           </Row>
@@ -98,7 +98,7 @@ export function OffersSection() {
             <Body muted>{coach ? t('Ajoute le lien de paiement pour activer le bouton « Payer ».') : t('Le paiement en ligne sera bientôt disponible. Contacte ton coach.')}</Body>
           )}
           {coach ? (
-            <Text style={{ fontFamily: fonts.bodyBold, color: o.active ? '#7DDB9B' : colors.muted, fontSize: 12 }}>{o.active ? t('● Visible par les clients') : t('● Masquée')}</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, color: o.active ? colors.success : colors.muted, fontSize: 16 }}>{o.active ? t('● Visible par les clients') : t('● Masquée')}</Text>
           ) : null}
           {coach ? <Button title="Modifier" variant="ghost" small onPress={() => setEditing(o)} /> : null}
         </Card>

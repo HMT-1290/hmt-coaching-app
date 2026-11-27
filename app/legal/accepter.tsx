@@ -58,12 +58,12 @@ export default function Accepter() {
       <Body muted>Pour utiliser l'app HMT Coaching, lis et accepte nos conditions générales et notre politique de confidentialité.</Body>
       <Card>
         <Check on={cgv} onPress={() => setCgv(!cgv)}>
-          <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 15, lineHeight: 22 }}>
+          <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 17, lineHeight: 22 }}>
             {t('J’ai lu et j’accepte les')} {link('conditions générales', '/legal/cgv')} {t('et la')} {link('politique de confidentialité', '/legal/confidentialite')}.
           </Text>
         </Check>
         <Check on={health} onPress={() => setHealth(!health)}>
-          <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 15, lineHeight: 22 }}>
+          <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 17, lineHeight: 22 }}>
             {t('J’accepte que mes données de santé (anamnèse, bilans, mesures, sommeil, hydratation) soient traitées par mon coach pour mon suivi. Je peux retirer ce consentement à tout moment.')}
           </Text>
         </Check>

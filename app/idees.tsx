@@ -78,13 +78,13 @@ export default function Idees() {
                 const f = foodById(id);
                 const u = f.unit && grams >= f.unit.grams * 0.75 ? ` (≈ ${Math.round((grams / f.unit.grams) * 2) / 2} ${t(f.unit.label)})` : '';
                 return (
-                  <Text key={id} style={{ fontFamily: fonts.body, color: colors.text, fontSize: 14 }}>
+                  <Text key={id} style={{ fontFamily: fonts.body, color: colors.text, fontSize: 16 }}>
                     • {f.name} — <Text style={{ fontFamily: fonts.bodyBold }}>{grams} g{u}</Text>
                   </Text>
                 );
               })}
             </View>
-            <Text style={{ fontFamily: fonts.bodyBold, color: colors.orange, fontSize: 14 }}>
+            <Text style={{ fontFamily: fonts.bodyBold, color: colors.orange, fontSize: 16 }}>
               ≈ {Math.round(m.kcal)} kcal · Protéines {Math.round(m.p)} g · Glucides {Math.round(m.c)} g · Lipides {Math.round(m.f)} g
             </Text>
             {idea.tip ? <Body style={{ color: colors.blueText }}>{idea.tip}</Body> : null}

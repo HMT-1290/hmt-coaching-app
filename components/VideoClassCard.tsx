@@ -53,7 +53,7 @@ export function VideoClassCard({ clients, me, onlyClientId }: { clients: C[]; me
       </Row>
       {!onlyClientId ? (
         <View style={{ gap: 6 }}>
-          <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 14 }}>Participants</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>Participants</Text>
           <Row style={{ gap: 6 }}>
             <Chip label={sel.size === clients.length && clients.length > 0 ? 'Aucun' : 'Tous'} onPress={() => setSel(sel.size === clients.length ? new Set() : new Set(clients.map((c) => c.id)))} />
             {clients.map((c) => (

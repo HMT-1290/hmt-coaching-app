@@ -113,19 +113,19 @@ export default function ClientHome() {
           </Card>
 
           <View style={{ backgroundColor: colors.surface, borderColor: colors.orange, borderWidth: 1, borderRadius: 8, padding: 20, gap: 14 }}>
-            <Text style={{ fontFamily: fonts.label, color: colors.orange, letterSpacing: 2.4, fontSize: 12 }}>
+            <Text style={{ fontFamily: fonts.label, color: colors.orange, letterSpacing: 2.4, fontSize: 16 }}>
               {next ? `PROCHAINE SÉANCE · ${t(DAYS[next.day - 1]).toUpperCase()}` : 'SEMAINE TERMINÉE'}
             </Text>
             <Text style={{ fontFamily: fonts.head, color: '#FFFFFF', fontSize: 28, lineHeight: 29 }}>
               {next ? next.title : 'Semaine complète à 100 % !'}
             </Text>
             {next?.duration_min ? (
-              <Text style={{ fontFamily: fonts.body, color: 'rgba(255,255,255,0.9)', fontSize: 14 }}>{next.duration_min} min</Text>
+              <Text style={{ fontFamily: fonts.body, color: 'rgba(255,255,255,0.9)', fontSize: 16 }}>{next.duration_min} min</Text>
             ) : null}
             {next ? (
               <Button title="Commencer la séance" onPress={() => router.push(`/seance?w=${next.id}`)} />
             ) : (
-              <Text style={{ fontFamily: fonts.body, color: '#FFFFFF', fontSize: 15, lineHeight: 21 }}>
+              <Text style={{ fontFamily: fonts.body, color: '#FFFFFF', fontSize: 17, lineHeight: 21 }}>
                 Toutes tes séances de la semaine sont faites. Récupère bien : la semaine prochaine t'attend !
               </Text>
             )}

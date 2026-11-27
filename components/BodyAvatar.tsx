@@ -33,12 +33,12 @@ export function BodyAvatar({ now, startLabel, nowLabel }: { now: Shape; startLab
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 28 }}>
       <View style={{ alignItems: 'center', gap: 6 }}>
-        <Figure shape={base} id="sil-start" light="#26304A" dark="#141B2B" stroke={colors.muted} />
-        <Text style={{ fontFamily: fonts.bodyBold, color: colors.muted, fontSize: 13 }}>{startLabel}</Text>
+        <Figure shape={base} id="sil-start" light='#E7E5E4' dark='#D6D3D1' stroke={colors.muted} />
+        <Text style={{ fontFamily: fonts.bodyBold, color: colors.muted, fontSize: 16 }}>{startLabel}</Text>
       </View>
       <View style={{ alignItems: 'center', gap: 6 }}>
-        <Figure shape={now} id="sil-now" light="#5A2C10" dark="#2A160B" stroke={colors.orange} />
-        <Text style={{ fontFamily: fonts.bodyBold, color: colors.orange, fontSize: 13 }}>{nowLabel}</Text>
+        <Figure shape={now} id="sil-now" light='#DCE6F1' dark='#C3D4E8' stroke={colors.orange} />
+        <Text style={{ fontFamily: fonts.bodyBold, color: colors.orange, fontSize: 16 }}>{nowLabel}</Text>
       </View>
     </View>
   );

@@ -121,7 +121,7 @@ export function SelfMeasures({ clientId, frequency, tape, coach }: { clientId: s
             <Card>
               <Label>Ta silhouette</Label>
               <BodyAvatar now={shape} startLabel={fmtDate(first.measured_on)} nowLabel={fmtDate(last.measured_on)} />
-              <Text style={{ fontFamily: fonts.head, color: tapeLost > 0 ? '#7DDB9B' : colors.text, fontSize: 20, textAlign: 'center' }}>
+              <Text style={{ fontFamily: fonts.head, color: tapeLost > 0 ? colors.success : colors.text, fontSize: 20, textAlign: 'center' }}>
                 {tapeLost > 0
                   ? `−${fmt(tapeLost)} cm ${t('au total')}`
                   : tapeLost < 0
@@ -141,11 +141,11 @@ export function SelfMeasures({ clientId, frequency, tape, coach }: { clientId: s
               const d = a != null ? Number(b) - Number(a) : null;
               return (
                 <View key={f.key} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line }}>
-                  <Text style={{ flex: 1.6, fontFamily: fonts.body, color: colors.text, fontSize: 14 }}>{t(f.label)}</Text>
-                  <Text style={{ flex: 1, fontFamily: fonts.bodyBold, color: colors.text, fontSize: 14, textAlign: 'right' }}>
+                  <Text style={{ flex: 1.6, fontFamily: fonts.body, color: colors.text, fontSize: 16 }}>{t(f.label)}</Text>
+                  <Text style={{ flex: 1, fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16, textAlign: 'right' }}>
                     {fmt(b)} {f.unit}
                   </Text>
-                  <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 14, textAlign: 'right', color: d == null || Math.abs(d) < 0.05 || f.key === 'arm_cm' ? colors.muted : d < 0 ? '#7DDB9B' : colors.orange }}>
+                  <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, textAlign: 'right', color: d == null || Math.abs(d) < 0.05 || f.key === 'arm_cm' ? colors.muted : d < 0 ? colors.success : colors.orange }}>
                     {d == null || rows.length < 2 ? '' : `${d > 0 ? '+' : ''}${fmt(d)}`}
                   </Text>
                 </View>
@@ -172,8 +172,8 @@ export function SelfMeasures({ clientId, frequency, tape, coach }: { clientId: s
             {[...rows].reverse().map((r) => (
               <View key={r.id} style={{ borderTopWidth: 1, borderTopColor: colors.line, paddingVertical: 6, gap: 6 }}>
                 <Row style={{ flexWrap: 'nowrap', justifyContent: 'space-between' }}>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 14, width: 100 }}>{fmtDate(r.measured_on)}</Text>
-                  <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 13, flex: 1 }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16, width: 100 }}>{fmtDate(r.measured_on)}</Text>
+                  <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, flex: 1 }}>
                     {fields
                       .filter((f) => r[f.key] != null)
                       .map((f) => `${t(f.label).replace(/^Tour de |^Tour du /, '')} ${fmt(r[f.key])}`)
@@ -185,7 +185,7 @@ export function SelfMeasures({ clientId, frequency, tape, coach }: { clientId: s
                 </Row>
                 {confirm === r.id ? (
                   <Row>
-                    <Text style={{ flex: 1, color: colors.danger, fontFamily: fonts.body, fontSize: 13 }}>Supprimer cette mesure ?</Text>
+                    <Text style={{ flex: 1, color: colors.danger, fontFamily: fonts.body, fontSize: 16 }}>Supprimer cette mesure ?</Text>
                     <Button title="Supprimer" variant="ghost" small onPress={() => remove(r.id)} />
                   </Row>
                 ) : null}

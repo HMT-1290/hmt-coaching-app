@@ -279,19 +279,19 @@ export default function Chat({ clientId, header }: { clientId: string; header?: 
                 {m.kind === 'text' && m.body && isWaCallLink(m.body) ? (
                   <View style={{ gap: 8 }}>
                     {m.body.replace(/https?:\/\/call\.whatsapp\.com\/\S+/i, '').trim() ? (
-                      <Text style={{ color: mine ? '#FFFFFF' : colors.text, fontFamily: fonts.body, fontSize: 15, lineHeight: 21 }}>
+                      <Text style={{ color: mine ? '#FFFFFF' : colors.text, fontFamily: fonts.body, fontSize: 17, lineHeight: 21 }}>
                         {m.body.replace(/https?:\/\/call\.whatsapp\.com\/\S+/i, '').trim()}
                       </Text>
                     ) : null}
                     <JoinCallButton url={m.body.match(/https?:\/\/call\.whatsapp\.com\/\S+/i)![0]} />
                   </View>
                 ) : m.kind === 'text' ? (
-                  <Text style={{ color: mine ? '#FFFFFF' : colors.text, fontFamily: fonts.body, fontSize: 15, lineHeight: 21 }}>{m.body}</Text>
+                  <Text style={{ color: mine ? '#FFFFFF' : colors.text, fontFamily: fonts.body, fontSize: 17, lineHeight: 21 }}>{m.body}</Text>
                 ) : (
                   <Attachment m={m} mine={mine} />
                 )}
               </View>
-              <Text style={{ color: colors.muted, fontSize: 11, fontFamily: fonts.body }}>
+              <Text style={{ color: colors.muted, fontSize: 16, fontFamily: fonts.body }}>
                 {new Date(m.created_at).toLocaleString(dl(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
                 {mine && m.read_at ? ' · Lu' : ''}
               </Text>
@@ -326,7 +326,7 @@ export default function Chat({ clientId, header }: { clientId: string; header?: 
               paddingHorizontal: 16,
               paddingTop: 12,
               fontFamily: fonts.body,
-              fontSize: 15,
+              fontSize: 17,
             }}
           />
           {text.trim() ? (

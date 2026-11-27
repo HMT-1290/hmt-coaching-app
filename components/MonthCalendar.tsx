@@ -76,7 +76,7 @@ export default function MonthCalendar({
       </View>
       <View style={{ flexDirection: 'row' }}>
         {weekdays.map((w) => (
-          <Text key={w} style={{ flex: 1, textAlign: 'center', fontFamily: fonts.label, color: colors.muted, fontSize: 11, letterSpacing: 1, textTransform: 'uppercase' }}>
+          <Text key={w} style={{ flex: 1, textAlign: 'center', fontFamily: fonts.label, color: colors.muted, fontSize: 16, letterSpacing: 1, textTransform: 'uppercase' }}>
             {w}
           </Text>
         ))}
@@ -110,7 +110,7 @@ export default function MonthCalendar({
                   opacity: past && !isSel ? 0.4 : 1,
                 }}
               >
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: isSel ? colors.onOrange : enabled ? colors.text : colors.muted }}>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: isSel ? colors.onOrange : enabled ? colors.text : colors.muted }}>
                   {Number(d.slice(8))}
                 </Text>
                 {enabled ? (
@@ -120,7 +120,7 @@ export default function MonthCalendar({
                         <View key={a} style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: isSel ? colors.onOrange : activityOf(a).color }} />
                       ))}
                     </View>
-                    <Text style={{ fontFamily: fonts.body, fontSize: 10, color: isSel ? colors.onOrange : colors.muted }}>{list.length}</Text>
+                    <Text style={{ fontFamily: fonts.body, fontSize: 16, color: isSel ? colors.onOrange : colors.muted }}>{list.length}</Text>
                   </>
                 ) : null}
               </Pressable>
@@ -132,7 +132,7 @@ export default function MonthCalendar({
         {['yoga', 'pilates', 'functional', 'pt'].map((k) => (
           <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: activityOf(k).color }} />
-            <Text style={{ fontFamily: fonts.body, fontSize: 11, color: colors.muted }}>{t(activityOf(k).label)}</Text>
+            <Text style={{ fontFamily: fonts.body, fontSize: 16, color: colors.muted }}>{t(activityOf(k).label)}</Text>
           </View>
         ))}
       </View>

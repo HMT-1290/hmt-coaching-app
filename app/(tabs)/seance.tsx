@@ -286,7 +286,7 @@ function SeanceInner() {
   );
 }
 
-const headCell = { fontFamily: fonts.label, color: colors.muted, fontSize: 12, letterSpacing: 1 } as const;
+const headCell = { fontFamily: fonts.label, color: colors.muted, fontSize: 16, letterSpacing: 1 } as const;
 const cell = {
   flex: 1,
   minWidth: 0,

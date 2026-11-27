@@ -7,12 +7,12 @@
     "scheme": "hmtcoaching",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#0A0E1A",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FAFAF9",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0A0E1A"
+      "backgroundColor": "#FAFAF9"
     },
     "ios": {
       "supportsTablet": false,
@@ -21,7 +21,7 @@
     "android": {
       "package": "ch.healthandmobilitytraining.coaching",
       "adaptiveIcon": {
-        "backgroundColor": "#0A0E1A",
+        "backgroundColor": "#FAFAF9",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -33,8 +33,8 @@
       "favicon": "./assets/favicon.png",
       "name": "HMT Coaching",
       "shortName": "HMT",
-      "themeColor": "#0A0E1A",
-      "backgroundColor": "#0A0E1A",
+      "themeColor": "#2D557C",
+      "backgroundColor": "#FAFAF9",
       "display": "standalone",
       "lang": "fr"
     },

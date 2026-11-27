@@ -78,7 +78,7 @@ export default function CoachHome() {
       </View>
       <Row style={{ justifyContent: 'space-between' }}>
         <Image source={require('../assets/favicon.png')} style={{ width: 44, height: 44 }} accessibilityLabel="Health & Mobility Training" />
-        <Text style={{ fontFamily: fonts.label, color: colors.orange, letterSpacing: 1.5, fontSize: 13 }}>ESPACE COACH</Text>
+        <Text style={{ fontFamily: fonts.label, color: colors.orange, letterSpacing: 1.5, fontSize: 16 }}>ESPACE COACH</Text>
       </Row>
       <Title accent={clients ? `${clients.length} client${clients.length > 1 ? 's' : ''}.` : undefined}>
         {`Bonjour ${(profile?.full_name ?? 'coach').split(' ')[0]}.`}
@@ -155,7 +155,7 @@ export default function CoachHome() {
                   justifyContent: 'center',
                 }}
               >
-                <Text style={{ fontFamily: fonts.head, color: colors.blueText, fontSize: 15 }}>
+                <Text style={{ fontFamily: fonts.head, color: colors.blueText, fontSize: 17 }}>
                   {(c.full_name ?? c.email ?? '?')
                     .split(' ')
                     .map((p) => p[0])
@@ -165,17 +165,17 @@ export default function CoachHome() {
                 </Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 15 }}>{c.full_name ?? c.email}</Text>
-                <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 13 }}>{c.email}</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{c.full_name ?? c.email}</Text>
+                <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{c.email}</Text>
                 {c.approved === false ? (
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: c.anamnese === 'submitted' ? colors.orange : colors.muted, marginTop: 4 }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: c.anamnese === 'submitted' ? colors.orange : colors.muted, marginTop: 4 }}>
                     {c.anamnese === 'submitted' ? t('● Anamnèse à valider') : t('● En attente de son anamnèse')}
                   </Text>
                 ) : null}
                 {c.coaching_modes?.length ? (
                   <View style={{ flexDirection: 'row', gap: 4, marginTop: 4, flexWrap: 'wrap' }}>
                     {MODES.filter((m) => c.coaching_modes!.includes(m.key)).map((m) => (
-                      <Text key={m.key} style={{ fontFamily: fonts.bodyBold, fontSize: 11, color: m.key === 'online' ? colors.blueText : colors.orange, borderWidth: 1, borderColor: m.key === 'online' ? colors.blue : colors.orange, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1 }}>
+                      <Text key={m.key} style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: m.key === 'online' ? colors.blueText : colors.orange, borderWidth: 1, borderColor: m.key === 'online' ? colors.blue : colors.orange, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1 }}>
                         {m.short}
                       </Text>
                     ))}

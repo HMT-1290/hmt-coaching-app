@@ -86,7 +86,7 @@ function RessourcesInner() {
           <Body muted>Vérifie le paiement dans SumUp, puis débloque la ressource : le client reçoit un message.</Body>
           {requests.map((rq) => (
             <View key={rq.id} style={{ gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.line }}>
-              <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 15 }}>{rq.profiles?.full_name ?? rq.profiles?.email ?? ''}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{rq.profiles?.full_name ?? rq.profiles?.email ?? ''}</Text>
               <Body muted>{list.find((x) => x.id === rq.resource_id)?.title ?? ''}</Body>
               <Row>
                 <Button title="Débloquer" small onPress={() => decide(rq, 'granted')} />
@@ -120,8 +120,8 @@ function RessourcesInner() {
               <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }}>
                 <View style={{ flex: 1, gap: 4 }}>
                   <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 20 }}>{r.title}</Text>
-                  {r.summary ? <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 14, lineHeight: 20 }}>{r.summary}</Text> : null}
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.blueText, fontSize: 12 }}>
+                  {r.summary ? <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, lineHeight: 20 }}>{r.summary}</Text> : null}
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.blueText, fontSize: 16 }}>
                     {[
                       isPaid(r)
                         ? !coach && access.get(r.id) === 'granted'

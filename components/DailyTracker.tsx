@@ -8,8 +8,8 @@ import { Body, Card, Label, Row } from './ui';
 
 // Suivi quotidien de l'hydratation et du sommeil (saisi par le client, visible par le coach).
 type Log = { day: string; water_ml: number; sleep_hours: number | null; sleep_quality: number | null };
-const WATER = '#4FC3F7';
-const SLEEP = '#8B7CF6';
+const WATER = '#0B7285';
+const SLEEP = '#5B21B6';
 const QUALITY = ['😫', '😕', '😐', '🙂', '😴'];
 
 const lastDays = (n: number) =>
@@ -36,7 +36,7 @@ function Bars({ data, goal, color, unit }: { data: { day: string; v: number | nu
       </View>
       <View style={{ flexDirection: 'row', gap: 6 }}>
         {data.map((d) => (
-          <Text key={d.day} style={{ flex: 1, textAlign: 'center', fontFamily: fonts.body, fontSize: 10, color: colors.muted }}>
+          <Text key={d.day} style={{ flex: 1, textAlign: 'center', fontFamily: fonts.body, fontSize: 16, color: colors.muted }}>
             {new Date(d.day + 'T12:00:00').toLocaleDateString(dl(), { weekday: 'narrow' })}
           </Text>
         ))}
@@ -52,7 +52,7 @@ function Step({ label, onPress, color }: { label: string; onPress: () => void; c
       onPress={onPress}
       style={({ pressed }) => ({ paddingVertical: 10, paddingHorizontal: 14, borderRadius: radius.button, borderWidth: 1, borderColor: color, opacity: pressed ? 0.7 : 1, minWidth: 64, alignItems: 'center' })}
     >
-      <Text style={{ fontFamily: fonts.bodyBold, color, fontSize: 14 }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, color, fontSize: 16 }}>{label}</Text>
     </Pressable>
   );
 }

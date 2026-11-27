@@ -32,7 +32,7 @@ export default function CoachChat() {
           </Pressable>
           <Pressable accessibilityRole="link" onPress={() => router.push(`/client/${id}`)} style={{ flex: 1 }}>
             <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 20 }}>{client?.full_name ?? client?.email ?? ''}</Text>
-            <Text style={{ fontFamily: fonts.body, color: colors.blueText, fontSize: 13 }}>Voir la fiche client</Text>
+            <Text style={{ fontFamily: fonts.body, color: colors.blueText, fontSize: 16 }}>Voir la fiche client</Text>
           </Pressable>
           {client?.phone ? (
             <CallButtons phone={client.phone} />
@@ -42,7 +42,7 @@ export default function CoachChat() {
               onPress={() => router.push(`/client/${id}`)}
               style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 22, borderWidth: 1, borderColor: '#25D366', justifyContent: 'center' }}
             >
-              <Text style={{ fontFamily: fonts.bodyBold, color: '#25D366', fontSize: 13 }}>📞 Ajouter son WhatsApp</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, color: '#25D366', fontSize: 16 }}>📞 Ajouter son WhatsApp</Text>
             </Pressable>
           )}
         </View>

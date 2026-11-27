@@ -89,9 +89,9 @@ function Step({ n, text }: { n: number; text: string }) {
   return (
     <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
       <View style={{ width: 24, height: 24, borderRadius: 8, backgroundColor: colors.tintBlue, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontFamily: fonts.bodyBold, color: colors.blueText, fontSize: 13 }}>{n}</Text>
+        <Text style={{ fontFamily: fonts.bodyBold, color: colors.blueText, fontSize: 16 }}>{n}</Text>
       </View>
-      <Text style={{ flex: 1, fontFamily: fonts.body, color: colors.text, fontSize: 15, lineHeight: 21 }}>{text}</Text>
+      <Text style={{ flex: 1, fontFamily: fonts.body, color: colors.text, fontSize: 17, lineHeight: 21 }}>{text}</Text>
     </View>
   );
 }

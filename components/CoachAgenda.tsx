@@ -192,11 +192,11 @@ export default function CoachAgenda() {
           const newDay = i === 0 || dayKey(arr[i - 1].starts_at) !== dayKey(s.starts_at);
           return (
             <View key={s.id} style={{ gap: 6 }}>
-              {newDay ? <Text style={{ fontFamily: fonts.label, color: colors.orange, fontSize: 12, letterSpacing: 1.6, paddingTop: 10 }}>{fmtDay(s.starts_at).toUpperCase()}</Text> : null}
+              {newDay ? <Text style={{ fontFamily: fonts.label, color: colors.orange, fontSize: 16, letterSpacing: 1.6, paddingTop: 10 }}>{fmtDay(s.starts_at).toUpperCase()}</Text> : null}
               <Row style={{ justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8 }}>
                 <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: activityOf(s.activity).color }} />
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 15 }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>
                     {fmtTime(s.starts_at)} · {t(activityOf(s.activity).label)} · {s.duration_min} min · {t(s.location)}
                   </Text>
                   <Body muted>
@@ -218,7 +218,7 @@ export default function CoachAgenda() {
           <Body muted>Vérifie le paiement dans SumUp, puis active la carte : les séances sont créditées et le client est prévenu.</Body>
           {pendingPasses.map((p) => (
             <View key={p.id} style={{ gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.line }}>
-              <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 15 }}>{p.profiles?.full_name ?? p.profiles?.email ?? ''}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{p.profiles?.full_name ?? p.profiles?.email ?? ''}</Text>
               <Body muted>{`${p.label} · ${p.total} ${t('séance(s)')}`}</Body>
               <Row>
                 <Button title="Activer la carte" small loading={busy === p.id} onPress={() => activatePass(p, true)} />
@@ -253,7 +253,7 @@ export default function CoachAgenda() {
         <Label>{`Demandes à valider (${pending.length})`}</Label>
         {pending.map((b) => (
           <View key={b.id} style={{ gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.line }}>
-            <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 15 }}>{who(b)}</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{who(b)}</Text>
             <Body muted>{b.slots ? fmtSlot(b.slots) : ''}</Body>
             <Row>
               <Button title="Valider" small loading={busy === b.id} onPress={() => decide(b, 'confirmed')} />

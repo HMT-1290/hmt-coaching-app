@@ -24,7 +24,7 @@ export function WhatsAppButton({ phone, label = 'WhatsApp', icon = '📞', outli
         opacity: pressed ? 0.85 : 1,
       })}
     >
-      <Text style={{ fontFamily: fonts.bodyBold, color: outline ? '#25D366' : '#0A0E1A', fontSize: 14 }}>
+      <Text style={{ fontFamily: fonts.bodyBold, color: outline ? '#1A7F43' : '#FFFFFF', fontSize: 16 }}>
         {icon} {t(label)}
       </Text>
     </Pressable>
@@ -52,7 +52,7 @@ export function JoinCallButton({ url }: { url: string }) {
       onPress={() => Linking.openURL(url)}
       style={({ pressed }) => ({ minHeight: 48, paddingHorizontal: 16, borderRadius: 24, backgroundColor: '#25D366', justifyContent: 'center', alignItems: 'center', opacity: pressed ? 0.85 : 1 })}
     >
-      <Text style={{ fontFamily: fonts.bodyBold, color: '#0A0E1A', fontSize: 15 }}>🎥 Rejoindre le cours vidéo</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, color: '#FFFFFF', fontSize: 17 }}>🎥 Rejoindre le cours vidéo</Text>
     </Pressable>
   );
 }

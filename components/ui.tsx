@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View, type TextInputProps, type ViewStyle } from 'react-native';
 import { Text, TextInput, t } from '../lib/i18n';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, fonts, radius } from '../lib/theme';
+import { colors, fonts, radius, shadow, space, touch, typo } from '../lib/theme';
 
 export function Screen({ children, wide }: { children: ReactNode; wide?: boolean }) {
   const insets = useSafeAreaInsets();
@@ -11,7 +11,7 @@ export function Screen({ children, wide }: { children: ReactNode; wide?: boolean
       style={{ backgroundColor: colors.bg }}
       contentContainerStyle={[
         styles.screen,
-        { paddingTop: insets.top + 16, maxWidth: wide ? 900 : 560 },
+        { paddingTop: insets.top + space.xl, maxWidth: wide ? 900 : 560 },
       ]}
       keyboardShouldPersistTaps="handled"
     >
@@ -21,8 +21,10 @@ export function Screen({ children, wide }: { children: ReactNode; wide?: boolean
 }
 
 export function Title({ children, accent, size = 34 }: { children: string; accent?: string; size?: number }) {
+  // `size` reste accepté pour les appels existants, mais ne descend jamais sous h2.
+  const fontSize = Math.max(typo.h2.fontSize, Math.round(size * 0.9));
   return (
-    <Text accessibilityRole="header" style={[styles.title, { fontSize: size * 0.85, lineHeight: size * 1.05 }]}>
+    <Text accessibilityRole="header" style={[styles.title, { fontSize, lineHeight: Math.round(fontSize * 1.18) }]}>
       {children}
       {accent ? <Text style={styles.titleAccent}> {accent}</Text> : null}
     </Text>
@@ -35,6 +37,19 @@ export function Label({ children }: { children: string }) {
 
 export function Body({ children, muted, style }: { children: ReactNode; muted?: boolean; style?: object }) {
   return <Text style={[styles.body, muted && { color: colors.muted }, style]}>{children}</Text>;
+}
+
+/** Le chiffre qui compte : bilan, écart gauche/droite, progression. Le seul usage du bronze. */
+export function Figure({ value, unit, label }: { value: string; unit?: string; label?: string }) {
+  return (
+    <View style={{ gap: space.xs }}>
+      <Text style={styles.figure}>
+        {value}
+        {unit ? <Text style={styles.figureUnit}>{` ${unit}`}</Text> : null}
+      </Text>
+      {label ? <Text style={styles.caption}>{t(label)}</Text> : null}
+    </View>
+  );
 }
 
 export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
@@ -56,8 +71,9 @@ export function Button({
   disabled?: boolean;
   small?: boolean;
 }) {
-  const bg = variant === 'orange' ? colors.orange : variant === 'blue' ? colors.blue : 'transparent';
-  const fg = variant === 'orange' ? colors.onOrange : variant === 'blue' ? colors.text : colors.text;
+  // `orange` = action principale (bleu profond), `blue` = action secondaire, `ghost` = tertiaire.
+  const bg = variant === 'orange' ? colors.brand : variant === 'blue' ? colors.tintBlue : 'transparent';
+  const fg = variant === 'orange' ? colors.onBrand : colors.brand;
   return (
     <Pressable
       accessibilityRole="button"
@@ -67,13 +83,13 @@ export function Button({
         styles.button,
         small && styles.buttonSmall,
         variant === 'ghost' && styles.buttonGhost,
-        { backgroundColor: bg, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 },
+        { backgroundColor: bg, opacity: disabled ? 0.45 : pressed ? 0.88 : 1 },
       ]}
     >
       {loading ? (
         <ActivityIndicator color={fg} />
       ) : (
-        <Text style={[styles.buttonText, small && { fontSize: 12 }, { color: fg }]}>{t(title).toUpperCase()}</Text>
+        <Text style={[styles.buttonText, small && { fontSize: 16 }, { color: fg }]}>{t(title).toUpperCase()}</Text>
       )}
     </Pressable>
   );
@@ -81,13 +97,13 @@ export function Button({
 
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
   return (
-    <View style={{ gap: 6, flexGrow: 1, flexBasis: 140 }}>
+    <View style={{ gap: space.sm, flexGrow: 1, flexBasis: 160 }}>
       <Text style={styles.fieldLabel}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={colors.muted}
         {...props}
-        style={[styles.input, props.multiline && { height: 88, paddingTop: 12, textAlignVertical: 'top' }, props.style]}
+        style={[styles.input, props.multiline && { height: 104, paddingTop: 14, textAlignVertical: 'top' }, props.style]}
       />
     </View>
   );
@@ -101,12 +117,12 @@ export function Chip({ label, active, onPress }: { label: string; active?: boole
       onPress={onPress}
       style={[styles.chip, active ? styles.chipOn : styles.chipOff]}
     >
-      <Text style={[styles.chipText, { color: active ? colors.onOrange : colors.text }]}>{label}</Text>
+      <Text style={[styles.chipText, { color: active ? colors.onBrand : colors.text }]}>{label}</Text>
     </Pressable>
   );
 }
 
-export function ProgressBar({ pct, color = colors.orange }: { pct: number; color?: string }) {
+export function ProgressBar({ pct, color = colors.brand }: { pct: number; color?: string }) {
   return (
     <View style={styles.barTrack}>
       <View style={[styles.barFill, { width: `${Math.max(0, Math.min(100, pct))}%`, backgroundColor: color }]} />
@@ -116,62 +132,72 @@ export function ProgressBar({ pct, color = colors.orange }: { pct: number; color
 
 export function Notice({ text, kind = 'info' }: { text: string | null; kind?: 'info' | 'error' | 'ok' }) {
   if (!text) return null;
-  const color = kind === 'error' ? colors.danger : kind === 'ok' ? '#7DDB9B' : colors.blueText;
+  const color = kind === 'error' ? colors.danger : kind === 'ok' ? colors.success : colors.blueText;
   return <Text style={[styles.body, { color }]}>{text}</Text>;
 }
 
 export function Row({ children, style }: { children: ReactNode; style?: ViewStyle }) {
-  return <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }, style]}>{children}</View>;
+  return <View style={[{ flexDirection: 'row', alignItems: 'center', gap: space.md, flexWrap: 'wrap' }, style]}>{children}</View>;
 }
 
 export function Loading() {
   return (
-    <View style={{ padding: 32, alignItems: 'center' }}>
-      <ActivityIndicator color={colors.orange} />
+    <View style={{ padding: space.xxl, alignItems: 'center' }}>
+      <ActivityIndicator color={colors.brand} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { padding: 20, paddingBottom: 48, gap: 16, width: '100%', alignSelf: 'center' },
-  title: { fontFamily: fonts.head, color: colors.text, letterSpacing: -0.5 },
-  titleAccent: { fontFamily: fonts.headItalic, color: colors.orange },
-  label: { fontFamily: fonts.label, fontSize: 12, letterSpacing: 2.4, color: colors.orange },
-  body: { fontFamily: fonts.body, color: colors.text, fontSize: 15, lineHeight: 21 },
+  screen: { padding: space.xl, paddingBottom: space.xxxl, gap: space.xl, width: '100%', alignSelf: 'center' },
+  title: { fontFamily: fonts.head, color: colors.text, letterSpacing: -0.4 },
+  titleAccent: { fontFamily: fonts.head, color: colors.brand },
+  label: { fontFamily: fonts.label, ...typo.label, color: colors.brand },
+  body: { fontFamily: fonts.body, color: colors.text, ...typo.body },
+  caption: { fontFamily: fonts.body, color: colors.muted, ...typo.caption },
+  figure: { fontFamily: fonts.headStrong, color: colors.bronze, ...typo.figure },
+  figureUnit: { fontFamily: fonts.bodyMedium, color: colors.muted, ...typo.h3 },
   card: {
     backgroundColor: colors.surface,
     borderColor: colors.line,
     borderWidth: 1,
     borderRadius: radius.card,
-    padding: 18,
-    gap: 12,
+    padding: space.xl,
+    gap: space.lg,
+    ...shadow.card,
   },
   button: {
-    minHeight: 52,
+    minHeight: 56,
     borderRadius: radius.button,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: space.xl,
   },
-  buttonSmall: { minHeight: 44 },
-  buttonGhost: { borderWidth: 1, borderColor: 'rgba(245,241,234,0.25)' },
-  buttonText: { fontFamily: fonts.label, fontSize: 13, letterSpacing: 1.6 },
-  fieldLabel: { fontFamily: fonts.bodyBold, color: colors.text, fontSize: 14 },
+  buttonSmall: { minHeight: touch.min },
+  buttonGhost: { borderWidth: 1, borderColor: colors.line },
+  buttonText: { fontFamily: fonts.label, ...typo.button },
+  fieldLabel: { fontFamily: fonts.bodyBold, color: colors.text, ...typo.caption },
   input: {
-    height: 48,
-    borderRadius: 8,
+    minHeight: 56,
+    borderRadius: radius.button,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface2,
     color: colors.text,
-    paddingHorizontal: 14,
+    paddingHorizontal: space.lg,
     fontFamily: fonts.body,
-    fontSize: 16,
+    ...typo.body,
   },
-  chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 8, justifyContent: 'center', alignItems: 'center' },
-  chipOn: { backgroundColor: colors.orange },
-  chipOff: { backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.line },
-  chipText: { fontFamily: fonts.bodyBold, fontSize: 14 },
-  barTrack: { height: 4, borderRadius: 99, backgroundColor: colors.surface2, overflow: 'hidden' },
-  barFill: { height: '100%', borderRadius: 99 },
+  chip: {
+    minHeight: touch.min,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.button,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  chipOn: { backgroundColor: colors.brand },
+  chipOff: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
+  chipText: { fontFamily: fonts.bodyBold, ...typo.caption },
+  barTrack: { height: 6, borderRadius: radius.pill, backgroundColor: colors.surface2, overflow: 'hidden' },
+  barFill: { height: '100%', borderRadius: radius.pill },
 });

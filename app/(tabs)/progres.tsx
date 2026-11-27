@@ -114,11 +114,11 @@ function ProgresInner() {
             const a = asymmetry(t.left_value, t.right_value);
             return (
               <View key={t.id} style={{ paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line, gap: 2 }}>
-                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 15 }}>
+                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>
                   {t.test_type}
                   {t.metric ? ` · ${t.metric}` : ''}
                 </Text>
-                <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 14 }}>
+                <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
                   {t.value != null
                     ? `${t.value} ${t.unit ?? ''}`
                     : `Gauche ${t.left_value ?? '—'} · Droite ${t.right_value ?? '—'} ${t.unit ?? ''}${a != null ? ` · asymétrie ${a} %` : ''}`}
@@ -135,7 +135,7 @@ function ProgresInner() {
           <Label>Mes bilans (PDF)</Label>
           {docs.map((d) => (
             <Pressable key={d.id} accessibilityRole="link" onPress={() => openDoc(d)} style={{ minHeight: 44, justifyContent: 'center', borderTopWidth: 1, borderTopColor: colors.line }}>
-              <Text style={{ fontFamily: fonts.bodyBold, color: colors.blueText, fontSize: 15 }}>📄 {d.title}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, color: colors.blueText, fontSize: 17 }}>📄 {d.title}</Text>
             </Pressable>
           ))}
         </Card>

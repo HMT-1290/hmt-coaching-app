@@ -192,9 +192,9 @@ export default function BiodyCard({ clientId, goal: initialGoal, onSaved }: { cl
 
   const row = (label: string, v: string, ref?: string) => (
     <Row key={label} style={{ justifyContent: 'space-between', flexWrap: 'nowrap', paddingVertical: 6, borderTopWidth: 1, borderTopColor: colors.line }}>
-      <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 14, flex: 1 }}>{label}</Text>
-      <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 15 }}>{v}</Text>
-      {ref ? <Text style={{ fontFamily: fonts.body, color: colors.blueText, fontSize: 13, width: 110, textAlign: 'right' }}>{ref}</Text> : null}
+      <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, flex: 1 }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{v}</Text>
+      {ref ? <Text style={{ fontFamily: fonts.body, color: colors.blueText, fontSize: 16, width: 110, textAlign: 'right' }}>{ref}</Text> : null}
     </Row>
   );
 
@@ -215,7 +215,7 @@ export default function BiodyCard({ clientId, goal: initialGoal, onSaved }: { cl
           </Text>
           <View>
             <Row style={{ justifyContent: 'flex-end' }}>
-              <Text style={{ fontFamily: fonts.label, color: colors.blueText, fontSize: 12, width: 110, textAlign: 'right' }}>RÉFÉRENCE SAINE</Text>
+              <Text style={{ fontFamily: fonts.label, color: colors.blueText, fontSize: 16, width: 110, textAlign: 'right' }}>RÉFÉRENCE SAINE</Text>
             </Row>
             {row('Poids', fmt(values.weight_kg, 'kg'), targets?.healthy_weight_kg ? fmt(targets.healthy_weight_kg, 'kg') : undefined)}
             {row('Masse grasse', `${fmt(values.fat_pct, '%')} · ${fmt(values.fat_kg, 'kg')}`, fmt(values.fat_ref_pct, '%'))}
@@ -263,10 +263,10 @@ export default function BiodyCard({ clientId, goal: initialGoal, onSaved }: { cl
           {history.map((h) => (
             <View key={h.id} style={{ borderTopWidth: 1, borderTopColor: colors.line, paddingVertical: 6, gap: 6 }}>
               <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-                <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 14, width: 96 }}>
+                <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, width: 96 }}>
                   {new Date(h.measured_on + 'T00:00:00').toLocaleDateString(dl())}
                 </Text>
-                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 14, flex: 1 }}>
+                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16, flex: 1 }}>
                   {fmt(h.weight_kg, 'kg')} · MG {fmt(h.fat_pct, '%')} · Muscle {fmt(h.muscle_kg, 'kg')}
                 </Text>
                 <Pressable accessibilityRole="button" accessibilityLabel="Supprimer ce bilan" onPress={() => setConfirmId(confirmId === h.id ? null : h.id)} style={{ minWidth: 44, minHeight: 36, alignItems: 'center', justifyContent: 'center' }}>
@@ -275,7 +275,7 @@ export default function BiodyCard({ clientId, goal: initialGoal, onSaved }: { cl
               </Row>
               {confirmId === h.id ? (
                 <Row>
-                  <Text style={{ fontFamily: fonts.body, color: colors.danger, fontSize: 13, flex: 1 }}>Supprimer ce bilan et son PDF ?</Text>
+                  <Text style={{ fontFamily: fonts.body, color: colors.danger, fontSize: 16, flex: 1 }}>Supprimer ce bilan et son PDF ?</Text>
                   <Button title="Supprimer" variant="ghost" small loading={busy} onPress={() => removeMetric(h)} />
                 </Row>
               ) : null}

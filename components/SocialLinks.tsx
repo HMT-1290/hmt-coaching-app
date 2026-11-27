@@ -55,7 +55,7 @@ export default function SocialLinks() {
           })}
         >
           <Icon k={s.key} />
-          <Text style={{ fontFamily: fonts.bodyBold, color: '#fff', fontSize: 14 }}>{t(s.label)}</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, color: '#fff', fontSize: 16 }}>{t(s.label)}</Text>
         </Pressable>
       ))}
     </View>
@@ -65,8 +65,8 @@ export default function SocialLinks() {
 export function SocialCard() {
   return (
     <View style={{ backgroundColor: colors.surface, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, padding: 16, gap: 10 }}>
-      <Text style={{ fontFamily: fonts.label, color: colors.muted, fontSize: 12, letterSpacing: 1.6 }}>{t('Suis HMT').toUpperCase()}</Text>
-      <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 14 }}>{t('Conseils, coulisses des studios et nouveautés : retrouve-nous sur les réseaux.')}</Text>
+      <Text style={{ fontFamily: fonts.label, color: colors.muted, fontSize: 16, letterSpacing: 1.6 }}>{t('Suis HMT').toUpperCase()}</Text>
+      <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{t('Conseils, coulisses des studios et nouveautés : retrouve-nous sur les réseaux.')}</Text>
       <SocialLinks />
     </View>
   );

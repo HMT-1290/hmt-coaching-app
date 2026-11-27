@@ -26,7 +26,7 @@ export default function Messages() {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 20 }}>ERIC DOMI</Text>
-            <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 13 }}>Ton coach HMT</Text>
+            <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>Ton coach HMT</Text>
           </View>
         </View>
         <CallButtons phone={COACH_WHATSAPP} />
@@ -97,14 +97,14 @@ function Conversations() {
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.line, opacity: pressed ? 0.7 : 1 })}
             >
               <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 15 }}>{c.full_name ?? c.email}</Text>
-                <Text numberOfLines={1} style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 13 }}>
+                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{c.full_name ?? c.email}</Text>
+                <Text numberOfLines={1} style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
                   {preview(c)}
                 </Text>
               </View>
               {c.unread ? (
                 <View style={{ minWidth: 26, height: 26, borderRadius: 13, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.onOrange, fontSize: 13 }}>{c.unread}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.onOrange, fontSize: 16 }}>{c.unread}</Text>
                 </View>
               ) : null}
               <Text style={{ color: colors.muted, fontSize: 20 }}>›</Text>

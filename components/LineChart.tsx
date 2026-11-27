@@ -39,11 +39,11 @@ export function LineChart({
   return (
     <View style={{ gap: 6 }} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 15 }}>{label}</Text>
+        <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{label}</Text>
         <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 22 }}>
           {last.toLocaleString(dl(), { maximumFractionDigits: 1 })} {unit}
           {points.length > 1 ? (
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: colors.blueText }}>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.blueText }}>
               {'  '}
               {diff >= 0 ? '+' : ''}
               {diff.toLocaleString(dl(), { maximumFractionDigits: 1 })}
@@ -63,13 +63,13 @@ export function LineChart({
         ))}
       </Svg>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12 }}>{new Date(points[0].date + 'T00:00:00').toLocaleDateString(dl())}</Text>
+        <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{new Date(points[0].date + 'T00:00:00').toLocaleDateString(dl())}</Text>
         {reference != null ? (
-          <Text style={{ fontFamily: fonts.body, color: colors.blueText, fontSize: 12 }}>
+          <Text style={{ fontFamily: fonts.body, color: colors.blueText, fontSize: 16 }}>
             - - référence saine {reference.toLocaleString(dl(), { maximumFractionDigits: 1 })} {unit}
           </Text>
         ) : null}
-        <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12 }}>
+        <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
           {new Date(points[points.length - 1].date + 'T00:00:00').toLocaleDateString(dl())}
         </Text>
       </View>

@@ -28,7 +28,7 @@ export function YouTube({ id, title, credit }: { id: string; title: string; cred
           <Text style={{ color: colors.orange, fontFamily: fonts.bodyBold }}>▶ Voir la vidéo : {title}</Text>
         </Pressable>
       )}
-      {credit ? <Text style={{ color: colors.muted, fontFamily: fonts.body, fontSize: 12 }}>Vidéo : {credit}</Text> : null}
+      {credit ? <Text style={{ color: colors.muted, fontFamily: fonts.body, fontSize: 16 }}>Vidéo : {credit}</Text> : null}
     </View>
   );
 }

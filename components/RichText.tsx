@@ -44,7 +44,7 @@ export function RichText({ text }: { text: string }) {
     } else if (line.startsWith('> ')) {
       blocks.push(
         <View key={i} style={{ borderLeftWidth: 3, borderLeftColor: colors.orange, backgroundColor: colors.tintOrange, padding: 12, borderRadius: 8 }}>
-          <Text style={[body, { fontSize: 14, lineHeight: 21 }]}>{inline(line.slice(2), { ...body, fontSize: 14, lineHeight: 21 })}</Text>
+          <Text style={[body, { fontSize: 16, lineHeight: 21 }]}>{inline(line.slice(2), { ...body, fontSize: 16, lineHeight: 21 })}</Text>
         </View>
       );
     } else {

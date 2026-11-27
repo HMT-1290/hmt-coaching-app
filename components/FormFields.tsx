@@ -33,7 +33,7 @@ function Pill({ label, on, onPress, small }: { label: string; on: boolean; onPre
         borderColor: colors.line,
       }}
     >
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: on ? colors.onOrange : colors.text }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: on ? colors.onOrange : colors.text }}>{label}</Text>
     </Pressable>
   );
 }
@@ -42,7 +42,7 @@ function Pill({ label, on, onPress, small }: { label: string; on: boolean; onPre
 export function FormField({ f, a, set, readOnly }: { f: Field; a: Answers; set: (k: string, v: Answers[string]) => void; readOnly?: boolean }) {
   const v = a[f.key];
   const label = (
-    <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 14 }} nativeID={`lbl-${f.key}`}>
+    <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }} nativeID={`lbl-${f.key}`}>
       {f.label}
     </Text>
   );

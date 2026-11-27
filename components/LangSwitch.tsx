@@ -22,7 +22,7 @@ export function LangSwitch() {
         borderRadius: 8,
       }}
     >
-      <Text style={{ fontFamily: fonts.label, fontSize: 12, letterSpacing: 1.6, color: lang === l ? colors.onOrange : colors.muted }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.label, fontSize: 16, letterSpacing: 1.6, color: lang === l ? colors.onOrange : colors.muted }}>{label}</Text>
     </Pressable>
   );
   return (
