@@ -9,7 +9,7 @@ import { Body, Card, Label, Row } from './ui';
 // Suivi quotidien de l'hydratation et du sommeil (saisi par le client, visible par le coach).
 type Log = { day: string; water_ml: number; sleep_hours: number | null; sleep_quality: number | null };
 const WATER = '#0B7285';
-const SLEEP = '#5B21B6';
+const SLEEP = '#6B4E9B'; // même violet que le Yoga dans l'agenda : un seul violet dans l'app
 const QUALITY = ['😫', '😕', '😐', '🙂', '😴'];
 
 const lastDays = (n: number) =>

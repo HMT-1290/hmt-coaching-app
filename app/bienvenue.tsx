@@ -6,14 +6,15 @@ import { LangSwitch } from '../components/LangSwitch';
 import { markWelcomed } from '../lib/welcome';
 import { useAuth } from '../lib/auth';
 import { Text, t } from '../lib/i18n';
+import { Icon } from '../components/Icon';
 import { colors, fonts, radius } from '../lib/theme';
 
 // Page d'accueil affichée à chaque lancement : logo, offre HMT, et un grand bouton pour réserver.
 const OFFERS = [
-  { icon: '🏋️', color: colors.brand, title: 'Personal training', text: 'Une séance 100 % pour toi avec Eric, au Studio Nations, au Studio Versoix ou en visio.', price: '150 CHF la séance' },
-  { icon: '🧘', color: colors.brandSoft, title: 'Yoga · Pilates · Functional training', text: 'Small groups de 6 personnes maximum, 45 minutes, au Studio Versoix.', price: 'dès 35 CHF le cours' },
-  { icon: '📱', color: '#0B7285', title: 'Coaching en ligne', text: 'Programme sur mesure dans l’app, plan alimentaire, suivi et messagerie avec ton coach.', price: '300 CHF / mois' },
-  { icon: '📊', color: colors.bronze, title: 'Bilans & suivi', text: 'Bilans Biody, mensurations et progrès suivis dans l’app, semaine après semaine.', price: 'inclus dans ton suivi' },
+  { icon: 'seance', color: colors.brand, title: 'Personal training', text: 'Une séance 100 % pour toi avec Eric, au Studio Nations, au Studio Versoix ou en visio.', price: '150 CHF la séance' },
+  { icon: 'groupe', color: colors.brandSoft, title: 'Yoga · Pilates · Functional training', text: 'Small groups de 6 personnes maximum, 45 minutes, au Studio Versoix.', price: 'dès 35 CHF le cours' },
+  { icon: 'mobile', color: '#0B7285', title: 'Coaching en ligne', text: 'Programme sur mesure dans l’app, plan alimentaire, suivi et messagerie avec ton coach.', price: '300 CHF / mois' },
+  { icon: 'progres', color: colors.bronze, title: 'Bilans & suivi', text: 'Bilans Biody, mensurations et progrès suivis dans l’app, semaine après semaine.', price: 'inclus dans ton suivi' },
 ];
 const POINTS = ['Réservation en 2 clics', 'Cartes 5 ou 10 cours', 'Annulation gratuite jusqu’à 24 h avant'];
 
@@ -100,7 +101,7 @@ export default function Bienvenue() {
             <Appear key={o.title} delay={550 + i * 140}>
               <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, padding: 14 }}>
                 <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: o.color + '1A', alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ fontSize: 24 }}>{o.icon}</Text>
+                  <Icon name={o.icon} color={o.color} size={24} />
                 </View>
                 <View style={{ flex: 1, gap: 3 }}>
                   <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{t(o.title)}</Text>
