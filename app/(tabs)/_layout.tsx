@@ -2,7 +2,7 @@ import { t, useLang } from '../../lib/i18n';
 import { Tabs } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
 import { useAuth } from '../../lib/auth';
-import { colors, fonts } from '../../lib/theme';
+import { colors, fonts, typo } from '../../lib/theme';
 
 const ICONS: Record<string, string> = {
   index: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
@@ -35,9 +35,9 @@ export default function TabsLayout() {
         headerShown: false,
         sceneStyle: { backgroundColor: colors.bg },
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.line, height: 84, paddingTop: 8 },
-        tabBarActiveTintColor: colors.orange,
+        tabBarActiveTintColor: colors.brand,
         tabBarInactiveTintColor: colors.muted,
-        tabBarLabelStyle: { fontFamily: fonts.label, fontSize: 16, letterSpacing: 0 },
+        tabBarLabelStyle: { fontFamily: fonts.label, ...typo.tabLabel, letterSpacing: 0 },
         tabBarIcon: ({ color }) => <Icon name={route.name} color={String(color)} />,
       })}
     >

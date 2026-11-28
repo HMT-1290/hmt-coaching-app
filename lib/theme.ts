@@ -73,6 +73,20 @@ export const typo = {
   button: { fontSize: 17, lineHeight: 22, letterSpacing: 0.6 },
   /** Colonnes de chiffres de bilan : elles doivent s'aligner. */
   figure: { fontSize: 28, lineHeight: 32 },
+  /**
+   * Libellés de la barre d'onglets. **Seule exception au plancher de 16 px**, et elle est
+   * assumée : à 375 px de large, cinq onglets laissent 75 px chacun, et « Ressources » à
+   * 16 px se fait tronquer en « Ressou… ». Un libellé coupé est moins lisible qu'un libellé
+   * petit. L'icône porte le sens, le texte le confirme. iOS lui-même descend à 10 pt.
+   */
+  tabLabel: { fontSize: 13, lineHeight: 16 },
+  /**
+   * En-têtes de colonnes d'un tableau de chiffres. Deuxième exception assumée au plancher :
+   * à 375 px, trois colonnes de valeurs laissent ~70 px chacune, et « PREMIER » à 16 px
+   * les fait se toucher — on lit « PREMIERDERNIER ». Ce sont des étiquettes de repérage,
+   * pas du texte à lire : les valeurs en dessous, elles, restent à 16 px.
+   */
+  columnHeader: { fontSize: 13, lineHeight: 16, letterSpacing: 0.6 },
 };
 
 /** Espacements. Groupes serrés, séparations généreuses. */

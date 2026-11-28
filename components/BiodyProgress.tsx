@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { dl, t, Text } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
-import { colors, fonts } from '../lib/theme';
+import { colors, fonts, typo } from '../lib/theme';
 import { LineChart } from './LineChart';
 import { Body, Card, Label, ProgressBar } from './ui';
 
@@ -86,10 +86,10 @@ export function BiodyProgress({
         <Label>{`${t('Évolution · bilans Biody')} (${rows.length})`}</Label>
         <Body muted>{rows.length > 1 ? `${d(first.measured_on)} → ${d(last.measured_on)}` : `${t('Premier bilan le')} ${d(first.measured_on)}`}</Body>
         <View style={{ flexDirection: 'row', paddingVertical: 6 }}>
-          <Text style={{ flex: 1.6, fontFamily: fonts.label, fontSize: 16, color: colors.muted }}> </Text>
-          {rows.length > 1 ? <Text style={{ flex: 1, fontFamily: fonts.label, fontSize: 16, color: colors.muted, textAlign: 'right' }}>{t('PREMIER')}</Text> : null}
-          <Text style={{ flex: 1, fontFamily: fonts.label, fontSize: 16, color: colors.muted, textAlign: 'right' }}>{t('DERNIER')}</Text>
-          {rows.length > 1 ? <Text style={{ flex: 1, fontFamily: fonts.label, fontSize: 16, color: colors.muted, textAlign: 'right' }}>{t('ÉCART')}</Text> : null}
+          <Text style={{ flex: 1.6, fontFamily: fonts.label, ...typo.columnHeader, color: colors.muted }}> </Text>
+          {rows.length > 1 ? <Text style={{ flex: 1, fontFamily: fonts.label, ...typo.columnHeader, color: colors.muted, textAlign: 'right', paddingLeft: 6 }}>{t('PREMIER')}</Text> : null}
+          <Text style={{ flex: 1, fontFamily: fonts.label, ...typo.columnHeader, color: colors.muted, textAlign: 'right', paddingLeft: 6 }}>{t('DERNIER')}</Text>
+          {rows.length > 1 ? <Text style={{ flex: 1, fontFamily: fonts.label, ...typo.columnHeader, color: colors.muted, textAlign: 'right', paddingLeft: 6 }}>{t('ÉCART')}</Text> : null}
         </View>
         {ROWS.filter((r) => last[r.key] != null || first[r.key] != null).map((r) => {
           const a = first[r.key] as number | null;
