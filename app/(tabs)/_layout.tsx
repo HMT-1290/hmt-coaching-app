@@ -23,10 +23,13 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: t(coach ? 'Clients' : 'Accueil') }} />
       <Tabs.Screen name="seance" options={{ title: t('Séance'), href: coach ? null : undefined }} />
       <Tabs.Screen name="exercices" options={{ title: t('Exercices'), href: coach ? undefined : null }} />
-      <Tabs.Screen name="nutrition" options={{ title: t('Nutrition'), href: coach ? null : undefined }} />
+      {/* Nutrition et Ressources sortent de la barre côté client : sept onglets sur 375 px
+          laissent 53 px chacun et les libellés se tronquent. Les deux écrans restent
+          accessibles depuis l'accueil. Décidé avec Eric le 28.11. */}
+      <Tabs.Screen name="nutrition" options={{ title: t('Nutrition'), href: null }} />
       <Tabs.Screen name="progres" options={{ title: t('Progrès'), href: coach ? null : undefined }} />
       <Tabs.Screen name="reserver" options={{ title: t(coach ? 'Agenda' : 'Réserver') }} />
-      <Tabs.Screen name="ressources" options={{ title: t('Ressources') }} />
+      <Tabs.Screen name="ressources" options={{ title: t('Ressources'), href: coach ? undefined : null }} />
       <Tabs.Screen name="paiement" options={{ title: t('Paiement'), href: null }} />
       <Tabs.Screen name="messages" options={{ title: t('Messages') }} />
     </Tabs>

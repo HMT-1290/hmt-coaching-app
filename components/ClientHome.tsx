@@ -14,7 +14,7 @@ import PhoneSetup from './PhoneSetup';
 import { useAuth } from '../lib/auth';
 import { DAYS, phaseFor } from '../lib/data';
 import { useCurrentWeek } from '../lib/useProgram';
-import { colors, fonts } from '../lib/theme';
+import { colors, fonts, radius } from '../lib/theme';
 import { Body, Button, Card, Label, Loading, ProgressBar, Row, Screen, Title } from './ui';
 
 import { COACH_WHATSAPP } from '../lib/config';
@@ -112,8 +112,8 @@ export default function ClientHome() {
             </Body>
           </Card>
 
-          <View style={{ backgroundColor: colors.surface, borderColor: colors.orange, borderWidth: 1, borderRadius: 8, padding: 20, gap: 14 }}>
-            <Text style={{ fontFamily: fonts.label, color: colors.orange, letterSpacing: 2.4, fontSize: 16 }}>
+          <View style={{ backgroundColor: colors.brand, borderRadius: radius.card, padding: 20, gap: 14 }}>
+            <Text style={{ fontFamily: fonts.label, color: 'rgba(255,255,255,0.85)', letterSpacing: 2.4, fontSize: 16 }}>
               {next ? `PROCHAINE SÉANCE · ${t(DAYS[next.day - 1]).toUpperCase()}` : 'SEMAINE TERMINÉE'}
             </Text>
             <Text style={{ fontFamily: fonts.head, color: '#FFFFFF', fontSize: 28, lineHeight: 29 }}>
@@ -123,7 +123,7 @@ export default function ClientHome() {
               <Text style={{ fontFamily: fonts.body, color: 'rgba(255,255,255,0.9)', fontSize: 16 }}>{next.duration_min} min</Text>
             ) : null}
             {next ? (
-              <Button title="Commencer la séance" onPress={() => router.push(`/seance?w=${next.id}`)} />
+              <Button title="Commencer la séance" variant="onBrand" onPress={() => router.push(`/seance?w=${next.id}`)} />
             ) : (
               <Text style={{ fontFamily: fonts.body, color: '#FFFFFF', fontSize: 17, lineHeight: 21 }}>
                 Toutes tes séances de la semaine sont faites. Récupère bien : la semaine prochaine t'attend !
@@ -132,6 +132,14 @@ export default function ClientHome() {
           </View>
         </>
       )}
+
+      <Card>
+        <Label>Aussi dans ton espace</Label>
+        <Row>
+          <Button title="Nutrition" variant="blue" small onPress={() => router.push('/nutrition')} />
+          <Button title="Ressources" variant="blue" small onPress={() => router.push('/ressources')} />
+        </Row>
+      </Card>
 
       <Button title="Se déconnecter" variant="ghost" onPress={signOut} />
     </Screen>

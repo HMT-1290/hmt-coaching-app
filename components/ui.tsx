@@ -66,13 +66,15 @@ export function Button({
 }: {
   title: string;
   onPress: () => void;
-  variant?: 'orange' | 'blue' | 'ghost';
+  variant?: 'orange' | 'blue' | 'ghost' | 'onBrand';
   loading?: boolean;
   disabled?: boolean;
   small?: boolean;
 }) {
-  // `orange` = action principale (bleu profond), `blue` = action secondaire, `ghost` = tertiaire.
-  const bg = variant === 'orange' ? colors.brand : variant === 'blue' ? colors.tintBlue : 'transparent';
+  // `orange` = action principale (bleu profond), `blue` = action secondaire, `ghost` = tertiaire,
+  // `onBrand` = action posée sur un aplat de marque, où le bleu sur bleu disparaîtrait.
+  const bg =
+    variant === 'orange' ? colors.brand : variant === 'onBrand' ? colors.onBrand : variant === 'blue' ? colors.tintBlue : 'transparent';
   const fg = variant === 'orange' ? colors.onBrand : colors.brand;
   return (
     <Pressable
