@@ -8,7 +8,7 @@ import { YouTube } from '../../components/YouTube';
 import { useAuth } from '../../lib/auth';
 import { DAYS, phaseFor, todayISO, type WorkoutExercise } from '../../lib/data';
 import { supabase } from '../../lib/supabase';
-import { colors, fonts } from '../../lib/theme';
+import { colors, fonts, typo } from '../../lib/theme';
 import { useCurrentWeek } from '../../lib/useProgram';
 import { milestone, sessionMessage, weekMessage } from '../../lib/encourage';
 
@@ -286,7 +286,7 @@ function SeanceInner() {
   );
 }
 
-const headCell = { fontFamily: fonts.label, color: colors.muted, fontSize: 16, letterSpacing: 1 } as const;
+const headCell = { fontFamily: fonts.label, color: colors.muted, ...typo.columnHeader } as const;
 const cell = {
   flex: 1,
   minWidth: 0,
