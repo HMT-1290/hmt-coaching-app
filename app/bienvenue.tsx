@@ -130,7 +130,7 @@ export default function Bienvenue() {
       </ScrollView>
 
       {/* Bouton d'action fixe en bas de l'écran */}
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 14, paddingBottom: insets.bottom + 18, backgroundColor: 'rgba(250,250,249,0.96)', borderTopWidth: 1, borderTopColor: colors.line, alignItems: 'center' }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 14, paddingBottom: insets.bottom + 18, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.line, alignItems: 'center' }}>
         <Animated.View style={{ width: '100%', maxWidth: 560, transform: [{ scale: pulse }] }}>
           <Pressable
             accessibilityRole="button"
