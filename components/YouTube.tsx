@@ -25,7 +25,7 @@ export function YouTube({ id, title, credit }: { id: string; title: string; cred
           onPress={() => Linking.openURL(`https://www.youtube.com/watch?v=${id}`)}
           style={{ padding: 14, borderRadius: 8, backgroundColor: colors.surface2 }}
         >
-          <Text style={{ color: colors.orange, fontFamily: fonts.bodyBold }}>▶ Voir la vidéo : {title}</Text>
+          <Text style={{ color: colors.brand, fontFamily: fonts.bodyBold }}>▶ Voir la vidéo : {title}</Text>
         </Pressable>
       )}
       {credit ? <Text style={{ color: colors.muted, fontFamily: fonts.body, fontSize: 16 }}>Vidéo : {credit}</Text> : null}

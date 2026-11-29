@@ -40,7 +40,7 @@ export function LockedCard() {
   const sent = status === 'submitted';
 
   return (
-    <Card style={{ borderColor: colors.orange }}>
+    <Card style={{ borderColor: colors.brand }}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
         <Text style={{ fontSize: 22 }}>{sent ? '⏳' : '🔒'}</Text>
         <Label>{sent ? 'Anamnèse en cours de validation' : 'Étape 1 · ton anamnèse'}</Label>

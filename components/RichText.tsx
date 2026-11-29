@@ -30,20 +30,20 @@ export function RichText({ text }: { text: string }) {
     if (!line.trim()) return;
     if (line.startsWith('# ')) {
       blocks.push(
-        <Text key={i} style={{ fontFamily: fonts.head, color: colors.orange, fontSize: 20, marginTop: 12 }}>
+        <Text key={i} style={{ fontFamily: fonts.head, color: colors.brand, fontSize: 20, marginTop: 12 }}>
           {line.slice(2)}
         </Text>
       );
     } else if (line.startsWith('- ')) {
       blocks.push(
         <View key={i} style={{ flexDirection: 'row', gap: 10, paddingLeft: 4 }}>
-          <Text style={{ color: colors.orange, fontSize: 16, lineHeight: 24 }}>•</Text>
+          <Text style={{ color: colors.brand, fontSize: 16, lineHeight: 24 }}>•</Text>
           <Text style={[body, { flex: 1 }]}>{inline(line.slice(2), body)}</Text>
         </View>
       );
     } else if (line.startsWith('> ')) {
       blocks.push(
-        <View key={i} style={{ borderLeftWidth: 3, borderLeftColor: colors.orange, backgroundColor: colors.tintOrange, padding: 12, borderRadius: 8 }}>
+        <View key={i} style={{ borderLeftWidth: 3, borderLeftColor: colors.brand, backgroundColor: colors.tintBrand, padding: 12, borderRadius: 8 }}>
           <Text style={[body, { fontSize: 16, lineHeight: 21 }]}>{inline(line.slice(2), { ...body, fontSize: 16, lineHeight: 21 })}</Text>
         </View>
       );

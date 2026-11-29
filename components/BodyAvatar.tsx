@@ -37,8 +37,8 @@ export function BodyAvatar({ now, startLabel, nowLabel }: { now: Shape; startLab
         <Text style={{ fontFamily: fonts.bodyBold, color: colors.muted, fontSize: 16 }}>{startLabel}</Text>
       </View>
       <View style={{ alignItems: 'center', gap: 6 }}>
-        <Figure shape={now} id="sil-now" light='#DCE6F1' dark='#C3D4E8' stroke={colors.orange} />
-        <Text style={{ fontFamily: fonts.bodyBold, color: colors.orange, fontSize: 16 }}>{nowLabel}</Text>
+        <Figure shape={now} id="sil-now" light='#DCE6F1' dark='#C3D4E8' stroke={colors.brand} />
+        <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand, fontSize: 16 }}>{nowLabel}</Text>
       </View>
     </View>
   );

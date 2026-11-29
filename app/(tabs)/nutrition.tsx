@@ -169,7 +169,7 @@ function NutritionInner() {
               / {targets.kcal.toLocaleString(dl())} kcal · reste {Math.max(0, Math.round(targets.kcal - eaten.kcal)).toLocaleString(dl())}
             </Text>
           </Text>
-          <ProgressBar pct={(eaten.kcal / targets.kcal) * 100} />
+          <ProgressBar pct={(eaten.kcal / targets.kcal) * 100} color={colors.accent} />
           {[
             ['Protéines', eaten.p, targets.p],
             ['Glucides', eaten.c, targets.c],
@@ -182,7 +182,7 @@ function NutritionInner() {
                   <Text style={{ color: colors.text, fontFamily: fonts.bodyBold }}>{Math.round(v as number)}</Text> / {t} g
                 </Text>
               </Row>
-              <ProgressBar pct={((v as number) / Math.max(1, t as number)) * 100} color={colors.blue} />
+              <ProgressBar pct={((v as number) / Math.max(1, t as number)) * 100} color={colors.brandSoft} />
             </View>
           ))}
         </Card>
@@ -222,14 +222,14 @@ function NutritionInner() {
           <Card key={m.key}>
             <Row style={{ justifyContent: 'space-between' }}>
               <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 20 }}>{m.label}</Text>
-              <Text style={{ fontFamily: fonts.bodyBold, color: kcal ? colors.orange : colors.muted, fontSize: 16 }}>
+              <Text style={{ fontFamily: fonts.bodyBold, color: kcal ? colors.brand : colors.muted, fontSize: 16 }}>
                 {Math.round(kcal)} {pm ? `/ ${pm.target.kcal}` : ''} kcal
               </Text>
             </Row>
 
             {pm && mine.length === 0 ? (
               <View style={{ gap: 6, padding: 12, borderRadius: 8, backgroundColor: colors.surface2 }}>
-                <Text style={{ fontFamily: fonts.label, color: colors.blueText, fontSize: 16, letterSpacing: 1 }}>PROPOSITION DE TON PLAN</Text>
+                <Text style={{ fontFamily: fonts.label, color: colors.brand, fontSize: 16, letterSpacing: 1 }}>PROPOSITION DE TON PLAN</Text>
                 {pm.items.map((it) => (
                   <Text key={it.food.id} style={{ fontFamily: fonts.body, color: colors.text, fontSize: 16 }}>
                     • {it.food.name} — <Text style={{ fontFamily: fonts.bodyBold }}>{portionLabel(it)}</Text>

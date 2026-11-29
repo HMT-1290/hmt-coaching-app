@@ -82,7 +82,7 @@ export function SelfMeasures({ clientId, frequency, tape, coach }: { clientId: s
   return (
     <View style={{ gap: 16 }}>
       {!coach ? (
-        <Card style={until != null && until <= 0 ? { borderColor: colors.orange } : undefined}>
+        <Card style={until != null && until <= 0 ? { borderColor: colors.brand } : undefined}>
           <Label>{until != null && until <= 0 ? 'C’est le moment de te mesurer' : 'Mes mesures'}</Label>
           <Body muted>
             {frequency === 'none'
@@ -145,7 +145,7 @@ export function SelfMeasures({ clientId, frequency, tape, coach }: { clientId: s
                   <Text style={{ flex: 1, fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16, textAlign: 'right' }}>
                     {fmt(b)} {f.unit}
                   </Text>
-                  <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, textAlign: 'right', color: d == null || Math.abs(d) < 0.05 || f.key === 'arm_cm' ? colors.muted : d < 0 ? colors.success : colors.orange }}>
+                  <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, textAlign: 'right', color: d == null || Math.abs(d) < 0.05 || f.key === 'arm_cm' ? colors.muted : d < 0 ? colors.success : colors.brand }}>
                     {d == null || rows.length < 2 ? '' : `${d > 0 ? '+' : ''}${fmt(d)}`}
                   </Text>
                 </View>
@@ -161,7 +161,7 @@ export function SelfMeasures({ clientId, frequency, tape, coach }: { clientId: s
                   points={rows.filter((r) => r[f.key] != null).map((r) => ({ date: r.measured_on, value: Number(r[f.key]) }))}
                   unit={f.unit}
                   label={t(f.label)}
-                  color={f.key === 'weight_kg' ? colors.orange : colors.blueText}
+                  color={f.key === 'weight_kg' ? colors.brand : colors.brand}
                 />
               ))}
             </Card>

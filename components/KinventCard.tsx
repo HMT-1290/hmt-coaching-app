@@ -148,7 +148,7 @@ export default function KinventCard({ clientId }: { clientId: string }) {
               <Field label={`Droite${unit ? ` (${unit})` : ''}`} value={right} onChangeText={setRight} keyboardType="decimal-pad" />
               <View style={{ flexGrow: 1, flexBasis: 140, gap: 6 }}>
                 <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>Asymétrie</Text>
-                <Text style={{ fontFamily: fonts.head, color: colors.orange, fontSize: 26 }}>
+                <Text style={{ fontFamily: fonts.head, color: colors.brand, fontSize: 26 }}>
                   {asymmetry(num(left), num(right)) != null ? `${fmt(asymmetry(num(left), num(right)))} %` : '—'}
                 </Text>
               </View>
@@ -192,7 +192,7 @@ export default function KinventCard({ clientId }: { clientId: string }) {
               <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 22 }}>
                 {fmt(t.value)} {t.unit}
                 {prev?.value != null ? (
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.blueText }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.brand }}>
                     {'  '}
                     {t.value - prev.value >= 0 ? '+' : ''}
                     {fmt(t.value - prev.value)} vs précédent
@@ -206,7 +206,7 @@ export default function KinventCard({ clientId }: { clientId: string }) {
                   <Text style={{ fontFamily: fonts.head, fontSize: 20 }}>{fmt(t.right_value)}</Text> {t.unit}
                 </Text>
                 {asym != null ? (
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: asym > 15 ? colors.danger : asym > 10 ? colors.orange : colors.success }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: asym > 15 ? colors.danger : asym > 10 ? colors.brand : colors.success }}>
                     Asymétrie {fmt(asym)} %
                     {prevAsym != null ? ` (avant ${fmt(prevAsym)} %)` : ''}
                   </Text>

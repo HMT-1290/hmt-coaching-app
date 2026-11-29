@@ -104,23 +104,23 @@ export default function MonthCalendar({
                   paddingVertical: 5,
                   alignItems: 'center',
                   gap: 3,
-                  backgroundColor: isSel ? colors.orange : enabled ? colors.surface2 : 'transparent',
+                  backgroundColor: isSel ? colors.brand : enabled ? colors.surface2 : 'transparent',
                   borderWidth: d === today && !isSel ? 1 : 0,
-                  borderColor: colors.blue,
+                  borderColor: colors.brandSoft,
                   opacity: past && !isSel ? 0.4 : 1,
                 }}
               >
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: isSel ? colors.onOrange : enabled ? colors.text : colors.muted }}>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: isSel ? colors.onBrand : enabled ? colors.text : colors.muted }}>
                   {Number(d.slice(8))}
                 </Text>
                 {enabled ? (
                   <>
                     <View style={{ flexDirection: 'row', gap: 2, flexWrap: 'wrap', justifyContent: 'center' }}>
                       {acts.map((a) => (
-                        <View key={a} style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: isSel ? colors.onOrange : activityOf(a).color }} />
+                        <View key={a} style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: isSel ? colors.onBrand : activityOf(a).color }} />
                       ))}
                     </View>
-                    <Text style={{ fontFamily: fonts.body, fontSize: 16, color: isSel ? colors.onOrange : colors.muted }}>{list.length}</Text>
+                    <Text style={{ fontFamily: fonts.body, fontSize: 16, color: isSel ? colors.onBrand : colors.muted }}>{list.length}</Text>
                   </>
                 ) : null}
               </Pressable>

@@ -6,7 +6,7 @@ import { colors, fonts } from '../lib/theme';
 export function LegalLinks({ prefix }: { prefix?: string }) {
   const router = useRouter();
   const link = (label: string, path: string) => (
-    <Text accessibilityRole="link" style={{ color: colors.blueText, textDecorationLine: 'underline' }} onPress={() => router.push(path as never)}>
+    <Text accessibilityRole="link" style={{ color: colors.brand, textDecorationLine: 'underline' }} onPress={() => router.push(path as never)}>
       {t(label)}
     </Text>
   );

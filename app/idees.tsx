@@ -84,10 +84,10 @@ export default function Idees() {
                 );
               })}
             </View>
-            <Text style={{ fontFamily: fonts.bodyBold, color: colors.orange, fontSize: 16 }}>
+            <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand, fontSize: 16 }}>
               ≈ {Math.round(m.kcal)} kcal · Protéines {Math.round(m.p)} g · Glucides {Math.round(m.c)} g · Lipides {Math.round(m.f)} g
             </Text>
-            {idea.tip ? <Body style={{ color: colors.blueText }}>{idea.tip}</Body> : null}
+            {idea.tip ? <Body style={{ color: colors.brand }}>{idea.tip}</Body> : null}
             {profile?.role !== 'coach' ? <Button title="Ajouter à mon journal" small onPress={() => addToJournal(i)} /> : null}
           </Card>
         );

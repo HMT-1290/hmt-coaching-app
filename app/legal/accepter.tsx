@@ -12,8 +12,8 @@ import { colors, fonts } from '../../lib/theme';
 function Check({ on, onPress, children }: { on: boolean; onPress: () => void; children: React.ReactNode }) {
   return (
     <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={onPress} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 6 }}>
-      <View style={{ width: 26, height: 26, borderRadius: 6, borderWidth: 2, borderColor: on ? colors.orange : colors.muted, backgroundColor: on ? colors.orange : 'transparent', alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
-        {on ? <Text style={{ color: colors.onOrange, fontFamily: fonts.bodyBold }}>✓</Text> : null}
+      <View style={{ width: 26, height: 26, borderRadius: 6, borderWidth: 2, borderColor: on ? colors.brand : colors.muted, backgroundColor: on ? colors.brand : 'transparent', alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
+        {on ? <Text style={{ color: colors.onBrand, fontFamily: fonts.bodyBold }}>✓</Text> : null}
       </View>
       <View style={{ flex: 1 }}>{children}</View>
     </Pressable>
@@ -43,7 +43,7 @@ export default function Accepter() {
   }
 
   const link = (label: string, path: string) => (
-    <Text style={{ color: colors.blueText, fontFamily: fonts.bodyBold, textDecorationLine: 'underline' }} onPress={() => router.push(path as never)}>
+    <Text style={{ color: colors.brand, fontFamily: fonts.bodyBold, textDecorationLine: 'underline' }} onPress={() => router.push(path as never)}>
       {t(label)}
     </Text>
   );

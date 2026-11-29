@@ -10,5 +10,5 @@ export function MacroSplit({ m }: { m: Partial<MacroStrings> }) {
   const txt = en
     ? `Split: protein ${s.p}% · carbs ${s.c}% · fat ${s.f}% · total ${s.total} kcal`
     : `Répartition : protéines ${s.p} % · glucides ${s.c} % · lipides ${s.f} % · total ${s.total} kcal`;
-  return <Text style={{ fontFamily: fonts.bodyMedium, color: colors.blueText, fontSize: 16 }}>{txt}</Text>;
+  return <Text style={{ fontFamily: fonts.bodyMedium, color: colors.brand, fontSize: 16 }}>{txt}</Text>;
 }

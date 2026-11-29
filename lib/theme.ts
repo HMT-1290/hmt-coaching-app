@@ -1,51 +1,56 @@
-// Thème HMT — direction visuelle de la plateforme de marque (validée le 2026-11-26,
-// palette recalée le 2026-11-27 sur les couleurs réelles du logo : bleu #4889C9 et blanc).
+// Thème HMT — fond bleuté, bleu de marque, accent orange rare.
+// Palette recalée le 2026-11-27 sur le logo réel, puis réglée le 2026-11-29 avec Eric :
+// fond légèrement bleuté plutôt que blanc chaud, et retour d'un orange en petites touches.
 //
 // Trois règles qui gouvernent ce fichier :
 //   1. Fond clair, encre sombre. Minimalisme suisse, pas de thème sombre « fitness ».
-//   2. Le bleu profond porte l'action et la marque. Le bronze ne sert qu'au chiffre qui compte,
-//      et ne dépasse jamais 2 % de la surface d'un écran.
+//   2. Le bleu profond porte l'action et la marque. L'accent orange ne sert qu'au chiffre
+//      qui compte, et ne dépasse jamais 2 % de la surface d'un écran.
 //   3. Cible 55-70 ans : 18 px pour le texte courant, 16 px plancher pour les mentions.
 //      Aucune taille sous 16 px dans cette échelle, jamais.
 //
-// Contrastes vérifiés sur le fond #FAFAF9 (seuil AA 4,5:1, AAA 7:1) :
-//   encre 16,7:1 · gris secondaire 7,3:1 · bleu profond 7,44:1 · bleu moyen 5,13:1
-//   blanc sur bleu profond 7,77:1 · blanc sur bleu moyen 5,36:1 · bronze 4,9:1
+// Contrastes vérifiés sur le fond #F4F7FB (seuil AA 4,5:1, AAA 7:1) :
+//   encre 15,6:1 · gris secondaire 6,4:1 · bleu profond 7,2:1
+//   blanc sur bleu profond 7,77:1 · bleu moyen 5,0:1 · accent orange 4,8:1
 
 export const colors = {
-  // --- Surfaces
-  bg: '#FAFAF9', // fond de page, blanc cassé chaud
+  // --- Surfaces : fond bleuté, pas blanc neutre
+  bg: '#F4F7FB', // fond de page, blanc très légèrement bleuté
   surface: '#FFFFFF', // cartes, encarts, tableaux
-  surface2: '#F1F0EE', // champs de saisie, zones en retrait
+  surface2: '#E9EFF7', // champs de saisie, zones en retrait
 
   // --- Texte
-  text: '#1C1917', // encre : tout le texte courant et les titres
-  muted: '#57534E', // légendes, mentions, texte secondaire
-  line: '#D9D6D2', // filets, séparateurs, contours
+  text: '#141E2C', // encre froide, 15,6:1 sur le fond
+  muted: '#4C5B70', // gris bleuté, 6,4:1
+  line: '#D5E0ED', // filets et contours
 
   // --- Marque
-  // `orange` et `blue` gardent leurs noms historiques : 78 appels dans l'app les utilisent.
-  // Seules leurs valeurs changent. Les noms justes sont `brand` et `brandSoft`, plus bas.
-  orange: '#2D557C', // action principale, libellés, états actifs — bleu profond du logo
-  onOrange: '#FFFFFF', // texte posé sur l'action principale
-  blue: '#3A6EA0', // marque secondaire : bulles de message, bordures, pictogrammes
-  blueText: '#2D557C', // marque en texte sur fond clair
-  tintOrange: 'rgba(45,85,124,0.10)', // aplat discret de l'action principale
-  tintBlue: 'rgba(58,110,160,0.10)', // aplat discret de la marque secondaire
-
-  // --- Noms canoniques, à préférer dans tout nouveau code
-  brand: '#2D557C',
-  brandSoft: '#3A6EA0',
-  brandLight: '#498AC9', // le bleu exact du logo : aplats larges, illustrations, jamais de texte
+  brand: '#2D557C', // action principale, libellés, états actifs — 7,2:1
+  brandSoft: '#3A6EA0', // marque secondaire — 5,0:1
+  brandLight: '#498AC9', // bleu exact du logo : aplats et illustrations, jamais de texte
   onBrand: '#FFFFFF',
-  bronze: '#A16207', // accent rare : le chiffre qui compte, et rien d'autre
-  bronzeTint: 'rgba(161,98,7,0.10)',
+  tintBrand: 'rgba(45,85,124,0.10)',
+  tintBrandSoft: 'rgba(58,110,160,0.10)',
+
+  /**
+   * --- Accent chaud
+   * L'orange est de retour, mais pas celui d'avant. `#FF6600` ne passe pas en texte
+   * sur fond clair (2,7:1) : il ne sert qu'à des éléments décoratifs sans texte dessus.
+   * Pour tout ce qui se lit, c'est `accent`, le même orange assombri, à 4,8:1.
+   * Règle de dosage inchangée : l'accent chaud ne dépasse jamais 2 % d'un écran.
+   */
+  accent: '#C2410C', // orange lisible : chiffre clé, pastille, état « inclus »
+  accentVivid: '#FF6600', // orange vif : filets, points, aucun texte dessus
+  accentTint: 'rgba(194,65,12,0.10)',
 
   // --- États
   danger: '#B3261E',
   success: '#166534',
   warning: '#92400E',
 };
+
+/** @deprecated noms historiques, conservés le temps que rien ne casse. */
+export const legacy = { orange: '#2D557C', blue: '#3A6EA0', bronze: '#C2410C' };
 
 /**
  * Une seule famille : Inter, en deux graisses.

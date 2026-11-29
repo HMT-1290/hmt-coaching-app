@@ -7,7 +7,7 @@ import { colors, fonts } from '../lib/theme';
 /** Petite courbe d'évolution (une valeur par bilan), avec ligne de référence facultative. */
 export function LineChart({
   points,
-  color = colors.orange,
+  color = colors.brand,
   reference,
   unit,
   label,
@@ -43,7 +43,7 @@ export function LineChart({
         <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 22 }}>
           {last.toLocaleString(dl(), { maximumFractionDigits: 1 })} {unit}
           {points.length > 1 ? (
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.blueText }}>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.brand }}>
               {'  '}
               {diff >= 0 ? '+' : ''}
               {diff.toLocaleString(dl(), { maximumFractionDigits: 1 })}
@@ -53,7 +53,7 @@ export function LineChart({
       </View>
       <Svg width={w} height={h} accessibilityLabel={desc} role="img">
         {reference != null ? (
-          <Line x1={0} x2={w} y1={y(reference)} y2={y(reference)} stroke={colors.blueText} strokeWidth={1} strokeDasharray="4 4" />
+          <Line x1={0} x2={w} y1={y(reference)} y2={y(reference)} stroke={colors.brand} strokeWidth={1} strokeDasharray="4 4" />
         ) : null}
         {points.length > 1 ? (
           <Polyline points={points.map((p, i) => `${x(i)},${y(p.value)}`).join(' ')} fill="none" stroke={color} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
@@ -65,7 +65,7 @@ export function LineChart({
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{new Date(points[0].date + 'T00:00:00').toLocaleDateString(dl())}</Text>
         {reference != null ? (
-          <Text style={{ fontFamily: fonts.body, color: colors.blueText, fontSize: 16 }}>
+          <Text style={{ fontFamily: fonts.body, color: colors.brand, fontSize: 16 }}>
             - - référence saine {reference.toLocaleString(dl(), { maximumFractionDigits: 1 })} {unit}
           </Text>
         ) : null}

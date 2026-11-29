@@ -35,7 +35,7 @@ export default function NutritionSummary({ clientId, kcalTarget, proteinTarget }
       {days.length === 0 ? <Body muted>Le client n'a encore rien noté cette semaine.</Body> : null}
       {days.map((d) => {
         const pct = kcalTarget ? Math.round((d.kcal / kcalTarget) * 100) : null;
-        const color = pct == null ? colors.text : pct > 115 || pct < 75 ? colors.orange : colors.success;
+        const color = pct == null ? colors.text : pct > 115 || pct < 75 ? colors.brand : colors.success;
         return (
           <Row key={d.date} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
             <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, width: 110 }}>

@@ -129,14 +129,14 @@ export default function Anamnese() {
   const renderSection = (s: Section, values: Answers, setter: typeof set, coach = false) => {
     const isOpen = open === s.key;
     return (
-      <Card key={s.key} style={coach ? { borderColor: colors.orange } : undefined}>
+      <Card key={s.key} style={coach ? { borderColor: colors.brand } : undefined}>
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded: isOpen }}
           onPress={() => setOpen(isOpen ? null : s.key)}
           style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}
         >
-          <Text style={{ fontFamily: fonts.head, color: coach ? colors.orange : colors.text, fontSize: 19, flex: 1 }}>{s.title}</Text>
+          <Text style={{ fontFamily: fonts.head, color: coach ? colors.brand : colors.text, fontSize: 19, flex: 1 }}>{s.title}</Text>
           <Text style={{ color: colors.muted, fontSize: 18 }}>{isOpen ? '−' : '+'}</Text>
         </Pressable>
         {isOpen ? (
@@ -169,7 +169,7 @@ export default function Anamnese() {
       </View>
 
       {isCoach && approved !== null ? (
-        <Card style={{ borderColor: approved ? colors.success : colors.orange }}>
+        <Card style={{ borderColor: approved ? colors.success : colors.brand }}>
           <Label>Accès à l'app</Label>
           {approved ? (
             <>
@@ -262,12 +262,12 @@ function Check({ label, on, onPress }: { label: string; on: boolean; onPress: ()
           borderRadius: 6,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: on ? colors.orange : 'transparent',
+          backgroundColor: on ? colors.brand : 'transparent',
           borderWidth: on ? 0 : 2,
           borderColor: colors.muted,
         }}
       >
-        <Text style={{ color: colors.onOrange, fontFamily: fonts.bodyBold }}>{on ? '✓' : ''}</Text>
+        <Text style={{ color: colors.onBrand, fontFamily: fonts.bodyBold }}>{on ? '✓' : ''}</Text>
       </View>
       <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 17, flex: 1 }}>{label}</Text>
     </Pressable>

@@ -21,8 +21,8 @@ export default function Messages() {
       header={
         <View style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.tintBlue, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontFamily: fonts.head, color: colors.blueText, fontSize: 16 }}>ED</Text>
+          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.tintBrandSoft, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontFamily: fonts.head, color: colors.brand, fontSize: 16 }}>ED</Text>
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 20 }}>ERIC DOMI</Text>
@@ -103,8 +103,8 @@ function Conversations() {
                 </Text>
               </View>
               {c.unread ? (
-                <View style={{ minWidth: 26, height: 26, borderRadius: 13, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.onOrange, fontSize: 16 }}>{c.unread}</Text>
+                <View style={{ minWidth: 26, height: 26, borderRadius: 13, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.onBrand, fontSize: 16 }}>{c.unread}</Text>
                 </View>
               ) : null}
               <Text style={{ color: colors.muted, fontSize: 20 }}>›</Text>

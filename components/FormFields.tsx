@@ -28,12 +28,12 @@ function Pill({ label, on, onPress, small }: { label: string; on: boolean; onPre
         borderRadius: 8,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: on ? colors.orange : colors.surface2,
+        backgroundColor: on ? colors.brand : colors.surface2,
         borderWidth: on ? 0 : 1,
         borderColor: colors.line,
       }}
     >
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: on ? colors.onOrange : colors.text }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: on ? colors.onBrand : colors.text }}>{label}</Text>
     </Pressable>
   );
 }

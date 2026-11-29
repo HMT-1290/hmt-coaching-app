@@ -192,7 +192,7 @@ export default function CoachAgenda() {
           const newDay = i === 0 || dayKey(arr[i - 1].starts_at) !== dayKey(s.starts_at);
           return (
             <View key={s.id} style={{ gap: 6 }}>
-              {newDay ? <Text style={{ fontFamily: fonts.label, color: colors.orange, fontSize: 16, letterSpacing: 1.6, paddingTop: 10 }}>{fmtDay(s.starts_at).toUpperCase()}</Text> : null}
+              {newDay ? <Text style={{ fontFamily: fonts.label, color: colors.brand, fontSize: 16, letterSpacing: 1.6, paddingTop: 10 }}>{fmtDay(s.starts_at).toUpperCase()}</Text> : null}
               <Row style={{ justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8 }}>
                 <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: activityOf(s.activity).color }} />
                 <View style={{ flex: 1, gap: 2 }}>
@@ -213,7 +213,7 @@ export default function CoachAgenda() {
       </Card>
 
       {pendingPasses.length > 0 ? (
-        <Card style={{ borderColor: colors.orange }}>
+        <Card style={{ borderColor: colors.brand }}>
           <Label>{`${t('Cartes à activer')} (${pendingPasses.length})`}</Label>
           <Body muted>Vérifie le paiement dans SumUp, puis active la carte : les séances sont créditées et le client est prévenu.</Body>
           {pendingPasses.map((p) => (

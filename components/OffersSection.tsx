@@ -86,7 +86,7 @@ export function OffersSection() {
               <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 22 }}>{o.title}</Text>
               {o.period ? <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{o.period}</Text> : null}
             </View>
-            {price(o) ? <Text style={{ fontFamily: fonts.head, color: colors.orange, fontSize: 24 }}>{price(o)}</Text> : null}
+            {price(o) ? <Text style={{ fontFamily: fonts.head, color: colors.brand, fontSize: 24 }}>{price(o)}</Text> : null}
           </Row>
           {o.description ? <RichText text={o.description} /> : null}
           {o.url ? (

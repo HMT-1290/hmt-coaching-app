@@ -95,11 +95,11 @@ function ProgresInner() {
       {stats ? (
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <Card style={{ flex: 1, alignItems: 'center' }}>
-            <Text style={{ fontFamily: fonts.head, color: colors.orange, fontSize: 40 }}>{stats.sessions}</Text>
+            <Text style={{ fontFamily: fonts.head, color: colors.brand, fontSize: 40 }}>{stats.sessions}</Text>
             <Body muted style={{ textAlign: 'center' }}>séances réalisées</Body>
           </Card>
           <Card style={{ flex: 1, alignItems: 'center' }}>
-            <Text style={{ fontFamily: fonts.head, color: colors.blueText, fontSize: 40 }}>{stats.weeks}</Text>
+            <Text style={{ fontFamily: fonts.head, color: colors.brand, fontSize: 40 }}>{stats.weeks}</Text>
             <Body muted style={{ textAlign: 'center' }}>semaines complètes à 100 %</Body>
           </Card>
         </View>
@@ -135,7 +135,7 @@ function ProgresInner() {
           <Label>Mes bilans (PDF)</Label>
           {docs.map((d) => (
             <Pressable key={d.id} accessibilityRole="link" onPress={() => openDoc(d)} style={{ minHeight: 44, justifyContent: 'center', borderTopWidth: 1, borderTopColor: colors.line }}>
-              <Text style={{ fontFamily: fonts.bodyBold, color: colors.blueText, fontSize: 17 }}>📄 {d.title}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand, fontSize: 17 }}>📄 {d.title}</Text>
             </Pressable>
           ))}
         </Card>

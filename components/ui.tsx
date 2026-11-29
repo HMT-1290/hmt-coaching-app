@@ -39,7 +39,7 @@ export function Body({ children, muted, style }: { children: ReactNode; muted?: 
   return <Text style={[styles.body, muted && { color: colors.muted }, style]}>{children}</Text>;
 }
 
-/** Le chiffre qui compte : bilan, écart gauche/droite, progression. Le seul usage du bronze. */
+/** Le chiffre qui compte : bilan, écart gauche/droite, progression. Le seul usage de l'accent chaud. */
 export function Figure({ value, unit, label }: { value: string; unit?: string; label?: string }) {
   return (
     <View style={{ gap: space.xs }}>
@@ -74,7 +74,7 @@ export function Button({
   // `orange` = action principale (bleu profond), `blue` = action secondaire, `ghost` = tertiaire,
   // `onBrand` = action posée sur un aplat de marque, où le bleu sur bleu disparaîtrait.
   const bg =
-    variant === 'orange' ? colors.brand : variant === 'onBrand' ? colors.onBrand : variant === 'blue' ? colors.tintBlue : 'transparent';
+    variant === 'orange' ? colors.brand : variant === 'onBrand' ? colors.onBrand : variant === 'blue' ? colors.tintBrandSoft : 'transparent';
   const fg = variant === 'orange' ? colors.onBrand : colors.brand;
   return (
     <Pressable
@@ -134,7 +134,7 @@ export function ProgressBar({ pct, color = colors.brand }: { pct: number; color?
 
 export function Notice({ text, kind = 'info' }: { text: string | null; kind?: 'info' | 'error' | 'ok' }) {
   if (!text) return null;
-  const color = kind === 'error' ? colors.danger : kind === 'ok' ? colors.success : colors.blueText;
+  const color = kind === 'error' ? colors.danger : kind === 'ok' ? colors.success : colors.brand;
   return <Text style={[styles.body, { color }]}>{text}</Text>;
 }
 
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
   label: { fontFamily: fonts.label, ...typo.label, color: colors.brand },
   body: { fontFamily: fonts.body, color: colors.text, ...typo.body },
   caption: { fontFamily: fonts.body, color: colors.muted, ...typo.caption },
-  figure: { fontFamily: fonts.headStrong, color: colors.bronze, ...typo.figure },
+  figure: { fontFamily: fonts.headStrong, color: colors.accent, ...typo.figure },
   figureUnit: { fontFamily: fonts.bodyMedium, color: colors.muted, ...typo.h3 },
   card: {
     backgroundColor: colors.surface,

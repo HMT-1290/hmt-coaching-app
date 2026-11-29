@@ -141,18 +141,18 @@ export default function ClientAgenda() {
             <Label>Mes cartes</Label>
             <Row style={{ gap: 10 }}>
               <View style={{ flex: 1, minWidth: 140, padding: 12, borderRadius: 10, backgroundColor: colors.surface2, gap: 2 }}>
-                <Text style={{ fontFamily: fonts.head, color: colors.orange, fontSize: 30 }}>{credits('group')}</Text>
+                <Text style={{ fontFamily: fonts.head, color: colors.brand, fontSize: 30 }}>{credits('group')}</Text>
                 <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{t('séance(s) de cours collectifs')}</Text>
               </View>
               <View style={{ flex: 1, minWidth: 140, padding: 12, borderRadius: 10, backgroundColor: colors.surface2, gap: 2 }}>
-                <Text style={{ fontFamily: fonts.head, color: colors.blueText, fontSize: 30 }}>{credits('pt')}</Text>
+                <Text style={{ fontFamily: fonts.head, color: colors.brand, fontSize: 30 }}>{credits('pt')}</Text>
                 <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{t('séance(s) de personal training')}</Text>
               </View>
             </Row>
             {passes.map((p) => (
               <View key={p.id} style={{ borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8, gap: 2 }}>
                 <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{p.label}</Text>
-                <Text style={{ fontFamily: fonts.body, color: p.status === 'pending' ? colors.orange : colors.muted, fontSize: 16 }}>
+                <Text style={{ fontFamily: fonts.body, color: p.status === 'pending' ? colors.brand : colors.muted, fontSize: 16 }}>
                   {p.status === 'pending'
                     ? t('⏳ En attente de validation du paiement par ton coach')
                     : `${p.remaining}/${p.total} ${t('séance(s) restante(s)')}${p.valid_until ? ` · ${t('valable jusqu’au')} ${fmtDate(p.valid_until)}` : ''}`}
@@ -237,7 +237,7 @@ export default function ClientAgenda() {
                 maxMonth={addMonths(new Date(), 2)}
               />
               {day ? (
-                <Text style={{ fontFamily: fonts.label, color: colors.orange, fontSize: 16, letterSpacing: 1.6, paddingTop: 4 }}>
+                <Text style={{ fontFamily: fonts.label, color: colors.brand, fontSize: 16, letterSpacing: 1.6, paddingTop: 4 }}>
                   {new Date(day + 'T12:00:00').toLocaleDateString(dl(), { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
                 </Text>
               ) : null}
@@ -257,7 +257,7 @@ export default function ClientAgenda() {
                           {s.duration_min} min · {t(s.location)}
                         </Text>
                       </View>
-                      <Text style={{ fontFamily: fonts.bodyBold, color: left > 0 ? colors.blueText : colors.danger, fontSize: 16 }}>
+                      <Text style={{ fontFamily: fonts.bodyBold, color: left > 0 ? colors.brand : colors.danger, fontSize: 16 }}>
                         {left > 0 ? (left === 1 ? t('1 place') : `${left} ${t('places')}`) : t('Complet')}
                       </Text>
                     </Row>
@@ -269,7 +269,7 @@ export default function ClientAgenda() {
                     ) : left <= 0 ? (
                       waits.has(s.id) ? (
                         <View style={{ gap: 6 }}>
-                          <Text style={{ fontFamily: fonts.bodyBold, color: colors.blueText, fontSize: 16 }}>⏳ {t('Tu es sur la liste d’attente')}</Text>
+                          <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand, fontSize: 16 }}>⏳ {t('Tu es sur la liste d’attente')}</Text>
                           <Button title="Quitter la liste d’attente" variant="ghost" small loading={busy === s.id} onPress={() => leaveWait(s)} />
                         </View>
                       ) : hasCredit ? (

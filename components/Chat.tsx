@@ -266,7 +266,7 @@ export default function Chat({ clientId, header }: { clientId: string; header?: 
             <View key={m.id} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '82%', gap: 4, alignItems: mine ? 'flex-end' : 'flex-start' }}>
               <View
                 style={{
-                  backgroundColor: mine ? colors.blue : colors.surface,
+                  backgroundColor: mine ? colors.brandSoft : colors.surface,
                   borderWidth: mine ? 0 : 1,
                   borderColor: colors.line,
                   paddingVertical: m.kind === 'image' ? 6 : 10,
@@ -301,7 +301,7 @@ export default function Chat({ clientId, header }: { clientId: string; header?: 
       </ScrollView>
       {error ? <Text style={{ color: colors.danger, fontFamily: fonts.bodyMedium, paddingHorizontal: 16, paddingBottom: 6, textAlign: 'center' }}>{error}</Text> : null}
       {recording ? (
-        <Text style={{ color: colors.orange, fontFamily: fonts.bodyBold, textAlign: 'center', paddingBottom: 6 }}>● Enregistrement… appuie à nouveau pour envoyer</Text>
+        <Text style={{ color: colors.brand, fontFamily: fonts.bodyBold, textAlign: 'center', paddingBottom: 6 }}>● Enregistrement… appuie à nouveau pour envoyer</Text>
       ) : null}
       <View style={{ borderTopWidth: 1, borderTopColor: colors.line, padding: 12 }}>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', maxWidth: 720, width: '100%', alignSelf: 'center' }}>
@@ -353,13 +353,13 @@ function RoundBtn({ label, a11y, onPress, primary, disabled }: { label: string; 
         borderRadius: 23,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: primary ? colors.orange : colors.surface,
+        backgroundColor: primary ? colors.brand : colors.surface,
         borderWidth: primary ? 0 : 1,
         borderColor: colors.line,
         opacity: disabled ? 0.5 : pressed ? 0.8 : 1,
       })}
     >
-      <Text style={{ fontSize: 18, color: primary ? colors.onOrange : colors.text }}>{label}</Text>
+      <Text style={{ fontSize: 18, color: primary ? colors.onBrand : colors.text }}>{label}</Text>
     </Pressable>
   );
 }

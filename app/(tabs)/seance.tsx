@@ -124,8 +124,8 @@ function SeanceInner() {
           </Title>
           <Body style={{ textAlign: 'center', fontSize: 17, lineHeight: 25 }}>{celebration.text}</Body>
           {celebration.extra ? (
-            <Card style={{ borderColor: colors.orange, alignSelf: 'stretch' }}>
-              <Body style={{ textAlign: 'center', color: colors.orange, fontFamily: fonts.bodyBold }}>{celebration.extra}</Body>
+            <Card style={{ borderColor: colors.brand, alignSelf: 'stretch' }}>
+              <Body style={{ textAlign: 'center', color: colors.brand, fontFamily: fonts.bodyBold }}>{celebration.extra}</Body>
             </Card>
           ) : null}
           <Card style={{ alignSelf: 'stretch', alignItems: 'center' }}>
@@ -181,7 +181,7 @@ function SeanceInner() {
             {doneSets} / {totalSets} séries faites
             {doneIds.has(current.id) ? ' · déjà faite cette semaine' : ''}
           </Body>
-          {current.notes ? <Body style={{ color: colors.blueText }}>{current.notes}</Body> : null}
+          {current.notes ? <Body style={{ color: colors.brand }}>{current.notes}</Body> : null}
         </View>
       ) : null}
 
@@ -205,16 +205,16 @@ function SeanceInner() {
                   accessibilityRole="button"
                   accessibilityLabel={`Vidéo : ${exName(i.exercise)}`}
                   onPress={() => setOpenVideo(openVideo === i.id ? null : i.id)}
-                  style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 8, backgroundColor: colors.tintOrange, justifyContent: 'center' }}
+                  style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 8, backgroundColor: colors.tintBrand, justifyContent: 'center' }}
                 >
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.orange }}>{openVideo === i.id ? 'Fermer' : '▶ Vidéo'}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand }}>{openVideo === i.id ? 'Fermer' : '▶ Vidéo'}</Text>
                 </Pressable>
               ) : null}
             </Row>
             {openVideo === i.id && i.exercise?.youtube_id ? (
               <YouTube id={i.exercise.youtube_id} title={exName(i.exercise)} credit={i.exercise.video_credit} />
             ) : null}
-            {i.notes ? <Body style={{ color: colors.blueText }}>{i.notes}</Body> : null}
+            {i.notes ? <Body style={{ color: colors.brand }}>{i.notes}</Body> : null}
 
             <View style={{ gap: 8 }}>
               <Row style={{ flexWrap: 'nowrap' }}>
@@ -255,12 +255,12 @@ function SeanceInner() {
                       borderRadius: 8,
                       alignItems: 'center',
                       justifyContent: 'center',
-                      backgroundColor: s.done ? colors.orange : 'transparent',
+                      backgroundColor: s.done ? colors.brand : 'transparent',
                       borderWidth: s.done ? 0 : 2,
                       borderColor: colors.muted,
                     }}
                   >
-                    <Text style={{ color: colors.onOrange, fontSize: 18, fontFamily: fonts.bodyBold }}>{s.done ? '✓' : ''}</Text>
+                    <Text style={{ color: colors.onBrand, fontSize: 18, fontFamily: fonts.bodyBold }}>{s.done ? '✓' : ''}</Text>
                   </Pressable>
                 </Row>
               ))}

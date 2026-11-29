@@ -86,7 +86,7 @@ export default function Exercices() {
                     {[e.category, e.equipment].filter(Boolean).join(' · ')}
                   </Text>
                 </View>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: e.youtube_id ? colors.blueText : colors.muted }}>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: e.youtube_id ? colors.brand : colors.muted }}>
                   {e.youtube_id ? 'VIDÉO ✓' : 'SANS VIDÉO'}
                 </Text>
               </Pressable>

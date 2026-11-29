@@ -25,7 +25,7 @@ export function CoachingModesCard({ clientId, value, onSaved, coach }: { clientI
 
   const empty = sel.length === 0;
   return (
-    <Card style={empty && !coach ? { borderColor: colors.orange } : undefined}>
+    <Card style={empty && !coach ? { borderColor: colors.brand } : undefined}>
       <Label>{coach ? 'Format de coaching' : 'Ton format de coaching'}</Label>
       <Body muted>
         {coach

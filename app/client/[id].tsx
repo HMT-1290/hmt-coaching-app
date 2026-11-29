@@ -250,7 +250,7 @@ export default function ClientDetail() {
         <Card>
           <Row style={{ justifyContent: 'space-between' }}>
             <Label>{program.title}</Label>
-            <Text style={{ fontFamily: fonts.bodyBold, color: colors.blueText }}>
+            <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand }}>
               En cours : semaine {currentWeek(program)} / {program.weeks}
             </Text>
           </Row>
@@ -262,7 +262,7 @@ export default function ClientDetail() {
             ))}
           </Row>
           <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 22 }}>
-            Semaine {week} · <Text style={{ color: colors.orange, fontFamily: fonts.headItalic }}>{phaseFor(week)}</Text>
+            Semaine {week} · <Text style={{ color: colors.brand, fontFamily: fonts.headItalic }}>{phaseFor(week)}</Text>
           </Text>
 
           {weekWorkouts.length === 0 ? <Body muted>Aucune séance cette semaine.</Body> : null}
@@ -281,7 +281,7 @@ export default function ClientDetail() {
                 opacity: pressed ? 0.75 : 1,
               })}
             >
-              <Text style={{ fontFamily: fonts.head, color: colors.orange, fontSize: 18, width: 44 }}>{t(DAYS[w.day - 1])}</Text>
+              <Text style={{ fontFamily: fonts.head, color: colors.brand, fontSize: 18, width: 44 }}>{t(DAYS[w.day - 1])}</Text>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{w.title}</Text>
                 <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
@@ -364,7 +364,7 @@ export default function ClientDetail() {
                 {l.notes ? ` · « ${l.notes} »` : ''}
               </Text>
             </View>
-            <Text style={{ fontFamily: fonts.head, color: colors.orange, fontSize: 18 }}>{l.rpe ? `RPE ${l.rpe}` : ''}</Text>
+            <Text style={{ fontFamily: fonts.head, color: colors.brand, fontSize: 18 }}>{l.rpe ? `RPE ${l.rpe}` : ''}</Text>
           </Row>
         ))}
       </Card>

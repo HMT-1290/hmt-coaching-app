@@ -29,7 +29,7 @@ export default function PhoneSetup() {
   const installed = isStandalone();
 
   return (
-    <Card style={{ borderColor: colors.blue }}>
+    <Card style={{ borderColor: colors.brandSoft }}>
       {!installed ? (
         <View style={{ gap: 10 }}>
           <Label>Installe l'app sur ton téléphone</Label>
@@ -64,7 +64,7 @@ export default function PhoneSetup() {
           <Label>Active tes rappels</Label>
           <Body muted>Séance du jour, messages de ton coach et petits encouragements, directement sur ton téléphone.</Body>
           {status === 'denied' ? (
-            <Body style={{ color: colors.orange }}>Les notifications sont bloquées pour HMT. Réactive-les dans les réglages de ton téléphone (Notifications › HMT).</Body>
+            <Body style={{ color: colors.brand }}>Les notifications sont bloquées pour HMT. Réactive-les dans les réglages de ton téléphone (Notifications › HMT).</Body>
           ) : (
             <Button
               title="Activer les rappels"
@@ -88,8 +88,8 @@ export default function PhoneSetup() {
 function Step({ n, text }: { n: number; text: string }) {
   return (
     <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-      <View style={{ width: 24, height: 24, borderRadius: 8, backgroundColor: colors.tintBlue, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontFamily: fonts.bodyBold, color: colors.blueText, fontSize: 16 }}>{n}</Text>
+      <View style={{ width: 24, height: 24, borderRadius: 8, backgroundColor: colors.tintBrandSoft, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand, fontSize: 16 }}>{n}</Text>
       </View>
       <Text style={{ flex: 1, fontFamily: fonts.body, color: colors.text, fontSize: 17, lineHeight: 21 }}>{text}</Text>
     </View>

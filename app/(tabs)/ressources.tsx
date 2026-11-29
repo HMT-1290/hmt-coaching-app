@@ -81,7 +81,7 @@ function RessourcesInner() {
       <Body muted>Des dossiers préparés par ton coach : nutrition, plantes, récupération, hygiène de vie.</Body>
       {coach ? <Button title="+ Nouvelle ressource" onPress={() => setEditing('new')} /> : null}
       {coach && requests.length > 0 ? (
-        <Card style={{ borderColor: colors.orange }}>
+        <Card style={{ borderColor: colors.brand }}>
           <Label>{`${t('Paiements à vérifier')} (${requests.length})`}</Label>
           <Body muted>Vérifie le paiement dans SumUp, puis débloque la ressource : le client reçoit un message.</Body>
           {requests.map((rq) => (
@@ -121,7 +121,7 @@ function RessourcesInner() {
                 <View style={{ flex: 1, gap: 4 }}>
                   <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 20 }}>{r.title}</Text>
                   {r.summary ? <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, lineHeight: 20 }}>{r.summary}</Text> : null}
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.blueText, fontSize: 16 }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand, fontSize: 16 }}>
                     {[
                       isPaid(r)
                         ? !coach && access.get(r.id) === 'granted'

@@ -124,9 +124,9 @@ export default function Statistiques() {
       ) : (
         <>
           <Row style={{ gap: 10 }}>
-            <Kpi value={String(st.booked)} label="Séances réservées" color={colors.orange} />
-            <Kpi value={st.fill != null ? `${st.fill} %` : '—'} label="Remplissage des cours collectifs" color={colors.blueText} />
-            <Kpi value={st.ptFill != null ? `${st.ptFill} %` : '—'} label="Créneaux PT réservés" color={colors.blueText} />
+            <Kpi value={String(st.booked)} label="Séances réservées" color={colors.brand} />
+            <Kpi value={st.fill != null ? `${st.fill} %` : '—'} label="Remplissage des cours collectifs" color={colors.brand} />
+            <Kpi value={st.ptFill != null ? `${st.ptFill} %` : '—'} label="Créneaux PT réservés" color={colors.brand} />
             <Kpi value={String(st.clients.length)} label="Clients actifs" />
             <Kpi value={`${st.cancelled}${st.late ? ` (${st.late})` : ''}`} label="Annulations (dont tardives)" color={st.late ? colors.danger : colors.text} />
           </Row>
@@ -169,7 +169,7 @@ export default function Statistiques() {
                           <View
                             key={h}
                             accessibilityLabel={`${d} ${h}h : ${v}`}
-                            style={{ flex: 1, height: 22, borderRadius: 4, backgroundColor: v ? colors.orange : colors.surface2, opacity: v ? 0.25 + 0.75 * (v / st.heatMax) : 1 }}
+                            style={{ flex: 1, height: 22, borderRadius: 4, backgroundColor: v ? colors.brand : colors.surface2, opacity: v ? 0.25 + 0.75 * (v / st.heatMax) : 1 }}
                           />
                         );
                       })}
@@ -193,7 +193,7 @@ export default function Statistiques() {
                 <Label>Par lieu</Label>
                 {st.locs.length === 0 ? <Body muted>—</Body> : null}
                 {st.locs.map(([l, n]) => (
-                  <Bar key={l} label={l} value={n} max={st.booked} color={colors.blue} right={`${n} · ${Math.round((n / st.booked) * 100)} %`} />
+                  <Bar key={l} label={l} value={n} max={st.booked} color={colors.brandSoft} right={`${n} · ${Math.round((n / st.booked) * 100)} %`} />
                 ))}
               </Card>
             </View>
@@ -204,7 +204,7 @@ export default function Statistiques() {
                 {st.clients.slice(0, 8).map((c, i) => (
                   <Row key={c.name + i} style={{ justifyContent: 'space-between' }}>
                     <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 16 }}>{`${i + 1}. ${c.name}`}</Text>
-                    <Text style={{ fontFamily: fonts.bodyBold, color: colors.orange, fontSize: 16 }}>{c.n}</Text>
+                    <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand, fontSize: 16 }}>{c.n}</Text>
                   </Row>
                 ))}
               </Card>

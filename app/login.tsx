@@ -131,6 +131,6 @@ const styles = StyleSheet.create({
     fontSize: 17,
   },
   code: { fontFamily: fonts.head, fontSize: 28, letterSpacing: 8, textAlign: 'center' },
-  link: { fontFamily: fonts.bodyBold, color: colors.blueText, fontSize: 17, textAlign: 'center', paddingVertical: 12 },
+  link: { fontFamily: fonts.bodyBold, color: colors.brand, fontSize: 17, textAlign: 'center', paddingVertical: 12 },
   error: { fontFamily: fonts.bodyMedium, color: colors.danger, fontSize: 17 },
 });

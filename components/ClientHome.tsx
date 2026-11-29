@@ -74,7 +74,7 @@ export default function ClientHome() {
       {!unlocked ? (
         <LockedCard />
       ) : !anamneseDone ? (
-        <Card style={{ borderColor: colors.orange }}>
+        <Card style={{ borderColor: colors.brand }}>
           <Label>À faire avant ton premier rendez-vous</Label>
           <Body>Complète ton anamnèse : santé, objectifs, habitudes. 10 à 15 minutes, et ton coach prépare un programme vraiment adapté.</Body>
           <Button title="Compléter mon anamnèse" onPress={() => router.push('/anamnese')} />
@@ -101,11 +101,11 @@ export default function ClientHome() {
           <Card>
             <Row style={{ justifyContent: 'space-between' }}>
               <Label>{program.title}</Label>
-              <Text style={{ fontFamily: fonts.bodyBold, color: colors.blueText }}>
+              <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand }}>
                 Semaine {week} / {program.weeks}
               </Text>
             </Row>
-            <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 24 }}>Phase · <Text style={{ fontFamily: fonts.headItalic, color: colors.orange }}>{phase}</Text></Text>
+            <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 24 }}>Phase · <Text style={{ fontFamily: fonts.headItalic, color: colors.brand }}>{phase}</Text></Text>
             <ProgressBar pct={(week / program.weeks) * 100} />
             <Body muted>
               {doneIds.size} / {workouts.length} séance(s) faite(s) cette semaine

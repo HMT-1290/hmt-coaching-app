@@ -14,7 +14,7 @@ const OFFERS = [
   { icon: 'seance', color: colors.brand, title: 'Personal training', text: 'Une séance 100 % pour toi avec Eric, au Studio Nations, au Studio Versoix ou en visio.', price: '150 CHF la séance' },
   { icon: 'groupe', color: colors.brandSoft, title: 'Yoga · Pilates · Functional training', text: 'Small groups de 6 personnes maximum, 45 minutes, au Studio Versoix.', price: 'dès 35 CHF le cours' },
   { icon: 'mobile', color: '#0B7285', title: 'Coaching en ligne', text: 'Programme sur mesure dans l’app, plan alimentaire, suivi et messagerie avec ton coach.', price: '300 CHF / mois' },
-  { icon: 'progres', color: colors.bronze, title: 'Bilans & suivi', text: 'Bilans Biody, mensurations et progrès suivis dans l’app, semaine après semaine.', price: 'inclus dans ton suivi' },
+  { icon: 'progres', color: colors.accent, title: 'Bilans & suivi', text: 'Bilans Biody, mensurations et progrès suivis dans l’app, semaine après semaine.', price: 'inclus dans ton suivi' },
 ];
 const POINTS = ['Réservation en 2 clics', 'Cartes 5 ou 10 cours', 'Annulation gratuite jusqu’à 24 h avant'];
 
@@ -70,8 +70,8 @@ export default function Bienvenue() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       {/* Halos de couleur en fond */}
-      <View pointerEvents="none" style={{ position: 'absolute', top: -120, left: -100, width: 320, height: 320, borderRadius: 160, backgroundColor: colors.tintBlue }} />
-      <View pointerEvents="none" style={{ position: 'absolute', top: 260, right: -140, width: 300, height: 300, borderRadius: 150, backgroundColor: colors.tintOrange }} />
+      <View pointerEvents="none" style={{ position: 'absolute', top: -120, left: -100, width: 320, height: 320, borderRadius: 160, backgroundColor: colors.tintBrandSoft }} />
+      <View pointerEvents="none" style={{ position: 'absolute', top: 260, right: -140, width: 300, height: 300, borderRadius: 150, backgroundColor: colors.tintBrand }} />
 
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 130, paddingHorizontal: 20, alignItems: 'center', gap: 22 }}>
         <View style={{ alignSelf: 'center', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', maxWidth: 560, width: '100%' }}>
@@ -88,7 +88,7 @@ export default function Bienvenue() {
         <Appear delay={350}>
           <View style={{ alignItems: 'center', gap: 8, maxWidth: 520 }}>
             <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 30, textAlign: 'center', lineHeight: 36 }}>
-              {t('Bouge mieux.')} <Text style={{ color: colors.orange }}>{t('Vis plus fort.')}</Text>
+              {t('Bouge mieux.')} <Text style={{ color: colors.brand }}>{t('Vis plus fort.')}</Text>
             </Text>
             <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, textAlign: 'center', lineHeight: 23 }}>
               {t('Personal training, small groups et coaching en ligne à Genève et Versoix. Ton prochain entraînement t’attend.')}
@@ -116,8 +116,8 @@ export default function Bienvenue() {
         <Appear delay={550 + OFFERS.length * 140}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, maxWidth: 560 }}>
             {POINTS.map((p) => (
-              <View key={p} style={{ paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.tintBlue }}>
-                <Text style={{ fontFamily: fonts.body, color: colors.blueText, fontSize: 16 }}>✓ {t(p)}</Text>
+              <View key={p} style={{ paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.tintBrandSoft }}>
+                <Text style={{ fontFamily: fonts.body, color: colors.brand, fontSize: 16 }}>✓ {t(p)}</Text>
               </View>
             ))}
           </View>
@@ -136,9 +136,9 @@ export default function Bienvenue() {
           <Pressable
             accessibilityRole="button"
             onPress={go}
-            style={({ pressed }) => ({ backgroundColor: colors.orange, borderRadius: radius.button, paddingVertical: 18, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}
+            style={({ pressed }) => ({ backgroundColor: colors.brand, borderRadius: radius.button, paddingVertical: 18, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}
           >
-            <Text style={{ fontFamily: fonts.bodyBold, color: colors.onOrange, fontSize: 18, letterSpacing: 1 }}>{t('Allons-y, c’est parti !')} 🚀</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, color: colors.onBrand, fontSize: 18, letterSpacing: 1 }}>{t('Allons-y, c’est parti !')} 🚀</Text>
           </Pressable>
         </Animated.View>
         <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, marginTop: 8 }}>
