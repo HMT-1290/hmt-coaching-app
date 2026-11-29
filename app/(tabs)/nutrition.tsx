@@ -169,7 +169,7 @@ function NutritionInner() {
               / {targets.kcal.toLocaleString(dl())} kcal · reste {Math.max(0, Math.round(targets.kcal - eaten.kcal)).toLocaleString(dl())}
             </Text>
           </Text>
-          <ProgressBar pct={(eaten.kcal / targets.kcal) * 100} color={colors.accent} />
+          <ProgressBar pct={(eaten.kcal / targets.kcal) * 100} />
           {[
             ['Protéines', eaten.p, targets.p],
             ['Glucides', eaten.c, targets.c],

@@ -34,14 +34,13 @@ export const colors = {
 
   /**
    * --- Accent chaud
-   * L'orange est de retour, mais pas celui d'avant. `#FF6600` ne passe pas en texte
-   * sur fond clair (2,7:1) : il ne sert qu'à des éléments décoratifs sans texte dessus.
-   * Pour tout ce qui se lit, c'est `accent`, le même orange assombri, à 4,8:1.
-   * Règle de dosage inchangée : l'accent chaud ne dépasse jamais 2 % d'un écran.
+   * Un seul, rare, réservé au chiffre qui compte. Jamais plus de 2 % d'un écran.
    */
-  accent: '#C2410C', // orange lisible : chiffre clé, pastille, état « inclus »
-  accentVivid: '#FF6600', // orange vif : filets, points, aucun texte dessus
-  accentTint: 'rgba(194,65,12,0.10)',
+  bronze: '#A16207', // accent chaud, rare : le chiffre qui compte, et rien d'autre
+  bronzeTint: 'rgba(161,98,7,0.10)',
+  // Orange retiré le 29.11 à la demande d'Eric, après essai : l'app revient au bleu.
+  // Les valeurs restent ici, elles ont été vérifiées en contraste si on y revient un jour.
+  // accent: '#C2410C' (4,8:1 sur le fond) · accentVivid: '#FF6600' (décoratif seulement)
 
   // --- États
   danger: '#B3261E',
@@ -49,8 +48,6 @@ export const colors = {
   warning: '#92400E',
 };
 
-/** @deprecated noms historiques, conservés le temps que rien ne casse. */
-export const legacy = { orange: '#2D557C', blue: '#3A6EA0', bronze: '#C2410C' };
 
 /**
  * Une seule famille : Inter, en deux graisses.
