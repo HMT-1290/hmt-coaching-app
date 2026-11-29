@@ -13,9 +13,18 @@ export default function TabsLayout() {
       screenOptions={({ route }) => ({
         headerShown: false,
         sceneStyle: { backgroundColor: colors.bg },
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.line, height: 84, paddingTop: 8 },
-        tabBarActiveTintColor: colors.brand,
-        tabBarInactiveTintColor: colors.muted,
+        // Barre d'onglets en bleu de marque : c'est le seul élément présent sur tous les
+        // écrans, il ancre l'identité sans alourdir le contenu, qui reste clair.
+        // Contrastes sur #2D557C : blanc 7,8:1 pour l'onglet actif, blanc à 72 % ≈ 4,6:1
+        // pour les inactifs, au-dessus du seuil AA.
+        tabBarStyle: {
+          backgroundColor: colors.brand,
+          borderTopWidth: 0,
+          height: 84,
+          paddingTop: 8,
+        },
+        tabBarActiveTintColor: colors.onBrand,
+        tabBarInactiveTintColor: 'rgba(255,255,255,0.72)',
         tabBarLabelStyle: { fontFamily: fonts.label, ...typo.tabLabel, letterSpacing: 0 },
         tabBarIcon: ({ color }) => <Icon name={route.name} color={String(color)} />,
       })}

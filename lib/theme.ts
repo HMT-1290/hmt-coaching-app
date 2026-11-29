@@ -9,13 +9,14 @@
 //   3. Cible 55-70 ans : 18 px pour le texte courant, 16 px plancher pour les mentions.
 //      Aucune taille sous 16 px dans cette échelle, jamais.
 //
-// Contrastes vérifiés sur le fond #F4F7FB (seuil AA 4,5:1, AAA 7:1) :
-//   encre 15,6:1 · gris secondaire 6,4:1 · bleu profond 7,2:1
+// Contrastes vérifiés sur le fond bleu gris #E4EAF2 (seuil AA 4,5:1, AAA 7:1) :
+//   encre 13,9:1 · gris secondaire 5,7:1 · bleu profond 6,4:1
+// Le bronze n'est jamais posé sur ce fond, toujours sur une carte blanche : 4,9:1.
 //   blanc sur bleu profond 7,77:1 · bleu moyen 5,0:1 · accent orange 4,8:1
 
 export const colors = {
   // --- Surfaces : fond bleuté, pas blanc neutre
-  bg: '#F4F7FB', // fond de page, blanc très légèrement bleuté
+  bg: '#E4EAF2', // fond de page, bleu gris. Les cartes blanches s'en détachent nettement.
   surface: '#FFFFFF', // cartes, encarts, tableaux
   surface2: '#E9EFF7', // champs de saisie, zones en retrait
 
