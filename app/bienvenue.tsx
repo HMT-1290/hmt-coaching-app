@@ -116,8 +116,11 @@ export default function Bienvenue() {
         <Appear delay={550 + OFFERS.length * 140}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, maxWidth: 560 }}>
             {POINTS.map((p) => (
-              <View key={p} style={{ paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.tintBrandSoft }}>
-                <Text style={{ fontFamily: fonts.body, color: colors.brand, fontSize: 16 }}>✓ {t(p)}</Text>
+              <View key={p} style={{ paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.accentTint }}>
+                <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 16 }}>
+                  <Text style={{ color: colors.accent, fontFamily: fonts.bodyBold }}>✓ </Text>
+                  {t(p)}
+                </Text>
               </View>
             ))}
           </View>
@@ -136,7 +139,7 @@ export default function Bienvenue() {
           <Pressable
             accessibilityRole="button"
             onPress={go}
-            style={({ pressed }) => ({ backgroundColor: colors.brand, borderRadius: radius.button, paddingVertical: 18, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}
+            style={({ pressed }) => ({ backgroundColor: colors.accent, borderRadius: radius.button, paddingVertical: 18, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}
           >
             <Text style={{ fontFamily: fonts.bodyBold, color: colors.onBrand, fontSize: 18, letterSpacing: 1 }}>{t('Allons-y, c’est parti !')} 🚀</Text>
           </Pressable>
