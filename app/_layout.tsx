@@ -1,16 +1,13 @@
 import { CormorantGaramond_500Medium } from '@expo-google-fonts/cormorant-garamond/500Medium';
 import { CormorantGaramond_500Medium_Italic } from '@expo-google-fonts/cormorant-garamond/500Medium_Italic';
 import { CormorantGaramond_600SemiBold } from '@expo-google-fonts/cormorant-garamond/600SemiBold';
-import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold';
-import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold';
 import { Inter_300Light } from '@expo-google-fonts/inter/300Light';
 import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
-import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { useFonts } from 'expo-font';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { AuthProvider, useAuth } from '../lib/auth';
 import { LanguageProvider } from '../lib/i18n';
@@ -91,15 +88,23 @@ export default function RootLayout() {
     CormorantGaramond_500Medium,
     CormorantGaramond_500Medium_Italic,
     CormorantGaramond_600SemiBold,
-    Figtree_600SemiBold,
-    Figtree_700Bold,
     Inter_300Light,
     Inter_400Regular,
-    Inter_500Medium,
     Inter_600SemiBold,
   });
 
-  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+  // L'app ne doit JAMAIS dépendre du chargement des polices pour s'afficher.
+  // Le 29.11, en production, une police qui ne finissait pas de se charger laissait
+  // un écran blanc définitif : la garde bloquait tout le routeur, donc aucun écran
+  // ne se chargeait. En local le même build fonctionnait, ce qui l'avait masqué.
+  // On laisse 1,5 s aux polices, puis on affiche quoi qu'il arrive : un texte dans
+  // la police de secours vaut infiniment mieux qu'une page vide.
+  const [tropLong, setTropLong] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setTropLong(true), 1500);
+    return () => clearTimeout(id);
+  }, []);
+  if (!fontsLoaded && !tropLong) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
 
   return (
     <AuthProvider>

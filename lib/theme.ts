@@ -47,14 +47,26 @@ export const colors = {
   warning: '#92400E',
 };
 
+/**
+ * Une seule famille : Inter, en deux graisses.
+ *
+ * Figtree était prévu pour les titres par la plateforme de marque, et a été retiré
+ * le 29.11 après avoir mis l'app en production en écran blanc : Cloudflare Pages
+ * n'envoie pas les fichiers dont le chemin contient `node_modules`, donc la police
+ * renvoyait du HTML au lieu d'un TTF, `useFonts` ne se résolvait jamais et le routeur
+ * restait bloqué. Seules les graisses déjà servies en production sont utilisées ici.
+ *
+ * Avant de réintroduire une police : vérifier qu'elle est réellement servie en ligne,
+ * pas seulement en local. `curl -I` sur le fichier doit rendre un type `font/...`.
+ */
 export const fonts = {
   body: 'Inter_400Regular',
-  bodyMedium: 'Inter_500Medium',
+  bodyMedium: 'Inter_400Regular',
   bodyBold: 'Inter_600SemiBold',
-  head: 'Figtree_600SemiBold',
-  headStrong: 'Figtree_700Bold',
-  headItalic: 'Figtree_600SemiBold',
-  label: 'Figtree_600SemiBold',
+  head: 'Inter_600SemiBold',
+  headStrong: 'Inter_600SemiBold',
+  headItalic: 'Inter_600SemiBold',
+  label: 'Inter_600SemiBold',
 };
 
 /**
