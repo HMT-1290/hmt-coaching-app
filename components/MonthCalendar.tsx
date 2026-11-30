@@ -117,7 +117,17 @@ export default function MonthCalendar({
                   <>
                     <View style={{ flexDirection: 'row', gap: 2, flexWrap: 'wrap', justifyContent: 'center' }}>
                       {acts.map((a) => (
-                        <View key={a} style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: isSel ? colors.onBrand : activityOf(a).color }} />
+                        <View
+                          key={a}
+                          style={{
+                            width: 7,
+                            height: 7,
+                            borderRadius: 3.5,
+                            backgroundColor: isSel ? colors.onBrand : activityOf(a).color,
+                            borderWidth: isSel ? 0 : 1,
+                            borderColor: activityOf(a).textColor,
+                          }}
+                        />
                       ))}
                     </View>
                     <Text style={{ fontFamily: fonts.body, fontSize: 16, color: isSel ? colors.onBrand : colors.muted }}>{list.length}</Text>
@@ -131,7 +141,16 @@ export default function MonthCalendar({
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingTop: 2 }}>
         {['yoga', 'pilates', 'functional', 'pt'].map((k) => (
           <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: activityOf(k).color }} />
+            <View
+              style={{
+                width: 9,
+                height: 9,
+                borderRadius: 4.5,
+                backgroundColor: activityOf(k).color,
+                borderWidth: 1,
+                borderColor: activityOf(k).textColor,
+              }}
+            />
             <Text style={{ fontFamily: fonts.body, fontSize: 16, color: colors.muted }}>{t(activityOf(k).label)}</Text>
           </View>
         ))}

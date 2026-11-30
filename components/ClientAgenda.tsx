@@ -252,7 +252,7 @@ export default function ClientAgenda() {
                     <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }}>
                       <View style={{ flex: 1, gap: 2 }}>
                         <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 22 }}>{fmtTime(s.starts_at)}</Text>
-                        <Text style={{ fontFamily: fonts.bodyBold, color: a.color, fontSize: 16 }}>{t(a.label)}</Text>
+                        <Text style={{ fontFamily: fonts.bodyBold, color: a.textColor, fontSize: 16 }}>{t(a.label)}</Text>
                         <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
                           {s.duration_min} min · {t(s.location)}
                         </Text>

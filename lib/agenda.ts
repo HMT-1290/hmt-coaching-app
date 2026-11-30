@@ -4,11 +4,19 @@ import { supabase } from './supabase';
 export type Activity = 'yoga' | 'pilates' | 'functional' | 'pt';
 export type Slot = { id: string; starts_at: string; duration_min: number; location: string; title: string | null; capacity: number; taken?: number; waiting?: number; activity?: Activity };
 
-export const ACTIVITIES: { key: Activity; label: string; color: string; capacity: number; duration: number }[] = [
-  { key: 'yoga', label: 'Yoga', color: '#6B4E9B', capacity: 6, duration: 45 },
-  { key: 'pilates', label: 'Pilates', color: '#166534', capacity: 6, duration: 45 },
-  { key: 'functional', label: 'Functional training', color: '#0B7285', capacity: 6, duration: 45 },
-  { key: 'pt', label: 'Personal training', color: '#2D557C', capacity: 1, duration: 45 },
+/**
+ * Deux couleurs par activité, et c'est voulu :
+ * - `color` : la couleur vive, pour les pastilles et les filets. Ce sont des éléments
+ *   graphiques, pas du texte. Les plus claires reçoivent un contour dans leur teinte
+ *   foncée pour rester visibles sur le fond bleu gris.
+ * - `textColor` : la même teinte en profond, pour tout ce qui se lit. Un vert émeraude
+ *   vif est à 2,5:1 sur blanc : illisible. Le foncé est à 5,5:1.
+ */
+export const ACTIVITIES: { key: Activity; label: string; color: string; textColor: string; capacity: number; duration: number }[] = [
+  { key: 'yoga', label: 'Yoga', color: '#7C3AED', textColor: '#6B21A8', capacity: 6, duration: 45 },
+  { key: 'pilates', label: 'Pilates', color: '#10B981', textColor: '#047857', capacity: 6, duration: 45 },
+  { key: 'functional', label: 'Functional training', color: '#06B6D4', textColor: '#0E7490', capacity: 6, duration: 45 },
+  { key: 'pt', label: 'Personal training', color: '#2563EB', textColor: '#1D4ED8', capacity: 1, duration: 45 },
 ];
 export const activityOf = (a?: string | null) => ACTIVITIES.find((x) => x.key === a) ?? ACTIVITIES[3];
 
