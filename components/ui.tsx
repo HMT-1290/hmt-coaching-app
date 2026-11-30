@@ -81,7 +81,7 @@ export function Button({
       : variant === 'onBrand'
         ? colors.onBrand
         : variant === 'blue'
-          ? colors.tintBrandSoft
+          ? colors.surface
           : 'transparent';
   const fg = variant === 'orange' ? colors.onBrand : colors.brand;
   return (
@@ -93,6 +93,7 @@ export function Button({
         styles.button,
         small && styles.buttonSmall,
         variant === 'ghost' && styles.buttonGhost,
+        variant === 'blue' && styles.buttonSecondary,
         { backgroundColor: bg, opacity: disabled ? 0.45 : pressed ? 0.88 : 1 },
       ]}
     >
@@ -185,6 +186,7 @@ const styles = StyleSheet.create({
   },
   buttonSmall: { minHeight: touch.min },
   buttonGhost: { borderWidth: 1, borderColor: colors.line },
+  buttonSecondary: { borderWidth: 1, borderColor: colors.brandSoft },
   buttonText: { fontFamily: fonts.label, ...typo.button },
   fieldLabel: { fontFamily: fonts.bodyBold, color: colors.text, ...typo.caption },
   input: {
