@@ -1212,6 +1212,17 @@ export const EN: Record<string, string> = {
     'Versoix or Nations: choose your time slot. Sign in with your HMT booking account (the same as the Resasports app).',
   'Je certifie l’exactitude des informations fournies et m’engage à informer HMT de tout changement de mon état de santé. Je reconnais avoir été informé(e) que l’activité physique comporte des risques et que HMT peut demander un avis médical préalable. J’accepte que mes données soient traitées de manière confidentielle par l’équipe HMT, conformément à la loi suisse sur la protection des données (nLPD), uniquement dans le cadre de mon suivi.':
     'I certify that the information provided is accurate and undertake to inform HMT of any change in my health. I acknowledge that I have been informed that physical activity involves risks and that HMT may request prior medical advice. I agree that my data will be processed confidentially by the HMT team, in accordance with the Swiss Federal Act on Data Protection (nFADP), solely for the purpose of my follow-up.',
+
+  // Assignation des programmes types (écran coach)
+  'Assigner un programme type': 'Assign a template programme',
+  'Programmes types': 'Template programmes',
+  'Déclinaison': 'Version',
+  'Oui, assigner': 'Yes, assign',
+  'Créer un programme à la main': 'Build a programme by hand',
+  "Douze semaines en trois blocs de quatre, avec la semaine de contrôle en fin de bloc. Le programme assigné est une copie : il se modifie ensuite séance par séance sans toucher au modèle.": 'Twelve weeks in three blocks of four, with the check week at the end of each block. An assigned programme is a copy: it can then be edited session by session without touching the template.',
+  "Ce client a déjà un programme actif. Il sera archivé, pas supprimé : ses séances et ses séries notées restent en base.": 'This client already has an active programme. It will be archived, not deleted: their sessions and logged sets stay in the database.',
+  "Ce modèle n'existe pas encore dans cette déclinaison.": 'This template does not exist yet in this version.',
+  "Pour un programme sur mesure plutôt qu'un modèle. Crée d'abord le programme : le panneau pour ajouter les séances apparaîtra juste après.": 'For a bespoke programme rather than a template. Create the programme first: the panel to add sessions appears right after.',
 };
 
 /** Chaînes dynamiques : motif français → remplacement anglais. */

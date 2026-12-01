@@ -4,6 +4,7 @@ import { CoachingModesCard } from '../../components/CoachingModesCard';
 import { BiodyProgress } from '../../components/BiodyProgress';
 import { DailyTracker } from '../../components/DailyTracker';
 import { DeleteClientCard } from '../../components/DeleteClientCard';
+import { AssignTemplateCard } from '../../components/AssignTemplateCard';
 import { useAuth } from '../../lib/auth';
 import { CallButtons } from '../../components/WhatsAppButton';
 import { VideoClassCard } from '../../components/VideoClassCard';
@@ -233,12 +234,15 @@ export default function ClientDetail() {
       <Notice text={msg?.text ?? null} kind={msg?.kind} />
 
       {/* Programme */}
+      {program !== undefined ? (
+        <AssignTemplateCard clientId={client.id} hasActiveProgram={program !== null} onAssigned={load} />
+      ) : null}
       {program === undefined ? (
         <Loading />
       ) : program === null ? (
         <Card>
-          <Label>Étape 1 · Créer son programme</Label>
-          <Body muted>Crée d'abord le programme : le panneau pour ajouter les séances apparaîtra juste après.</Body>
+          <Label>Créer un programme à la main</Label>
+          <Body muted>Pour un programme sur mesure plutôt qu'un modèle. Crée d'abord le programme : le panneau pour ajouter les séances apparaîtra juste après.</Body>
           <Row style={{ alignItems: 'flex-end' }}>
             <Field label="Nom du programme" value={pTitle} onChangeText={setPTitle} />
             <Field label="Date de début (AAAA-MM-JJ)" value={pStart} onChangeText={setPStart} />

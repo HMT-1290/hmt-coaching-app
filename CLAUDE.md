@@ -25,7 +25,8 @@ npx wrangler pages deploy dist --project-name hmt-coaching   # ou upload de dist
 - **Sécurité** : RLS partout avec `public.is_coach()`, RPC `security definer` pour les actions sensibles (réservation, cartes, liste d'attente, CGV). Ne jamais exposer de secret côté client. Eric saisit lui-même ses mots de passe.
   - Vérifié le 27.11 dans la base réelle : 26 tables, RLS partout, aucune fuite entre clients. `anon` n'a plus aucun privilège, `authenticated` n'a plus TRUNCATE. L'inscription publique est coupée côté Supabase.
   - **Compte coach : `contact@healthandmobilitytraining.ch`.** `ed.functionaltrainer@gmail.com` est un compte client.
-- SQL dans `supabase/*.sql` (exécutés dans l'éditeur SQL Supabase, dans l'ordre de création). Dernier fichier : `supabase/foods_ch_seed.sql`.
+- SQL dans `supabase/*.sql` (exécutés dans l'éditeur SQL Supabase, dans l'ordre de création). Dernier fichier : `supabase/program_templates_seed.sql`.
+- Les fichiers SQL générés par un `.py` du même nom ne s'éditent jamais à la main : on modifie la source et on régénère.
   - `foods_ch` : base suisse des valeurs nutritives (OSAV), 1246 aliments, 37 nutriments. **L'attribution OSAV affichée sous la recherche d'aliments est obligatoire, ne pas la retirer.**
   - Un gros fichier SQL ne se colle pas dans l'éditeur Supabase : passer par le Table Editor, onglet « Importer un fichier CSV ».
 
@@ -44,6 +45,13 @@ Pour regarder le rendu : `python3 -m http.server 4173 --directory dist`. Le serv
 - Ajout à l'agenda du téléphone (.ics / Google Agenda) : `lib/calendar.ts`
 - Hydratation & sommeil : `components/DailyTracker.tsx`, table `daily_logs`
 - Tableau de bord coach : `app/statistiques.tsx`
+- Programmes types assignables : `components/AssignTemplateCard.tsx`, tables `program_templates`, `template_sessions`, `template_items`, RPC `assign_template`
+  - 8 modèles (4 objectifs x homme/femme), 12 semaines en 3 blocs de 4, volume réduit de 40 % la 4e semaine de chaque bloc
+  - Source de vérité : les 4 notes de `~/HMT-Brain/02-offres/programmes/`. Le SQL se régénère, il ne se saisit pas :
+    `python3 supabase/exercises_seed_programmes.py > supabase/exercises_seed_programmes.sql`
+    `python3 supabase/program_templates_seed.py > supabase/program_templates_seed.sql` (`--dump` = lecture humaine, `--split` = un fichier par programme)
+  - Ordre d'exécution en base : `exercises_seed_programmes.sql`, `program_templates.sql`, puis les modèles
+  - Les modèles au choix : `program_templates_seed.sql` (175 Ko, un seul passage) ou les quatre `program_templates_seed_N_*.sql` (41 à 50 Ko, indépendants, n'importe quel ordre entre eux). Même contenu, 842 lignes au total
 - CGV / confidentialité : `lib/legal.ts` (changer `TERMS_VERSION` = nouvelle acceptation obligatoire), `app/legal/[doc].tsx`, `app/legal/accepter.tsx`, RPC `accept_terms`
 - Validation de l'anamnèse avant déblocage : `components/Locked.tsx`, `app/anamnese.tsx`
 - Biody, mesures, silhouette : `components/BiodyCard.tsx`, `BiodyProgress.tsx`, `SelfMeasures.tsx`, `BodyAvatar.tsx`
