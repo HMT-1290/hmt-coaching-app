@@ -23,6 +23,7 @@ type Template = {
   weeks: number;
   sessions_per_week: number;
   summary: string | null;
+  active: boolean;
 };
 
 const GOALS: { key: string; label: string }[] = [
@@ -52,8 +53,7 @@ export function AssignTemplateCard({
   const load = useCallback(async () => {
     const { data, error } = await supabase
       .from('program_templates')
-      .select('id, code, title, goal, audience, weeks, sessions_per_week, summary')
-      .eq('active', true)
+      .select('id, code, title, goal, audience, weeks, sessions_per_week, summary, active')
       .order('position');
     if (error) return setList([]);
     setList((data as Template[]) ?? []);
@@ -62,14 +62,16 @@ export function AssignTemplateCard({
     load();
   }, [load]);
 
+  const actifs = useMemo(() => (list ?? []).filter((t) => t.active), [list]);
+
   const goals = useMemo(() => {
-    const present = new Set((list ?? []).map((t) => t.goal));
+    const present = new Set(actifs.map((t) => t.goal));
     return GOALS.filter((g) => present.has(g.key));
-  }, [list]);
+  }, [actifs]);
 
   const selected = useMemo(
-    () => (list ?? []).find((t) => t.goal === goal && t.audience === audience) ?? null,
-    [list, goal, audience]
+    () => actifs.find((t) => t.goal === goal && t.audience === audience) ?? null,
+    [actifs, goal, audience]
   );
 
   function pickGoal(key: string) {
@@ -102,13 +104,34 @@ export function AssignTemplateCard({
   }
 
   if (list === null) return <Card><Loading /></Card>;
+
+  // Deux états vides à ne pas confondre : aucun modèle du tout, ou des modèles
+  // présents mais tous désactivés. Le second se règle en une ligne de SQL.
   if (list.length === 0) {
     return (
       <Card>
         <Label>Programmes types</Label>
         <Body muted>
-          Aucun modèle en base. Les trois fichiers SQL de `supabase/` sont à passer dans cet ordre :
-          exercises_seed_programmes.sql, program_templates.sql, program_templates_seed.sql.
+          Aucun modèle en base. Les fichiers SQL de `supabase/` sont à passer dans cet ordre :
+          exercises_seed_programmes.sql, program_templates.sql, puis les quatre
+          program_templates_seed_N.
+        </Body>
+      </Card>
+    );
+  }
+  if (actifs.length === 0) {
+    return (
+      <Card>
+        <Label>Programmes types</Label>
+        <Body muted>
+          Les {list.length} modèles sont en base mais tous désactivés, donc aucun n'est proposé ici.
+          Pour les réactiver, dans le SQL Editor de Supabase :
+        </Body>
+        <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 15 }}>
+          update program_templates set active = true;
+        </Text>
+        <Body muted>
+          Pour n'en réactiver qu'un, ajouter par exemple : where code = 'perte-de-poids-f'.
         </Body>
       </Card>
     );
