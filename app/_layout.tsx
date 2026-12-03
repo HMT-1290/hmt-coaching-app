@@ -1,7 +1,3 @@
-import { CormorantGaramond_500Medium } from '@expo-google-fonts/cormorant-garamond/500Medium';
-import { CormorantGaramond_500Medium_Italic } from '@expo-google-fonts/cormorant-garamond/500Medium_Italic';
-import { CormorantGaramond_600SemiBold } from '@expo-google-fonts/cormorant-garamond/600SemiBold';
-import { Inter_300Light } from '@expo-google-fonts/inter/300Light';
 import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { useFonts } from 'expo-font';
@@ -84,11 +80,11 @@ export default function RootLayout() {
   useEffect(() => {
     registerServiceWorker();
   }, []);
+  // Inter seul, deux graisses, celles que lib/theme.ts declare. Cormorant Garamond
+  // et Inter Light etaient encore chargees ici sans etre utilisees nulle part :
+  // quatre fichiers de police telecharges pour rien, et surtout quatre occasions
+  // de reproduire l ecran blanc du 29.11.
   const [fontsLoaded] = useFonts({
-    CormorantGaramond_500Medium,
-    CormorantGaramond_500Medium_Italic,
-    CormorantGaramond_600SemiBold,
-    Inter_300Light,
     Inter_400Regular,
     Inter_600SemiBold,
   });
