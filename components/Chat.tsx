@@ -43,6 +43,130 @@ function useSignedUrl(path: string | null) {
   return url;
 }
 
+// Lecteur de message vocal, sur le web uniquement.
+// Le controle natif du navigateur est gris, arrondi et dessine par Chrome : il jure
+// avec la charte, et dans une bulle bleue il devient illisible. Celui-ci est en deux
+// couleurs seulement, celles de la bulle qui le porte.
+function mmss(s: number) {
+  if (!Number.isFinite(s) || s < 0) return '0:00';
+  const m = Math.floor(s / 60);
+  return `${m}:${String(Math.floor(s - m * 60)).padStart(2, '0')}`;
+}
+
+function VoiceNote({ url, mine }: { url: string; mine: boolean }) {
+  const fg = mine ? '#FFFFFF' : colors.text;
+  const piste = mine ? 'rgba(255,255,255,0.3)' : colors.surface2;
+  const jauge = mine ? '#FFFFFF' : colors.brandLight;
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const [joue, setJoue] = useState(false);
+  const [pos, setPos] = useState(0);
+  const [duree, setDuree] = useState(0);
+  const [largeur, setLargeur] = useState(0);
+
+  useEffect(() => {
+    const a = new window.Audio(url);
+    a.preload = 'metadata';
+    audio.current = a;
+    const temps = () => setPos(a.currentTime);
+    // Chrome annonce une duree infinie pour les fichiers webm issus de MediaRecorder,
+    // c'est le cas de tous les vocaux enregistres depuis le navigateur. On affiche
+    // alors le temps ecoule seul plutot qu un « 0:00 » faux.
+    const meta = () => setDuree(Number.isFinite(a.duration) ? a.duration : 0);
+    const fin = () => {
+      setJoue(false);
+      setPos(0);
+      a.currentTime = 0;
+    };
+    a.addEventListener('timeupdate', temps);
+    a.addEventListener('loadedmetadata', meta);
+    a.addEventListener('durationchange', meta);
+    a.addEventListener('ended', fin);
+    return () => {
+      a.pause();
+      a.removeEventListener('timeupdate', temps);
+      a.removeEventListener('loadedmetadata', meta);
+      a.removeEventListener('durationchange', meta);
+      a.removeEventListener('ended', fin);
+      audio.current = null;
+    };
+  }, [url]);
+
+  const bascule = useCallback(() => {
+    const a = audio.current;
+    if (!a) return;
+    if (a.paused) {
+      a.play().then(() => setJoue(true)).catch(() => setJoue(false));
+    } else {
+      a.pause();
+      setJoue(false);
+    }
+  }, []);
+
+  const avance = duree > 0 ? Math.min(1, pos / duree) : 0;
+
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, width: 240, minHeight: 48 }}>
+      <Pressable
+        onPress={bascule}
+        accessibilityRole="button"
+        accessibilityLabel={joue ? 'Mettre en pause le message vocal' : 'Écouter le message vocal'}
+        style={{
+          width: 44,
+          height: 44,
+          borderRadius: 22,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: mine ? 'rgba(255,255,255,0.22)' : colors.surface2,
+        }}
+      >
+        {joue ? (
+          <View style={{ flexDirection: 'row', gap: 4 }}>
+            <View style={{ width: 4, height: 15, borderRadius: 1, backgroundColor: fg }} />
+            <View style={{ width: 4, height: 15, borderRadius: 1, backgroundColor: fg }} />
+          </View>
+        ) : (
+          <View
+            style={{
+              width: 0,
+              height: 0,
+              marginLeft: 3,
+              borderTopWidth: 8,
+              borderBottomWidth: 8,
+              borderLeftWidth: 13,
+              borderTopColor: 'transparent',
+              borderBottomColor: 'transparent',
+              borderLeftColor: fg,
+            }}
+          />
+        )}
+      </Pressable>
+      <View style={{ flex: 1, gap: 6 }}>
+        <Pressable
+          accessibilityRole="adjustable"
+          accessibilityLabel="Position dans le message vocal"
+          onLayout={(e) => setLargeur(e.nativeEvent.layout.width)}
+          onPress={(e) => {
+            const a = audio.current;
+            if (!a || !largeur || !(duree > 0)) return;
+            const x = (e.nativeEvent as unknown as { locationX?: number }).locationX ?? 0;
+            const t = Math.max(0, Math.min(duree, (x / largeur) * duree));
+            a.currentTime = t;
+            setPos(t);
+          }}
+          style={{ height: 20, justifyContent: 'center' }}
+        >
+          <View style={{ height: 4, borderRadius: 2, backgroundColor: piste, overflow: 'hidden' }}>
+            <View style={{ width: `${avance * 100}%`, height: 4, backgroundColor: jauge }} />
+          </View>
+        </Pressable>
+        <Text style={{ color: fg, fontFamily: fonts.body, fontSize: 16, lineHeight: 20, opacity: mine ? 0.9 : 1 }}>
+          {duree > 0 ? `${mmss(pos)} / ${mmss(duree)}` : mmss(pos)}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 function Attachment({ m, mine }: { m: Message; mine: boolean }) {
   const url = useSignedUrl(m.storage_path);
   const fg = mine ? '#FFFFFF' : colors.text;
@@ -53,12 +177,13 @@ function Attachment({ m, mine }: { m: Message; mine: boolean }) {
         <Image source={{ uri: url }} style={{ width: 220, height: 220, borderRadius: 8 }} resizeMode="cover" accessibilityLabel="Photo envoyée" />
       </Pressable>
     );
-  if (Platform.OS === 'web' && (m.kind === 'video' || m.kind === 'audio'))
+  if (Platform.OS === 'web' && m.kind === 'audio') return <VoiceNote url={url} mine={mine} />;
+  if (Platform.OS === 'web' && m.kind === 'video')
     return createElement(m.kind, {
       src: url,
       controls: true,
       preload: 'metadata',
-      style: m.kind === 'video' ? { width: 260, maxWidth: '100%', borderRadius: 8 } : { width: 240 },
+      style: { width: 260, maxWidth: '100%', borderRadius: 8 },
     });
   const label = m.kind === 'video' ? '▶ Voir la vidéo' : m.kind === 'audio' ? '▶ Écouter le message vocal' : '📄 Ouvrir le PDF';
   return (
