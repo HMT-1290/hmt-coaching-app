@@ -128,11 +128,11 @@ export function BiodyProgress({
       </Card>
       <Card>
         <Label>Composition corporelle · Bilan Biody</Label>
-        <LineChart points={series(rows, 'muscle_kg')} unit="kg" label="Masse musculaire" color={colors.brand} reference={last.muscle_ref_kg} />
+        <LineChart points={series(rows, 'muscle_kg')} unit="kg" label="Masse musculaire" reference={last.muscle_ref_kg} />
         <LineChart points={series(rows, 'fat_pct')} unit="%" label="Masse grasse" reference={last.fat_ref_pct} />
         <LineChart points={series(rows, 'fat_kg')} unit="kg" label="Masse grasse (kg)" />
-        <LineChart points={series(rows, 'fat_free_kg')} unit="kg" label="Masse maigre" color={colors.brand} />
-        <LineChart points={series(rows, 'water_l')} unit="L" label="Hydratation (eau totale)" color={colors.brandSoft} />
+        <LineChart points={series(rows, 'fat_free_kg')} unit="kg" label="Masse maigre" />
+        <LineChart points={series(rows, 'water_l')} unit="L" label="Hydratation (eau totale)" />
         <Body muted>{`${t('Dernier bilan le')} ${d(last.measured_on)}. ${t('La ligne pointillée indique la valeur de référence saine.')}`}</Body>
       </Card>
     </>

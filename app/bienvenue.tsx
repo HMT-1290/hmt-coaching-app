@@ -70,8 +70,8 @@ export default function Bienvenue() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       {/* Halos de couleur en fond */}
-      <View pointerEvents="none" style={{ position: 'absolute', top: -120, left: -100, width: 320, height: 320, borderRadius: 160, backgroundColor: colors.tintBrandSoft }} />
-      <View pointerEvents="none" style={{ position: 'absolute', top: 260, right: -140, width: 300, height: 300, borderRadius: 150, backgroundColor: colors.tintBrand }} />
+      <View pointerEvents="none" style={{ position: 'absolute', top: -120, left: -100, width: 320, height: 320, borderRadius: 160, backgroundColor: 'rgba(72,137,201,0.14)' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', top: 260, right: -140, width: 300, height: 300, borderRadius: 150, backgroundColor: 'rgba(72,137,201,0.10)' }} />
 
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 130, paddingHorizontal: 20, alignItems: 'center', gap: 22 }}>
         <View style={{ alignSelf: 'center', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', maxWidth: 560, width: '100%' }}>

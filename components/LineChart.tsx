@@ -7,7 +7,7 @@ import { colors, fonts } from '../lib/theme';
 /** Petite courbe d'évolution (une valeur par bilan), avec ligne de référence facultative. */
 export function LineChart({
   points,
-  color = colors.brand,
+  color = colors.brandLight,
   reference,
   unit,
   label,
@@ -53,7 +53,7 @@ export function LineChart({
       </View>
       <Svg width={w} height={h} accessibilityLabel={desc} role="img">
         {reference != null ? (
-          <Line x1={0} x2={w} y1={y(reference)} y2={y(reference)} stroke={colors.brand} strokeWidth={1} strokeDasharray="4 4" />
+          <Line x1={0} x2={w} y1={y(reference)} y2={y(reference)} stroke={colors.brandLight} strokeWidth={1} strokeDasharray="4 4" />
         ) : null}
         {points.length > 1 ? (
           <Polyline points={points.map((p, i) => `${x(i)},${y(p.value)}`).join(' ')} fill="none" stroke={color} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />

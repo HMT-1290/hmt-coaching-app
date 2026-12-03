@@ -21,14 +21,16 @@ export const colors = {
   surface2: '#E9EFF7', // champs de saisie, zones en retrait
 
   // --- Texte
-  text: '#141E2C', // encre froide, 15,6:1 sur le fond
-  muted: '#4C5B70', // gris bleuté, 6,4:1
-  line: '#D5E0ED', // filets et contours
+  text: '#1C1917', // encre de la charte, 13,1:1 sur le fond
+  muted: '#57534E', // gris secondaire de la charte, 5,7:1 sur le fond
+  line: '#D6D3D1', // bordure de la charte
 
   // --- Marque
   brand: '#2D557C', // action principale, libellés, états actifs — 7,2:1
   brandSoft: '#3A6EA0', // marque secondaire — 5,0:1
-  brandLight: '#498AC9', // bleu exact du logo : aplats et illustrations, jamais de texte
+  // Bleu HMT de la charte, le bleu exact du logo. Aplats, filets, bandeaux, courbes.
+  // Blanc dessus : 3,7:1, donc jamais de texte courant posé dessus — le texte va sur `brand`.
+  brandLight: '#4889C9',
   onBrand: '#FFFFFF',
   tintBrand: 'rgba(45,85,124,0.10)',
   tintBrandSoft: 'rgba(58,110,160,0.10)',
@@ -109,23 +111,12 @@ export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 }
 
 export const radius = { card: 12, button: 8, pill: 999 };
 
-/** Ombres portées : un décalage et un flou doux, jamais un halo centré. */
-export const shadow = {
-  card: {
-    shadowColor: '#1C1917',
-    shadowOpacity: 0.05,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 1,
-  },
-  raised: {
-    shadowColor: '#1C1917',
-    shadowOpacity: 0.09,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 3,
-  },
-};
+/**
+ * Pas d'ombre portée : la charte l'interdit (§ 6). Les cartes se tiennent par leur
+ * bordure et par le contraste avec le fond bleu gris. Les entrées restent déclarées
+ * et vides pour ne pas casser les appels existants.
+ */
+export const shadow = { card: {}, raised: {} };
 
 /** Cible tactile minimale. 48 px et non 44 : la cible a 55-70 ans. */
 export const touch = { min: 48 };
