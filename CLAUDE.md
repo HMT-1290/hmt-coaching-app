@@ -25,7 +25,7 @@ npx wrangler pages deploy dist --project-name hmt-coaching   # ou upload de dist
   - **Pas d'ombre portée** : la charte l'interdit, `shadow` est vide. Les cartes se tiennent par leur bordure.
   - Le **bronze** ne sert qu'au chiffre qui compte et jamais sur le fond de page, seulement sur une carte blanche.
   - Toute couleur ajoutée doit atteindre 4,5:1 sur `#D6E0EC` si elle porte du texte, 3:1 si c'est un élément graphique.
-  - **Inter seul.** Figtree retiré le 29.11 : Cloudflare ne sert pas les fichiers sous `node_modules`, la police renvoyait du HTML et produisait un écran blanc en production.
+  - **Inter seul**, deux graisses. Figtree retiré le 29.11 : son fichier renvoyait du HTML, `FontFace` échouait, `useFonts` ne se résolvait jamais et la garde bloquait tout le routeur, d'où un écran blanc en production. La garde a depuis un délai de 1,5 s dans `app/_layout.tsx` : **ne jamais la rendre bloquante à nouveau**. Vérifié le 03.12 : les fichiers servis depuis un chemin `assets/node_modules/...` le sont normalement par Cloudflare, ce n'était pas la cause.
 - **Sécurité** : RLS partout avec `public.is_coach()`, RPC `security definer` pour les actions sensibles (réservation, cartes, liste d'attente, CGV). Ne jamais exposer de secret côté client. Eric saisit lui-même ses mots de passe.
   - Vérifié le 27.11 dans la base réelle : 26 tables, RLS partout, aucune fuite entre clients. `anon` n'a plus aucun privilège, `authenticated` n'a plus TRUNCATE. L'inscription publique est coupée côté Supabase.
   - **Compte coach : `contact@healthandmobilitytraining.ch`.** `ed.functionaltrainer@gmail.com` est un compte client.
