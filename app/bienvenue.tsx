@@ -139,9 +139,9 @@ export default function Bienvenue() {
           <Pressable
             accessibilityRole="button"
             onPress={go}
-            style={({ pressed }) => ({ backgroundColor: colors.brand, borderRadius: radius.button, paddingVertical: 18, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}
+            style={({ pressed }) => ({ backgroundColor: colors.accent, borderRadius: radius.button, paddingVertical: 18, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}
           >
-            <Text style={{ fontFamily: fonts.bodyBold, color: colors.onBrand, fontSize: 18, letterSpacing: 1 }}>{t('Allons-y, c’est parti !')} 🚀</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, color: colors.onAccent, fontSize: 18, letterSpacing: 1 }}>{t('Allons-y, c’est parti !')} 🚀</Text>
           </Pressable>
         </Animated.View>
         <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, marginTop: 8 }}>

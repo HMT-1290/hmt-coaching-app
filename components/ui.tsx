@@ -71,19 +71,18 @@ export function Button({
   disabled?: boolean;
   small?: boolean;
 }) {
-  // `orange` = action principale (bleu profond), `blue` = action secondaire, `ghost` = tertiaire,
-  // `onBrand` = action posée sur un aplat de marque, où le bleu sur bleu disparaîtrait.
-  // `orange` = action principale (nom historique, la couleur est le bleu de marque),
-  // `blue` = action secondaire, `ghost` = tertiaire, `onBrand` = posée sur un aplat de marque.
+  // `orange` = action principale, en orange plein avec du texte bleu nuit dessus.
+  // `blue` = action secondaire, carte sombre bordée de bleu. `ghost` = tertiaire.
+  // `onBrand` = action posée sur un aplat clair, où l'orange sur orange disparaîtrait.
   const bg =
     variant === 'orange'
-      ? colors.brand
+      ? colors.accent
       : variant === 'onBrand'
-        ? colors.onBrand
+        ? colors.onAccent
         : variant === 'blue'
           ? colors.surface
           : 'transparent';
-  const fg = variant === 'orange' ? colors.onBrand : colors.brand;
+  const fg = variant === 'orange' ? colors.onAccent : variant === 'onBrand' ? colors.accent : colors.brand;
   return (
     <Pressable
       accessibilityRole="button"
@@ -128,12 +127,12 @@ export function Chip({ label, active, onPress }: { label: string; active?: boole
       onPress={onPress}
       style={[styles.chip, active ? styles.chipOn : styles.chipOff]}
     >
-      <Text style={[styles.chipText, { color: active ? colors.onBrand : colors.text }]}>{label}</Text>
+      <Text style={[styles.chipText, { color: active ? colors.onAccent : colors.text }]}>{label}</Text>
     </Pressable>
   );
 }
 
-export function ProgressBar({ pct, color = colors.brand }: { pct: number; color?: string }) {
+export function ProgressBar({ pct, color = colors.accent }: { pct: number; color?: string }) {
   return (
     <View style={styles.barTrack}>
       <View style={[styles.barFill, { width: `${Math.max(0, Math.min(100, pct))}%`, backgroundColor: color }]} />
@@ -162,11 +161,11 @@ export function Loading() {
 const styles = StyleSheet.create({
   screen: { padding: space.xl, paddingBottom: space.xxxl, gap: space.xl, width: '100%', alignSelf: 'center' },
   title: { fontFamily: fonts.head, color: colors.text, letterSpacing: -0.4 },
-  titleAccent: { fontFamily: fonts.head, color: colors.brand },
-  label: { fontFamily: fonts.label, ...typo.label, color: colors.brand },
+  titleAccent: { fontFamily: fonts.head, color: colors.accent },
+  label: { fontFamily: fonts.label, ...typo.label, color: colors.accent },
   body: { fontFamily: fonts.body, color: colors.text, ...typo.body },
   caption: { fontFamily: fonts.body, color: colors.muted, ...typo.caption },
-  figure: { fontFamily: fonts.headStrong, color: colors.bronze, ...typo.figure },
+  figure: { fontFamily: fonts.headStrong, color: colors.accent, ...typo.figure },
   figureUnit: { fontFamily: fonts.bodyMedium, color: colors.muted, ...typo.h3 },
   card: {
     backgroundColor: colors.surface,
@@ -207,7 +206,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  chipOn: { backgroundColor: colors.brand },
+  chipOn: { backgroundColor: colors.accent },
   chipOff: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   chipText: { fontFamily: fonts.bodyBold, ...typo.caption },
   barTrack: { height: 6, borderRadius: radius.pill, backgroundColor: colors.surface2, overflow: 'hidden' },

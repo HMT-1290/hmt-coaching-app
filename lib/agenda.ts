@@ -7,16 +7,17 @@ export type Slot = { id: string; starts_at: string; duration_min: number; locati
 /**
  * Deux couleurs par activité, et c'est voulu :
  * - `color` : la couleur vive, pour les pastilles et les filets. Ce sont des éléments
- *   graphiques, pas du texte. Les plus claires reçoivent un contour dans leur teinte
- *   foncée pour rester visibles sur le fond bleu gris.
- * - `textColor` : la même teinte en profond, pour tout ce qui se lit. Un vert émeraude
- *   vif est à 2,5:1 sur blanc : illisible. Le foncé est à 5,5:1.
+ *   graphiques, pas du texte : 3,4 à 7,9:1 sur le fond nuit, au-dessus du seuil de 3:1.
+ * - `textColor` : la même teinte en CLAIR, pour tout ce qui se lit, 8 à 11,5:1 sur une
+ *   carte. Ces valeurs étaient en profond tant que le fond était clair ; sur le bleu
+ *   nuit du 04.12 le violet profond tombait à 1,9:1, illisible. Si le fond repasse
+ *   un jour en clair, il faut réinverser les deux colonnes.
  */
 export const ACTIVITIES: { key: Activity; label: string; color: string; textColor: string; capacity: number; duration: number }[] = [
-  { key: 'yoga', label: 'Yoga', color: '#7C3AED', textColor: '#6B21A8', capacity: 6, duration: 45 },
-  { key: 'pilates', label: 'Pilates', color: '#10B981', textColor: '#047857', capacity: 6, duration: 45 },
-  { key: 'functional', label: 'Functional training', color: '#06B6D4', textColor: '#0E7490', capacity: 6, duration: 45 },
-  { key: 'pt', label: 'Personal training', color: '#2563EB', textColor: '#1D4ED8', capacity: 1, duration: 45 },
+  { key: 'yoga', label: 'Yoga', color: '#7C3AED', textColor: '#C4A5FF', capacity: 6, duration: 45 },
+  { key: 'pilates', label: 'Pilates', color: '#10B981', textColor: '#5EEAD4', capacity: 6, duration: 45 },
+  { key: 'functional', label: 'Functional training', color: '#06B6D4', textColor: '#67E8F9', capacity: 6, duration: 45 },
+  { key: 'pt', label: 'Personal training', color: '#2563EB', textColor: '#93B4FF', capacity: 1, duration: 45 },
 ];
 export const activityOf = (a?: string | null) => ACTIVITIES.find((x) => x.key === a) ?? ACTIVITIES[3];
 

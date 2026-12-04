@@ -1,54 +1,74 @@
-// Thème HMT — fond bleuté, bleu de marque, accent orange rare.
-// Palette recalée le 2026-11-27 sur le logo réel, puis réglée le 2026-11-29 avec Eric :
-// fond légèrement bleuté plutôt que blanc chaud, et retour d'un orange en petites touches.
+// Thème HMT — fond bleu nuit, bleu du logo, accent orange.
+// Retour à la direction visuelle de la v0, demandé par Eric le 2026-12-04 :
+// « le fond bleu foncé et des notes d'orange », en gardant l'app d'aujourd'hui.
 //
-// Trois règles qui gouvernent ce fichier :
-//   1. Fond clair, encre sombre. Minimalisme suisse, pas de thème sombre « fitness ».
-//   2. Le bleu profond porte l'action et la marque. L'accent orange ne sert qu'au chiffre
-//      qui compte, et ne dépasse jamais 2 % de la surface d'un écran.
-//   3. Cible 55-70 ans : 18 px pour le texte courant, 16 px plancher pour les mentions.
-//      Aucune taille sous 16 px dans cette échelle, jamais.
+// Quatre règles qui gouvernent ce fichier :
+//   1. Fond bleu nuit, encre blanche. Les cartes se détachent par leur bordure,
+//      pas par une ombre : sur fond sombre une ombre ne se voit pas.
+//   2. L'orange ne porte JAMAIS de texte blanc — 2,9:1, illisible. Le texte posé
+//      sur un aplat orange est en bleu nuit (`onAccent`), 6,6:1. Même règle pour
+//      le bleu moyen #498AC9 : blanc dessus 3,6:1, donc aplats et courbes seulement.
+//   3. L'orange est un accent : bouton principal, état actif, le chiffre qui compte.
+//      Le texte courant et les liens sont en bleu clair, pas en orange.
+//   4. Cible 55-70 ans : 18 px pour le texte courant, 16 px plancher. L'échelle
+//      typographique ci-dessous ne change pas, elle ne dépend pas de la couleur.
 //
-// Contrastes vérifiés sur le fond bleu gris #D6E0EC (seuil AA 4,5:1, AAA 7:1) :
-//   encre 12,6:1 · gris secondaire 5,2:1 · bleu profond 5,8:1
-// Le bronze n'est jamais posé sur ce fond, toujours sur une carte blanche : 4,9:1.
-//   blanc sur bleu profond 7,77:1 · bleu moyen 5,0:1 · accent orange 4,8:1
+// Contrastes vérifiés sur le fond nuit #0A0E1A (seuil AA 4,5:1) :
+//   blanc 19,3:1 · gris 9,2:1 · bleu clair 9,3:1 · orange 6,6:1 · bleu moyen 5,3:1
+//   nuit sur orange 6,6:1 · danger 8,4:1 · succès 11,4:1
 
 export const colors = {
-  // --- Surfaces : fond bleuté, pas blanc neutre
-  bg: '#D6E0EC', // fond de page, bleu gris franc. Les cartes blanches s'en détachent nettement.
-  surface: '#FFFFFF', // cartes, encarts, tableaux
-  surface2: '#E9EFF7', // champs de saisie, zones en retrait
+  // --- Surfaces : bleu nuit, cartes légèrement relevées
+  bg: '#0A0E1A', // fond de page, bleu nuit de la v0
+  surface: '#161E31', // cartes, encarts, tableaux — 1,16:1 sur le fond, la bordure fait le reste
+  surface2: '#1F2A42', // champs de saisie, zones en retrait
 
   // --- Texte
-  text: '#1C1917', // encre de la charte, 13,1:1 sur le fond
-  muted: '#57534E', // gris secondaire de la charte, 5,7:1 sur le fond
-  line: '#D6D3D1', // bordure de la charte
-
-  // --- Marque
-  brand: '#2D557C', // action principale, libellés, états actifs — 7,2:1
-  brandSoft: '#3A6EA0', // marque secondaire — 5,0:1
-  // Bleu HMT de la charte, le bleu exact du logo. Aplats, filets, bandeaux, courbes.
-  // Blanc dessus : 3,7:1, donc jamais de texte courant posé dessus — le texte va sur `brand`.
-  brandLight: '#4889C9',
-  onBrand: '#FFFFFF',
-  tintBrand: 'rgba(45,85,124,0.10)',
-  tintBrandSoft: 'rgba(58,110,160,0.10)',
+  text: '#FFFFFF', // 19,3:1 sur le fond
+  muted: '#B3B3B3', // gris secondaire, 9,2:1
+  line: '#33405F', // bordure des cartes, 1,6:1 sur une carte
 
   /**
-   * --- Accent chaud
-   * Un seul, rare, réservé au chiffre qui compte. Jamais plus de 2 % d'un écran.
+   * --- Marque
+   * `brand` est la couleur du TEXTE et des icônes de marque sur fond sombre : un bleu
+   * clair, lisible partout (9,3:1). C'est le jeton le plus utilisé de l'app, ~100 appels.
+   * Les aplats, eux, prennent `brandLight` ou `accent`, jamais `brand`.
    */
-  bronze: '#A16207', // accent chaud, rare : le chiffre qui compte, et rien d'autre
-  bronzeTint: 'rgba(161,98,7,0.10)',
-  // Orange retiré le 29.11 à la demande d'Eric, après essai : l'app revient au bleu.
-  // Les valeurs restent ici, elles ont été vérifiées en contraste si on y revient un jour.
-  // accent: '#C2410C' (4,8:1 sur le fond) · accentVivid: '#FF6600' (décoratif seulement)
+  brand: '#8DB8E6',
+  brandSoft: '#6FA3D8', // second niveau de texte bleu, 6,9:1
+  // Bleu du logo. Aplats, filets, courbes de graphique. Blanc dessus : 3,6:1,
+  // donc jamais de texte courant posé dessus.
+  brandLight: '#498AC9',
+  /**
+   * Bleu profond, le seul aplat de cette palette qui porte du texte BLANC (8,4:1) :
+   * bulles de messages envoyés, bandeaux. Il se détache du fond nuit de 2,3:1.
+   * Ne pas le confondre avec `brandLight`, qui ne porte que du texte bleu nuit.
+   */
+  brandDeep: '#2A4F7C',
+  onBrand: '#0A0E1A', // texte posé sur un aplat clair (bleu ou orange) : le bleu nuit
+  tintBrand: 'rgba(73,138,201,0.18)',
+  tintBrandSoft: 'rgba(73,138,201,0.10)',
 
-  // --- États
-  danger: '#B3261E',
-  success: '#166534',
-  warning: '#92400E',
+  /**
+   * --- Accent orange
+   * Bouton principal, état actif, puce sélectionnée, le chiffre qui compte.
+   * Toujours avec `onAccent` dessus. Jamais de blanc.
+   */
+  accent: '#FF6600',
+  onAccent: '#0A0E1A',
+  accentTint: 'rgba(255,102,0,0.16)',
+  /**
+   * `bronze` était l'accent chaud du thème clair. Sur fond nuit il vire au brun sale
+   * (2,1:1, illisible) : il pointe maintenant sur l'orange. Le jeton est conservé pour
+   * ne pas casser les appels existants ; dans du code neuf, écrire `accent`.
+   */
+  bronze: '#FF6600',
+  bronzeTint: 'rgba(255,102,0,0.16)',
+
+  // --- États, éclaircis pour tenir sur fond sombre
+  danger: '#FF8A7A', // 8,4:1
+  success: '#7DDB9B', // 11,4:1
+  warning: '#F2B705', // 10,9:1
 };
 
 
@@ -112,9 +132,9 @@ export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 }
 export const radius = { card: 12, button: 8, pill: 999 };
 
 /**
- * Pas d'ombre portée : la charte l'interdit (§ 6). Les cartes se tiennent par leur
- * bordure et par le contraste avec le fond bleu gris. Les entrées restent déclarées
- * et vides pour ne pas casser les appels existants.
+ * Pas d'ombre portée. Sur un fond bleu nuit elle ne se verrait pas de toute façon :
+ * les cartes se tiennent par leur bordure et par leur clarté. Les entrées restent
+ * déclarées et vides pour ne pas casser les appels existants.
  */
 export const shadow = { card: {}, raised: {} };
 

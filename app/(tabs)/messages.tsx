@@ -103,8 +103,8 @@ function Conversations() {
                 </Text>
               </View>
               {c.unread ? (
-                <View style={{ minWidth: 26, height: 26, borderRadius: 13, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.onBrand, fontSize: 16 }}>{c.unread}</Text>
+                <View style={{ minWidth: 26, height: 26, borderRadius: 13, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.onAccent, fontSize: 16 }}>{c.unread}</Text>
                 </View>
               ) : null}
               <Text style={{ color: colors.muted, fontSize: 20 }}>›</Text>

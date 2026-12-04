@@ -112,20 +112,22 @@ export default function ClientHome() {
             </Body>
           </Card>
 
-          <View style={{ backgroundColor: colors.brand, borderRadius: radius.card, padding: 20, gap: 14 }}>
-            <Text style={{ fontFamily: fonts.label, color: 'rgba(255,255,255,0.85)', letterSpacing: 2.4, fontSize: 16 }}>
+          {/* Le seul aplat orange de l'écran : la prochaine séance, ce qu'on vient chercher.
+              Texte en bleu nuit dessus, jamais en blanc — blanc sur orange tombe à 2,9:1. */}
+          <View style={{ backgroundColor: colors.accent, borderRadius: radius.card, padding: 20, gap: 14 }}>
+            <Text style={{ fontFamily: fonts.label, color: 'rgba(10,14,26,0.75)', letterSpacing: 2.4, fontSize: 16 }}>
               {next ? `PROCHAINE SÉANCE · ${t(DAYS[next.day - 1]).toUpperCase()}` : 'SEMAINE TERMINÉE'}
             </Text>
-            <Text style={{ fontFamily: fonts.head, color: '#FFFFFF', fontSize: 28, lineHeight: 29 }}>
+            <Text style={{ fontFamily: fonts.head, color: colors.onAccent, fontSize: 28, lineHeight: 29 }}>
               {next ? next.title : 'Semaine complète à 100 % !'}
             </Text>
             {next?.duration_min ? (
-              <Text style={{ fontFamily: fonts.body, color: 'rgba(255,255,255,0.9)', fontSize: 16 }}>{next.duration_min} min</Text>
+              <Text style={{ fontFamily: fonts.body, color: 'rgba(10,14,26,0.85)', fontSize: 16 }}>{next.duration_min} min</Text>
             ) : null}
             {next ? (
               <Button title="Commencer la séance" variant="onBrand" onPress={() => router.push(`/seance?w=${next.id}`)} />
             ) : (
-              <Text style={{ fontFamily: fonts.body, color: '#FFFFFF', fontSize: 17, lineHeight: 21 }}>
+              <Text style={{ fontFamily: fonts.body, color: colors.onAccent, fontSize: 17, lineHeight: 21 }}>
                 Toutes tes séances de la semaine sont faites. Récupère bien : la semaine prochaine t'attend !
               </Text>
             )}

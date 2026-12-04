@@ -391,7 +391,7 @@ export default function Chat({ clientId, header }: { clientId: string; header?: 
             <View key={m.id} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '82%', gap: 4, alignItems: mine ? 'flex-end' : 'flex-start' }}>
               <View
                 style={{
-                  backgroundColor: mine ? colors.brandSoft : colors.surface,
+                  backgroundColor: mine ? colors.brandDeep : colors.surface,
                   borderWidth: mine ? 0 : 1,
                   borderColor: colors.line,
                   paddingVertical: m.kind === 'image' ? 6 : 10,
