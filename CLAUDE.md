@@ -17,15 +17,32 @@ npx wrangler pages deploy dist --project-name hmt-coaching   # ou upload de dist
 
 ## Conventions
 - **Traduction** : `lib/i18n.tsx`. Les wrappers `Text` / `TextInput` traduisent automatiquement le français via le dictionnaire `lib/en.ts` (+ `EN_PATTERNS` pour les textes dynamiques). Tout nouveau texte FR visible → ajouter sa clé dans `lib/en.ts`. Une clé en double casse `tsc` : supprimer la ligne signalée.
-- **Thème** (`lib/theme.ts`) — **applique la charte graphique du vault**, `~/HMT-Brain/01-marque/charte-graphique.md`. En cas de doute, c'est elle qui tranche, pas ce fichier.
-  - Fond écran `#D6E0EC` (bleu gris), carte `#FFFFFF`, encre `#1C1917`, gris `#57534E`, bordure `#D6D3D1`, bronze `#A16207`.
-  - **Deux bleus, une seule teinte.** `#4889C9` (`brandLight`) pour les aplats, filets et courbes : jamais de texte blanc dessus, 3,7:1. `#2D557C` (`brand`) pour tout ce qui porte du texte blanc : boutons, barre d'onglets, bulles, 7,8:1.
-  - `colors.orange` et `colors.blue` n'existent plus : utiliser `brand`, `brandSoft`, `brandLight`, `bronze`, `onBrand`.
-  - **Échelle typographique obligatoire** : `typo` dans `lib/theme.ts`. Corps 18 px, interlignage 1,6, **plancher 16 px**. Deux exceptions actées : libellés d'onglets et en-têtes de colonnes à 13 px. Cibles tactiles 48 px, boutons 56 px.
-  - **Pas d'ombre portée** : la charte l'interdit, `shadow` est vide. Les cartes se tiennent par leur bordure.
-  - Le **bronze** ne sert qu'au chiffre qui compte et jamais sur le fond de page, seulement sur une carte blanche.
-  - Toute couleur ajoutée doit atteindre 4,5:1 sur `#D6E0EC` si elle porte du texte, 3:1 si c'est un élément graphique.
-  - **Inter seul**, deux graisses. Figtree retiré le 29.11 : son fichier renvoyait du HTML, `FontFace` échouait, `useFonts` ne se résolvait jamais et la garde bloquait tout le routeur, d'où un écran blanc en production. La garde a depuis un délai de 1,5 s dans `app/_layout.tsx` : **ne jamais la rendre bloquante à nouveau**. Vérifié le 03.12 : les fichiers servis depuis un chemin `assets/node_modules/...` le sont normalement par Cloudflare, ce n'était pas la cause.
+- **Thème** (`lib/theme.ts`) — l'app est **l'exception de la charte graphique** du vault,
+  `~/HMT-Brain/01-marque/charte-graphique.md` **§ 10** : fond bleu nuit, accent orange, acté
+  par Eric le 04.12. Les sections 1 à 9 de la charte valent pour tout le reste, pas pour l'app.
+  - Fond `#0A0E1A`, carte `#161E31`, bordure `#33405F`, texte blanc, gris `#B3B3B3`.
+  - **Deux règles de contraste à ne jamais enfreindre** : pas de blanc sur l'orange `#FF6600`
+    (2,9:1) ni sur le bleu du logo `#498AC9` (3,6:1). Le texte posé dessus est `onAccent` /
+    `onBrand`, le bleu nuit. Pour un aplat qui doit porter du blanc, il y a `brandDeep` (8,4:1).
+  - Jetons : `brand` = bleu clair `#8DB8E6`, le TEXTE de marque (~100 appels) · `brandLight`
+    = `#498AC9`, les aplats et les courbes · `brandDeep` = `#2A4F7C`, aplat à texte blanc ·
+    `accent` = `#FF6600` + `onAccent`. `bronze` pointe sur l'orange, il n'existe plus en propre.
+  - `colors.orange` et `colors.blue` (v0) n'existent pas : ce sont `accent` et `brandLight`.
+  - **Échelle typographique obligatoire** : `typo`. Corps 18 px, interlignage 1,6, **plancher
+    16 px**. Deux exceptions actées : libellés d'onglets et en-têtes de colonnes à 13 px.
+    Cibles tactiles 48 px. Rien de tout ça ne dépend de la couleur du fond.
+  - **Pas d'ombre portée**, `shadow` est vide. Les cartes se tiennent par leur bordure.
+  - Toute couleur ajoutée doit atteindre 4,5:1 sur `#0A0E1A` si elle porte du texte, 3:1 si
+    c'est un élément graphique. Les couleurs pensées pour un fond clair ne passent pas :
+    les teintes profondes de `lib/agenda.ts` étaient à 1,9:1, elles ont dû être éclaircies.
+  - **Le fond vit à quatre endroits**, et ils doivent rester d'accord : `lib/theme.ts`,
+    `app.json`, `public/manifest.json`, `scripts-postbuild.mjs`. Les trois derniers avaient
+    été oubliés pendant trois changements de palette.
+  - **Inter seul**, deux graisses. Figtree retiré le 29.11 : son fichier renvoyait du HTML,
+    `FontFace` échouait, `useFonts` ne se résolvait jamais et la garde bloquait tout le routeur,
+    d'où un écran blanc en production. La garde a depuis un délai de 1,5 s dans `app/_layout.tsx` :
+    **ne jamais la rendre bloquante à nouveau**. Vérifié le 03.12 : les fichiers servis depuis un
+    chemin `assets/node_modules/...` le sont normalement par Cloudflare, ce n'était pas la cause.
 - **Sécurité** : RLS partout avec `public.is_coach()`, RPC `security definer` pour les actions sensibles (réservation, cartes, liste d'attente, CGV). Ne jamais exposer de secret côté client. Eric saisit lui-même ses mots de passe.
   - Vérifié le 27.11 dans la base réelle : 26 tables, RLS partout, aucune fuite entre clients. `anon` n'a plus aucun privilège, `authenticated` n'a plus TRUNCATE. L'inscription publique est coupée côté Supabase.
   - **Compte coach : `contact@healthandmobilitytraining.ch`.** `ed.functionaltrainer@gmail.com` est un compte client.
