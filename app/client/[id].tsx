@@ -4,7 +4,6 @@ import { CoachingModesCard } from '../../components/CoachingModesCard';
 import { BiodyProgress } from '../../components/BiodyProgress';
 import { DailyTracker } from '../../components/DailyTracker';
 import { DeleteClientCard } from '../../components/DeleteClientCard';
-import { AssignTemplateCard } from '../../components/AssignTemplateCard';
 import { useAuth } from '../../lib/auth';
 import { CallButtons } from '../../components/WhatsAppButton';
 import { VideoClassCard } from '../../components/VideoClassCard';
@@ -233,10 +232,11 @@ export default function ClientDetail() {
       {session?.user.id ? <VideoClassCard clients={[]} me={session.user.id} onlyClientId={client.id} /> : null}
       <Notice text={msg?.text ?? null} kind={msg?.kind} />
 
-      {/* Programme */}
-      {program !== undefined ? (
-        <AssignTemplateCard clientId={client.id} hasActiveProgram={program !== null} onAssigned={load} />
-      ) : null}
+      {/* Programme. Le panneau « Assigner un programme type » a été retiré le 04.12 à la
+          demande d'Eric. Les tables program_templates, template_sessions et template_items
+          et leurs 842 lignes restent en base, inertes : la RPC assign_template n'est plus
+          appelée par personne. Pour revenir en arrière, remettre ce composant ici — il est
+          toujours dans components/AssignTemplateCard.tsx. */}
       {program === undefined ? (
         <Loading />
       ) : program === null ? (
