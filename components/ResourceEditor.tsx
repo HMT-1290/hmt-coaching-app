@@ -81,8 +81,8 @@ export function ResourceEditor({ resource, categories, onDone }: { resource: Res
 
   return (
     <View style={{ gap: 16 }}>
-      <Button title="‹ Ressources" variant="ghost" small onPress={onDone} />
-      <Title>{resource ? 'Modifier la ressource' : 'Nouvelle ressource'}</Title>
+      <Button title="‹ Fiches" variant="ghost" small onPress={onDone} />
+      <Title>{resource ? 'Modifier la fiche' : 'Nouvelle fiche'}</Title>
       <Card>
         <Row>
           <Field label="Titre" value={title} onChangeText={setTitle} placeholder="Plantes & tisanes · GABA" />
@@ -118,7 +118,7 @@ export function ResourceEditor({ resource, categories, onDone }: { resource: Res
 
       <Card>
         <Label>Paiement</Label>
-        <Body muted>Laisse vide pour une ressource gratuite. Avec un lien, le client paie puis tu débloques la ressource.</Body>
+        <Body muted>Laisse vide pour une fiche gratuite. Avec un lien, le client paie puis tu débloques la fiche.</Body>
         <Row style={{ alignItems: 'flex-end' }}>
           <Field label="Prix (CHF)" value={priceStr} onChangeText={setPriceStr} keyboardType="decimal-pad" />
           <Field label="Lien de paiement" value={payUrl} onChangeText={setPayUrl} placeholder="https://pay.sumup.com/…" autoCapitalize="none" autoCorrect={false} />
@@ -143,11 +143,11 @@ export function ResourceEditor({ resource, categories, onDone }: { resource: Res
       {resource ? (
         confirmDel ? (
           <Row>
-            <Body style={{ flex: 1 }}>Supprimer définitivement cette ressource ?</Body>
+            <Body style={{ flex: 1 }}>Supprimer définitivement cette fiche ?</Body>
             <Button title="Supprimer" variant="ghost" small onPress={remove} />
           </Row>
         ) : (
-          <Button title="Supprimer la ressource" variant="ghost" small onPress={() => setConfirmDel(true)} />
+          <Button title="Supprimer la fiche" variant="ghost" small onPress={() => setConfirmDel(true)} />
         )
       ) : null}
     </View>

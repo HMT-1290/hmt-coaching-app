@@ -112,9 +112,11 @@ export const typo = {
   figure: { fontSize: 28, lineHeight: 32 },
   /**
    * Libellés de la barre d'onglets. **Seule exception au plancher de 16 px**, et elle est
-   * assumée : à 375 px de large, cinq onglets laissent 75 px chacun, et « Ressources » à
-   * 16 px se fait tronquer en « Ressou… ». Un libellé coupé est moins lisible qu'un libellé
-   * petit. L'icône porte le sens, le texte le confirme. iOS lui-même descend à 10 pt.
+   * assumée : à 375 px de large, cinq onglets laissent 75 px chacun, soit 65 utiles.
+   * « Messages », le plus long, mesure 64 px à 13 px — et 79 px à 16 px. Même après le
+   * raccourcissement de « Ressources » en « Fiches » le 04.12, le plancher de 16 px ne
+   * repasse pas ici. Un libellé coupé est moins lisible qu'un libellé petit : l'icône porte
+   * le sens, le texte le confirme. iOS lui-même descend à 10 pt.
    */
   tabLabel: { fontSize: 13, lineHeight: 16 },
   /**

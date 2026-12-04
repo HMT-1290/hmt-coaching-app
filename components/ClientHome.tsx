@@ -139,7 +139,7 @@ export default function ClientHome() {
         <Label>Aussi dans ton espace</Label>
         <Row>
           <Button title="Nutrition" variant="blue" small onPress={() => router.push('/nutrition')} />
-          <Button title="Ressources" variant="blue" small onPress={() => router.push('/ressources')} />
+          <Button title="Fiches" variant="blue" small onPress={() => router.push('/ressources')} />
         </Row>
       </Card>
 

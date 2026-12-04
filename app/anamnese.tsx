@@ -82,7 +82,7 @@ export default function Anamnese() {
         client_id: clientId,
         sender_id: session.user.id,
         kind: 'text',
-        body: t('✅ Ton anamnèse est validée ! Toutes les fonctions de l’app sont maintenant débloquées : séances, nutrition, progrès, réservations et ressources. On commence ?'),
+        body: t('✅ Ton anamnèse est validée ! Toutes les fonctions de l’app sont maintenant débloquées : séances, nutrition, progrès, réservations et fiches. On commence ?'),
       });
     }
     setApproving(false);

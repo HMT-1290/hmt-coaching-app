@@ -43,7 +43,7 @@ function RessourcesInner() {
       sender_id: session.user.id,
       kind: 'text',
       body: status === 'granted'
-        ? `✅ ${t('Ta ressource est débloquée')} : « ${title} ». ${t('Tu la trouves dans l’onglet Ressources.')}`
+        ? `✅ ${t('Ta fiche est débloquée')} : « ${title} ». ${t('Tu la trouves dans l’onglet Fiches.')}`
         : `${t('Je n’ai pas encore reçu ton paiement pour')} « ${title} ». ${t('Écris-moi si besoin.')}`,
     });
     load();
@@ -77,13 +77,13 @@ function RessourcesInner() {
 
   return (
     <Screen>
-      <Title accent="Pour aller plus loin.">Ressources</Title>
+      <Title accent="Pour aller plus loin.">Fiches</Title>
       <Body muted>Des dossiers préparés par ton coach : nutrition, plantes, récupération, hygiène de vie.</Body>
-      {coach ? <Button title="+ Nouvelle ressource" onPress={() => setEditing('new')} /> : null}
+      {coach ? <Button title="+ Nouvelle fiche" onPress={() => setEditing('new')} /> : null}
       {coach && requests.length > 0 ? (
         <Card style={{ borderColor: colors.brand }}>
           <Label>{`${t('Paiements à vérifier')} (${requests.length})`}</Label>
-          <Body muted>Vérifie le paiement dans SumUp, puis débloque la ressource : le client reçoit un message.</Body>
+          <Body muted>Vérifie le paiement dans SumUp, puis débloque la fiche : le client reçoit un message.</Body>
           {requests.map((rq) => (
             <View key={rq.id} style={{ gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.line }}>
               <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{rq.profiles?.full_name ?? rq.profiles?.email ?? ''}</Text>
@@ -108,7 +108,7 @@ function RessourcesInner() {
 
       {shown.length === 0 ? (
         <Card>
-          <Body muted>Aucune ressource pour le moment.</Body>
+          <Body muted>Aucune fiche pour le moment.</Body>
         </Card>
       ) : null}
 
@@ -148,4 +148,4 @@ function RessourcesInner() {
   );
 }
 
-export default withUnlock(RessourcesInner, 'Ressources');
+export default withUnlock(RessourcesInner, 'Fiches');

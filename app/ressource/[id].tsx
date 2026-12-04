@@ -45,7 +45,7 @@ export default function RessourceDetail() {
         client_id: session.user.id,
         sender_id: session.user.id,
         kind: 'text',
-        body: `💳 ${t("J'ai payé la ressource")} « ${r.title} »${r.price_chf != null ? ` (CHF ${r.price_chf})` : ''}. ${t('Merci de la débloquer.')}`,
+        body: `💳 ${t("J'ai payé la fiche")} « ${r.title} »${r.price_chf != null ? ` (CHF ${r.price_chf})` : ''}. ${t('Merci de la débloquer.')}`,
       });
     }
     setBusy(false);
@@ -58,11 +58,11 @@ export default function RessourceDetail() {
 
   return (
     <Screen>
-      <Button title="‹ Ressources" variant="ghost" small onPress={() => router.replace('/ressources')} />
+      <Button title="‹ Fiches" variant="ghost" small onPress={() => router.replace('/ressources')} />
       {r === undefined ? (
         <Loading />
       ) : r === null ? (
-        <Body muted>Cette ressource n'est plus disponible.</Body>
+        <Body muted>Cette fiche n'est plus disponible.</Body>
       ) : (
         <>
           <Label>{r.category}</Label>

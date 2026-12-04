@@ -47,7 +47,7 @@ export function LockedCard() {
       </View>
       <Body>
         {sent
-          ? 'Merci ! Ton coach relit ton anamnèse. Dès qu’il l’a validée, toutes les fonctions de l’app se débloquent : séances, nutrition, progrès, réservations et ressources. Tu recevras une notification.'
+          ? 'Merci ! Ton coach relit ton anamnèse. Dès qu’il l’a validée, toutes les fonctions de l’app se débloquent : séances, nutrition, progrès, réservations et fiches. Tu recevras une notification.'
           : 'Complète ton anamnèse (santé, objectifs, habitudes, 10 à 15 minutes). Ton coach la valide, puis toutes les fonctions de l’app se débloquent.'}
       </Body>
       {sent ? (

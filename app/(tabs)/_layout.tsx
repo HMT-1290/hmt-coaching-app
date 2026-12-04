@@ -33,7 +33,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: t(coach ? 'Clients' : 'Accueil') }} />
       <Tabs.Screen name="seance" options={{ title: t('Séance'), href: coach ? null : undefined }} />
       <Tabs.Screen name="exercices" options={{ title: t('Exercices'), href: coach ? undefined : null }} />
-      {/* Nutrition et Ressources sortent de la barre côté client : sept onglets sur 375 px
+      {/* Nutrition et Fiches sortent de la barre côté client : sept onglets sur 375 px
           laissent 53 px chacun et les libellés se tronquent. Décidé avec Eric le 28.11.
           Deux pièges vérifiés le 28.11 : `href: null` rend l'écran carrément inaccessible,
           et `tabBarButton: () => null` laisse une case vide qui comprime les autres libellés.
@@ -43,7 +43,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="reserver" options={{ title: t(coach ? 'Agenda' : 'Réserver') }} />
       <Tabs.Screen
         name="ressources"
-        options={{ title: t('Ressources'), ...(coach ? {} : { tabBarItemStyle: { display: 'none' as const } }) }}
+        options={{ title: t('Fiches'), ...(coach ? {} : { tabBarItemStyle: { display: 'none' as const } }) }}
       />
       <Tabs.Screen name="paiement" options={{ title: t('Paiement'), tabBarItemStyle: { display: 'none' } }} />
       <Tabs.Screen name="messages" options={{ title: t('Messages') }} />
