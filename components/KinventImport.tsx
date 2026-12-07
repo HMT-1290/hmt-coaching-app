@@ -12,9 +12,22 @@ import { colors, fonts, radius, typo } from '../lib/theme';
 import type { TestLu } from '../lib/kinvent-parse';
 import { Body, Button, Field, Label, Notice, Row } from './ui';
 
-type Ligne = TestLu & { garder: boolean; id: string };
+type Ligne = TestLu & { garder: boolean; id: string; dateSupposee: boolean };
 
 const nb = (s: string) => (s.trim() === '' ? null : Number(s.replace(',', '.')));
+
+const aujourdhui = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * Une date valable, au format que la base attend. Kinvent n'imprime pas toujours la date
+ * là où on sait la lire, et une date absente faisait échouer l'enregistrement entier avec
+ * un message qui n'indiquait même pas quelle ligne corriger.
+ */
+function dateValable(s: string | null): boolean {
+  if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(s + 'T00:00:00Z');
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}
 
 /** Le mot qui résume le recoupement, et la couleur qui va avec. */
 function verdict(t: TestLu): { texte: string; couleur: string } | null {
@@ -60,7 +73,17 @@ export default function KinventImport({ clientId, onEnregistre }: { clientId: st
       if (tests.length === 0) {
         setMsg({ kind: 'error', text: "Aucun test reconnu dans ce PDF. Vérifie que c'est bien un export Kinvent." });
       } else {
-        setLignes(tests.map((t, i) => ({ ...t, garder: true, id: `${i}` })));
+        setLignes(
+          tests.map((t, i) => ({
+            ...t,
+            // Date non lue : on propose celle du jour plutôt qu'un champ vide. Elle est
+            // visible et modifiable, donc le coach la corrige s'il se souvient du jour.
+            tested_on: t.tested_on ?? aujourdhui(),
+            dateSupposee: t.tested_on == null,
+            garder: true,
+            id: `${i}`,
+          })),
+        );
       }
     } catch (e) {
       setEtat(null);
@@ -106,12 +129,21 @@ export default function KinventImport({ clientId, onEnregistre }: { clientId: st
     );
   }
   function modifierDate(id: string, texte: string) {
-    setLignes((ls) => (ls ?? []).map((l) => (l.id === id ? { ...l, tested_on: texte } : l)));
+    setLignes((ls) => (ls ?? []).map((l) => (l.id === id ? { ...l, tested_on: texte, dateSupposee: false } : l)));
   }
 
   async function enregistrer() {
     const garder = (lignes ?? []).filter((l) => l.garder);
     if (garder.length === 0) return;
+
+    const mauvaises = garder.filter((l) => !dateValable(l.tested_on));
+    if (mauvaises.length > 0) {
+      return setMsg({
+        kind: 'error',
+        text: `Date à corriger au format AAAA-MM-JJ : ${mauvaises.map((l) => l.test_type).join(', ')}.`,
+      });
+    }
+
     setBusy(true);
     setMsg(null);
 
@@ -147,7 +179,9 @@ export default function KinventImport({ clientId, onEnregistre }: { clientId: st
       })),
     );
     setBusy(false);
-    if (error) return setMsg({ kind: 'error', text: "L'enregistrement a échoué. Vérifie les dates (AAAA-MM-JJ)." });
+    // Le message de la base est affiché tel quel. Un message maison qui devine la cause
+    // envoie le coach corriger ce qui n'est pas en cause : c'est arrivé, avec les dates.
+    if (error) return setMsg({ kind: 'error', text: `L'enregistrement a échoué : ${error.message}` });
     setLignes(null);
     fichier.current = null;
     setMsg({ kind: 'ok', text: `${garder.length} test${garder.length > 1 ? 's' : ''} enregistré${garder.length > 1 ? 's' : ''}.` });
@@ -256,6 +290,11 @@ export default function KinventImport({ clientId, onEnregistre }: { clientId: st
                     />
                   )}
                 </Row>
+                {l.dateSupposee ? (
+                  <Text style={{ color: colors.warning, ...typo.caption, fontFamily: fonts.body }}>
+                    Date non lue dans le PDF — celle du jour est proposée, corrige-la si besoin
+                  </Text>
+                ) : null}
                 <Body muted>
                   Page {l.page} de l’export
                   {l.asym_lue != null ? ` · asymétrie imprimée ${l.asym_lue} %` : ''}

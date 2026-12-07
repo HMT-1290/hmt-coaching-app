@@ -320,6 +320,7 @@ export const EN: Record<string, string> = {
   'Confirmé par l\'asymétrie imprimée': 'Matches the printed asymmetry',
   'Valeur retrouvée depuis l\'asymétrie — à vérifier': 'Value recovered from the asymmetry — please check',
   'Virgule rétablie — à vérifier': 'Decimal point restored — please check',
+  'Date non lue dans le PDF — celle du jour est proposée, corrige-la si besoin': 'Date not found in the PDF — today\'s date is suggested, change it if needed',
   'Ne concorde pas avec l\'asymétrie imprimée — à vérifier': 'Does not match the printed asymmetry — please check',
   'Valeur illisible — à saisir': 'Value unreadable — type it in',
   '✓ à enregistrer': '✓ will be saved',
@@ -1247,6 +1248,9 @@ export const EN: Record<string, string> = {
 
 /** Chaînes dynamiques : motif français → remplacement anglais. */
 export const EN_PATTERNS: [RegExp, string][] = [
+  [/^Date à corriger au format AAAA-MM-JJ : (.+)$/, 'Date to fix, format YYYY-MM-DD: $1'],
+  [/^L'enregistrement a échoué : (.+)$/, 'Saving failed: $1'],
+  [/^La lecture a échoué : (.+)$/, 'Reading failed: $1'],
   [/^Demandes à valider \((\d+)\)$/, 'Requests to approve ($1)'],
   [/^Signé par (.+) le (.+)$/, 'Signed by $1 on $2'],
   [/^▶ Voir la vidéo : (.+)$/, '▶ Watch video: $1'],
