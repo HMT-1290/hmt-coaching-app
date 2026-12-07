@@ -6,18 +6,13 @@ import { todayISO } from '../lib/data';
 import { supabase } from '../lib/supabase';
 import { colors, fonts } from '../lib/theme';
 import { Body, Button, Card, Chip, Field, Label, Notice, Row } from './ui';
+import { KINVENT_TESTS } from '../lib/kinvent-tests';
+import KinventImport from './KinventImport';
 
-// Tests Kinvent les plus utilisés chez HMT (repris de l'export Kinvent)
-export const KINVENT_TESTS: { key: string; label: string; metric: string; unit: string; bilateral: boolean; lowerIsBetter?: boolean }[] = [
-  { key: 'grip', label: 'Force de préhension', metric: 'Force max', unit: 'kg', bilateral: true },
-  { key: 'squat', label: 'Analyse de squats', metric: 'Force max', unit: 'kg', bilateral: true },
-  { key: 'cmj', label: 'CMJ (saut)', metric: 'Hauteur', unit: 'cm', bilateral: false },
-  { key: 'skipping', label: 'Skipping', metric: 'Temps de contact moyen', unit: 'ms', bilateral: true, lowerIsBetter: true },
-  { key: 'balance_bi', label: 'Équilibre bipodal', metric: 'Répartition du poids', unit: '%', bilateral: true },
-  { key: 'balance_uni', label: 'Équilibre unipodal', metric: "Surface d'ellipse", unit: 'mm²', bilateral: true, lowerIsBetter: true },
-  { key: 'dyna', label: 'Dynamométrie', metric: 'Force max', unit: 'kg', bilateral: true },
-  { key: 'other', label: 'Autre test', metric: '', unit: '', bilateral: true },
-];
+// Le catalogue vit maintenant dans lib/kinvent-tests.ts : la lecture automatique des
+// exports en a besoin, et un fichier de données importé par le composant qui l'importe
+// en retour ferait une boucle. Réexporté ici pour ne rien casser ailleurs.
+export { KINVENT_TESTS } from '../lib/kinvent-tests';
 
 type Test = {
   id: string;
@@ -128,6 +123,7 @@ export default function KinventCard({ clientId }: { clientId: string }) {
   return (
     <Card>
       <Label>Tests Kinvent</Label>
+      <KinventImport clientId={clientId} onEnregistre={load} />
       {!adding ? (
         <Button title="+ Ajouter un test Kinvent" variant="blue" onPress={() => setAdding(true)} />
       ) : (
