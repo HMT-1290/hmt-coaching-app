@@ -23,6 +23,8 @@ function verdict(t: TestLu): { texte: string; couleur: string } | null {
       return { texte: "Confirmé par l'asymétrie imprimée", couleur: colors.success };
     case 'reconstruit':
       return { texte: "Valeur retrouvée depuis l'asymétrie — à vérifier", couleur: colors.warning };
+    case 'virgule':
+      return { texte: 'Virgule rétablie — à vérifier', couleur: colors.warning };
     case 'ecart':
       return { texte: "Ne concorde pas avec l'asymétrie imprimée — à vérifier", couleur: colors.danger };
     case 'incomplet':

@@ -319,6 +319,7 @@ export const EN: Record<string, string> = {
   'Lecture en cours…': 'Reading…',
   'Confirmé par l\'asymétrie imprimée': 'Matches the printed asymmetry',
   'Valeur retrouvée depuis l\'asymétrie — à vérifier': 'Value recovered from the asymmetry — please check',
+  'Virgule rétablie — à vérifier': 'Decimal point restored — please check',
   'Ne concorde pas avec l\'asymétrie imprimée — à vérifier': 'Does not match the printed asymmetry — please check',
   'Valeur illisible — à saisir': 'Value unreadable — type it in',
   '✓ à enregistrer': '✓ will be saved',

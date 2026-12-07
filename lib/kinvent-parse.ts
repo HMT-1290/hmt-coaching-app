@@ -35,7 +35,7 @@ export type TestLu = {
   asym_lue: number | null; // l'asymétrie telle qu'imprimée, pour recoupement
   page: number;
   /** Résultat du recoupement avec l'asymétrie imprimée. Voir recouper(). */
-  controle?: 'confirme' | 'ecart' | 'reconstruit' | 'incomplet' | 'sans repere';
+  controle?: 'confirme' | 'ecart' | 'reconstruit' | 'virgule' | 'incomplet' | 'sans repere';
 };
 
 /** Sans accents, en minuscules, espaces normalisés. La reconnaissance perd les accents. */
@@ -291,7 +291,7 @@ export function recouper(t: TestLu): TestLu {
         ...t,
         gauche: e.quoi === 'gauche' ? { valeur: e.g, doute: note } : t.gauche,
         droite: e.quoi === 'droite' ? { valeur: e.d, doute: note } : t.droite,
-        controle: 'reconstruit',
+        controle: 'virgule',
       };
     }
     return { ...t, controle: 'ecart' };
