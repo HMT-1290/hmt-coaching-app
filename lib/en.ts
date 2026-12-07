@@ -321,6 +321,9 @@ export const EN: Record<string, string> = {
   'Valeur retrouvée depuis l\'asymétrie — à vérifier': 'Value recovered from the asymmetry — please check',
   'Virgule rétablie — à vérifier': 'Decimal point restored — please check',
   'Date non lue dans le PDF — celle du jour est proposée, corrige-la si besoin': 'Date not found in the PDF — today\'s date is suggested, change it if needed',
+  'Nom de mesure déduit de la phrase — vérifie qu\'il te parle': 'Measure name inferred from the sentence — check it makes sense',
+  'Tout cocher': 'Select all',
+  'Tout décocher': 'Clear all',
   'Ne concorde pas avec l\'asymétrie imprimée — à vérifier': 'Does not match the printed asymmetry — please check',
   'Valeur illisible — à saisir': 'Value unreadable — type it in',
   '✓ à enregistrer': '✓ will be saved',
@@ -1248,6 +1251,11 @@ export const EN: Record<string, string> = {
 
 /** Chaînes dynamiques : motif français → remplacement anglais. */
 export const EN_PATTERNS: [RegExp, string][] = [
+  [/^(\d+) mesures? lues? — relis avant d’enregistrer$/, '$1 measure(s) read — review before saving'],
+  [/^Enregistrer (\d+) mesures?$/, 'Save $1 measure(s)'],
+  [/^(\d+) mesures? enregistrées?\.$/, '$1 measure(s) saved.'],
+  [/^Page (\d+) de l’export · lu dans le texte de synthèse · asymétrie imprimée (.+) %$/, 'Page $1 of the export · read from the summary text · printed asymmetry $2%'],
+  [/^Page (\d+) de l’export · lu dans le texte de synthèse$/, 'Page $1 of the export · read from the summary text'],
   [/^Date à corriger au format AAAA-MM-JJ : (.+)$/, 'Date to fix, format YYYY-MM-DD: $1'],
   [/^L'enregistrement a échoué : (.+)$/, 'Saving failed: $1'],
   [/^La lecture a échoué : (.+)$/, 'Reading failed: $1'],

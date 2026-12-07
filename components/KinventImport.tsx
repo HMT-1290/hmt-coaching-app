@@ -184,7 +184,7 @@ export default function KinventImport({ clientId, onEnregistre }: { clientId: st
     if (error) return setMsg({ kind: 'error', text: `L'enregistrement a échoué : ${error.message}` });
     setLignes(null);
     fichier.current = null;
-    setMsg({ kind: 'ok', text: `${garder.length} test${garder.length > 1 ? 's' : ''} enregistré${garder.length > 1 ? 's' : ''}.` });
+    setMsg({ kind: 'ok', text: `${garder.length} mesure${garder.length > 1 ? 's' : ''} enregistrée${garder.length > 1 ? 's' : ''}.` });
     onEnregistre();
   }
 
@@ -230,10 +230,38 @@ export default function KinventImport({ clientId, onEnregistre }: { clientId: st
         </View>
       ) : (
         <View style={{ gap: 12 }}>
-          <Label>{`${lignes.length} test${lignes.length > 1 ? 's' : ''} lu${lignes.length > 1 ? 's' : ''} — relis avant d’enregistrer`}</Label>
-          {lignes.map((l) => {
+          <Label>{`${lignes.length} mesure${lignes.length > 1 ? 's' : ''} lue${lignes.length > 1 ? 's' : ''} — relis avant d’enregistrer`}</Label>
+          <Row style={{ justifyContent: 'flex-end' }}>
+            <Button
+              title={retenus === lignes.length ? 'Tout décocher' : 'Tout cocher'}
+              variant="ghost"
+              small
+              onPress={() => {
+                const cocher = retenus !== lignes.length;
+                setLignes((ls) => (ls ?? []).map((x) => ({ ...x, garder: cocher })));
+              }}
+            />
+          </Row>
+          {lignes.map((l, i) => {
             const v = verdict(l);
+            // Un export tient en 25 mesures réparties sur 5 ou 6 tests. Sans séparateur,
+            // la relecture est un mur. Le nom du test n'est donc écrit qu'une fois, en
+            // tête de son groupe, et les lignes en dessous ne portent que leur mesure.
+            const nouveauTest = i === 0 || lignes[i - 1].test_type !== l.test_type;
             return (
+              <View key={`g${l.id}`} style={{ gap: 8 }}>
+              {nouveauTest ? (
+                <Text
+                  style={{
+                    fontFamily: fonts.bodyBold,
+                    color: colors.brand,
+                    ...typo.body,
+                    marginTop: i === 0 ? 0 : 10,
+                  }}
+                >
+                  {l.test_type}
+                </Text>
+              ) : null}
               <View
                 key={l.id}
                 style={{
@@ -248,8 +276,7 @@ export default function KinventImport({ clientId, onEnregistre }: { clientId: st
               >
                 <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
                   <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, ...typo.body, flex: 1 }}>
-                    {l.test_type}
-                    {l.metric ? ` · ${l.metric}` : ''}
+                    {l.metric || l.test_type}
                   </Text>
                   <Pressable
                     accessibilityRole="checkbox"
@@ -290,6 +317,11 @@ export default function KinventImport({ clientId, onEnregistre }: { clientId: st
                     />
                   )}
                 </Row>
+                {l.nomDeduit ? (
+                  <Text style={{ color: colors.warning, ...typo.caption, fontFamily: fonts.body }}>
+                    Nom de mesure déduit de la phrase — vérifie qu'il te parle
+                  </Text>
+                ) : null}
                 {l.dateSupposee ? (
                   <Text style={{ color: colors.warning, ...typo.caption, fontFamily: fonts.body }}>
                     Date non lue dans le PDF — celle du jour est proposée, corrige-la si besoin
@@ -297,15 +329,17 @@ export default function KinventImport({ clientId, onEnregistre }: { clientId: st
                 ) : null}
                 <Body muted>
                   Page {l.page} de l’export
+                  {l.source === 'texte' ? ' · lu dans le texte de synthèse' : ''}
                   {l.asym_lue != null ? ` · asymétrie imprimée ${l.asym_lue} %` : ''}
                 </Body>
+              </View>
               </View>
             );
           })}
           <Row>
             <View style={{ flexGrow: 1 }}>
               <Button
-                title={`Enregistrer ${retenus} test${retenus > 1 ? 's' : ''}`}
+                title={`Enregistrer ${retenus} mesure${retenus > 1 ? 's' : ''}`}
                 onPress={enregistrer}
                 loading={busy}
                 disabled={retenus === 0}

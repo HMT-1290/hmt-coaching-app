@@ -45,9 +45,15 @@ type PdfDoc = { numPages: number; getPage: (n: number) => Promise<PdfPage> };
 
 /**
  * Redessine chaque page du PDF en image.
- * L'échelle 2 est un compromis : en dessous, les petits caractères se confondent ;
- * au-dessus, la reconnaissance ralentit sans rien gagner.
+ *
+ * L'échelle n'est pas fixe, et ça compte. Vérifié le 07.12 : à l'échelle 2, un export
+ * Kinvent récent rendait 16 mesures sur 24, et lisait « 19.51 » là où il y avait 19.5.
+ * Le paragraphe de synthèse, écrit petit, passait sous le seuil de lisibilité — or
+ * c'est lui qui porte la moitié des mesures. On vise donc une largeur de rendu fixe,
+ * quelle que soit la taille de page déclarée par le PDF, bornée pour ne pas fabriquer
+ * une image que le navigateur refuserait.
  */
+const LARGEUR_VISEE = 2400;
 async function pagesEnImages(fichier: ArrayBuffer, onEtape?: (fait: number, total: number) => void): Promise<string[]> {
   const mod = (await import(/* webpackIgnore: true */ /* @vite-ignore */ PDFJS)) as unknown as {
     getDocument: (o: { data: ArrayBuffer }) => { promise: Promise<PdfDoc> };
@@ -58,7 +64,9 @@ async function pagesEnImages(fichier: ArrayBuffer, onEtape?: (fait: number, tota
   const images: string[] = [];
   for (let n = 1; n <= pdf.numPages; n++) {
     const page = await pdf.getPage(n);
-    const vue = page.getViewport({ scale: 2 });
+    const nature = page.getViewport({ scale: 1 });
+    const echelle = Math.min(6, Math.max(2, LARGEUR_VISEE / (nature.width || 1200)));
+    const vue = page.getViewport({ scale: echelle });
     const toile = document.createElement('canvas');
     toile.width = Math.ceil(vue.width);
     toile.height = Math.ceil(vue.height);

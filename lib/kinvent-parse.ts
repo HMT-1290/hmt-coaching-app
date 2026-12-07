@@ -19,8 +19,11 @@
 //      (« 28.1 kg à gauche »). Il faut couper le bloc avant, sinon tout se mélange.
 
 import { KINVENT_TESTS } from './kinvent-tests';
+import { pliage, lireNombre, type ValeurLue } from './kinvent-parse-base';
+import { lireSynthese, synthese } from './kinvent-prose';
 
-export type ValeurLue = { valeur: number | null; doute: string | null };
+export type { ValeurLue } from './kinvent-parse-base';
+export { pliage, lireNombre } from './kinvent-parse-base';
 
 export type TestLu = {
   key: string;
@@ -34,34 +37,13 @@ export type TestLu = {
   tested_on: string | null; // AAAA-MM-JJ
   asym_lue: number | null; // l'asymétrie telle qu'imprimée, pour recoupement
   page: number;
+  /** D'où vient la mesure : l'encadré de la page, ou le paragraphe de synthèse. */
+  source?: 'ecran' | 'texte';
+  /** Vrai quand le nom de la mesure est déduit de la phrase et non du catalogue. */
+  nomDeduit?: boolean;
   /** Résultat du recoupement avec l'asymétrie imprimée. Voir recouper(). */
   controle?: 'confirme' | 'ecart' | 'reconstruit' | 'virgule' | 'incomplet' | 'sans repere';
 };
-
-/** Sans accents, en minuscules, espaces normalisés. La reconnaissance perd les accents. */
-export const pliage = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim();
-
-/**
- * Lit un nombre tel que la reconnaissance l'a rendu.
- * Accepte « 28.2 », « 28,2 », « 59.9 », et la ponctuation collée (« 32.5% », « 28.2w »).
- * Refuse — en le signalant — tout ce qui mêle une lettre AVANT les chiffres : « B4.4 »
- * est un 84.4 mal lu, et le corriger au jugé reviendrait à inventer une donnée de santé.
- */
-export function lireNombre(brut: string): ValeurLue {
-  const t = brut.trim();
-  if (!t) return { valeur: null, doute: null };
-  if (/^[A-Za-zÀ-ÿ]/.test(t) && /\d/.test(t)) return { valeur: null, doute: t };
-  const m = t.match(/^(-?\d+(?:[.,]\d+)?)/);
-  if (!m) return { valeur: null, doute: null };
-  const v = Number(m[1].replace(',', '.'));
-  return Number.isFinite(v) ? { valeur: v, doute: null } : { valeur: null, doute: t };
-}
 
 const vide: ValeurLue = { valeur: null, doute: null };
 
@@ -178,9 +160,21 @@ function pairePaires(lignes: string[]): { gauche: ValeurLue; droite: ValeurLue; 
   return { gauche: vide, droite: vide, ligne: -1 };
 }
 
-/** Analyse une page reconnue et en tire les tests qu'elle contient. */
+/**
+ * Analyse une page reconnue et en tire les tests qu'elle contient.
+ *
+ * Une page sans bandeau de titre ne rend rien, volontairement. Rattacher ses chiffres au
+ * test de la page précédente a été essayé le 07.12 : ça n'a rien ajouté de juste et ça a
+ * collé les forces de réaction au sol du skipping sur l'analyse de squats.
+ */
 export function analyserPage(texte: string, page: number): TestLu[] {
   const lignes = texte.split('\n');
+  // La date est imprimée une fois en haut de page, à côté du titre. Un même test peut
+  // occuper plusieurs encadrés sur la page, et seul le premier la porte : sans ce repli,
+  // les mesures tirées du paragraphe de synthèse arrivaient sans date et bloquaient
+  // l'enregistrement.
+  const mDatePage = texte.match(/(\d{1,2})\s*[/.]\s*(\d{1,2})\s*[/.]\s*(\d{4})/);
+  const datePage = mDatePage ? dateIso(mDatePage[1], mDatePage[2], mDatePage[3]) : null;
   const debuts: { i: number; key: string; label: string }[] = [];
   lignes.forEach((ligne, i) => {
     const t = titreDeLigne(ligne);
@@ -190,14 +184,26 @@ export function analyserPage(texte: string, page: number): TestLu[] {
     }
   });
 
-  const sortie: TestLu[] = [];
+  // Un même test s'étale souvent sur plusieurs encadrés de la page : le bandeau, la
+  // carte de résultats, puis le pavé rédigé. Les traiter séparément faisait lire le
+  // paragraphe comme s'il était un tableau de valeurs, d'où des lectures absurdes
+  // (« Répartition du poids : 701.7 / 23.3 »). On les recolle avant d'analyser.
+  const parTest = new Map<string, { key: string; label: string; lignes: string[] }>();
   debuts.forEach((d, k) => {
     const fin = k + 1 < debuts.length ? debuts[k + 1].i : lignes.length;
-    let bloc = lignes.slice(d.i, fin);
+    const deja = parTest.get(d.key);
+    if (deja) deja.lignes.push(...lignes.slice(d.i, fin));
+    else parTest.set(d.key, { key: d.key, label: d.label, lignes: lignes.slice(d.i, fin) });
+  });
+
+  const sortie: TestLu[] = [];
+  [...parTest.values()].forEach((d) => {
+    let bloc = d.lignes;
     // Le même export mêle les deux langues : « Aperçu clinique » page 1, « Clinical
     // Overview » page 8. Oublier l'anglais laissait passer le commentaire rédigé, et ses
     // chiffres en toutes lettres devenaient des tests.
-    const coupe = bloc.findIndex((l, idx) => idx > 0 && /^\s*(titre|title|apercu clinique|aperçu clinique|clinical overview|interpretation|interprétation|practical implications|implications pratiques|conseil)\s*$/i.test(l));
+    const blocEntier = bloc;
+    const coupe = bloc.findIndex((l, idx) => idx > 0 && /^\s*(titre|title|apercu clinique|aperçu clinique|clinical overview|vue d'ensemble clinique|resume global|résumé global|analyse de performance|interpretation|interprétation|practical implications|implications pratiques|conseil)\s*$/i.test(l));
     if (coupe > 0) bloc = bloc.slice(0, coupe);
 
     const def = KINVENT_TESTS.find((t) => t.key === d.key)!;
@@ -226,21 +232,45 @@ export function analyserPage(texte: string, page: number): TestLu[] {
 
     const rien = gauche.valeur == null && droite.valeur == null && seule.valeur == null
       && !gauche.doute && !droite.doute && !seule.doute;
-    if (rien) return;
 
-    sortie.push({
-      key: d.key,
-      test_type: d.label,
-      metric: mes?.nom ?? def.metric ?? null,
-      unit: mes?.unit ?? def.unit ?? null, // jamais celle du texte reconnu : elle est illisible
-      gauche,
-      droite,
-      seule,
-      bilateral: def.bilateral,
-      tested_on: mDate ? dateIso(mDate[1], mDate[2], mDate[3]) : null,
-      asym_lue: lireNombre(mAsym?.[1] ?? '').valeur,
-      page,
-    });
+    const tested_on = (mDate ? dateIso(mDate[1], mDate[2], mDate[3]) : null) ?? datePage;
+
+    if (!rien) {
+      sortie.push({
+        key: d.key,
+        test_type: d.label,
+        metric: mes?.nom ?? def.metric ?? null,
+        unit: mes?.unit ?? def.unit ?? null, // jamais celle du texte reconnu : elle est illisible
+        gauche,
+        droite,
+        seule,
+        bilateral: def.bilateral,
+        tested_on,
+        asym_lue: lireNombre(mAsym?.[1] ?? '').valeur,
+        page,
+        source: 'ecran',
+      });
+    }
+
+    // Puis tout ce que le paragraphe de synthèse ajoute. C'est souvent le plus gros :
+    // la page des squats n'affiche aucune force, elles ne sont QUE dans ce paragraphe.
+    for (const m of lireSynthese(synthese(blocEntier))) {
+      sortie.push({
+        key: d.key,
+        test_type: d.label,
+        metric: m.nom,
+        unit: m.unit,
+        gauche: m.gauche,
+        droite: m.droite,
+        seule: m.seule,
+        bilateral: m.bilateral,
+        tested_on,
+        asym_lue: m.asym,
+        page,
+        source: 'texte',
+        nomDeduit: m.nomDeduit,
+      });
+    }
   });
   return sortie;
 }
@@ -331,7 +361,55 @@ export function sansDoublons(tests: TestLu[]): TestLu[] {
   });
 }
 
+/** Ce que vaut une lecture, une fois recoupée avec l'asymétrie imprimée. */
+function confiance(t: TestLu): number {
+  switch (t.controle) {
+    case 'confirme':
+      return 3;
+    case 'virgule':
+      return 2;
+    case 'reconstruit':
+    case 'sans repere':
+    case undefined:
+      return 1;
+    default:
+      return 0;
+  }
+}
+
+/**
+ * Une même mesure lue deux fois — dans l'encadré ET dans le paragraphe — ne donne qu'une
+ * ligne. On garde celle que l'asymétrie imprimée confirme ; à égalité, celle de l'écran,
+ * pour que le chiffre affiché dans l'app soit celui qu'Eric voit sur son PDF.
+ */
+export function fusionner(tests: TestLu[]): TestLu[] {
+  const par = new Map<string, TestLu>();
+  for (const t of tests) {
+    const cle = [t.test_type, t.metric, t.tested_on, t.bilateral].join('|');
+    const deja = par.get(cle);
+    if (!deja) {
+      par.set(cle, t);
+      continue;
+    }
+    const mieux =
+      confiance(t) > confiance(deja) ? t
+      : confiance(t) < confiance(deja) ? deja
+      : deja.source === 'ecran' ? deja
+      : t;
+    // L'asymétrie imprimée se récupère de l'autre source quand elle y est seule.
+    par.set(cle, { ...mieux, asym_lue: mieux.asym_lue ?? deja.asym_lue ?? t.asym_lue });
+  }
+  return [...par.values()];
+}
+
 /** Analyse toutes les pages d'un export. */
 export function analyserExport(pages: string[]): TestLu[] {
-  return sansDoublons(pages.flatMap((t, i) => analyserPage(t, i + 1))).map(recouper);
+  // Recoupé deux fois, et ce n'est pas un oubli : la première passe sert à départager
+  // les doublons, la seconde profite de l'asymétrie qu'une source avait et l'autre pas.
+  // Seules les lignes restées sans repère sont reprises : repasser sur une valeur déjà
+  // réparée effaçait l'avertissement qui disait justement qu'elle l'avait été.
+  const tous = pages.flatMap((t, i) => analyserPage(t, i + 1));
+  return fusionner(sansDoublons(tous).map(recouper)).map((t) =>
+    t.controle === 'sans repere' && t.asym_lue != null ? recouper(t) : t,
+  );
 }
