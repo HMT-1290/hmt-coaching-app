@@ -4,7 +4,7 @@
 // pas négociable : la lecture passe par de la reconnaissance d'images, elle se trompe, et
 // une donnée de santé fausse vaut moins que pas de donnée. L'écran propose, le coach signe.
 
-import { useCallback, useRef, useState } from 'react';
+import { createElement, useCallback, useRef, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { Text } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
@@ -89,15 +89,13 @@ export default function KinventImport({ clientId, onEnregistre }: { clientId: st
         }
       : {};
 
+  // Le champ de fichier est rendu dans la page, masqué, plutôt que fabriqué au clic.
+  // Un input détaché du document marche sur Chrome mais pas partout, et surtout il
+  // n'existe nulle part tant qu'on n'a pas cliqué : impossible à vérifier autrement
+  // qu'à la main.
+  const champ = useRef<HTMLInputElement | null>(null);
   function choisir() {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'application/pdf';
-    input.onchange = () => {
-      const f = input.files?.[0];
-      if (f) f.arrayBuffer().then((b) => traiter(f.name, b));
-    };
-    input.click();
+    champ.current?.click();
   }
 
   function modifier(id: string, champ: 'gauche' | 'droite' | 'seule', texte: string) {
@@ -181,6 +179,17 @@ export default function KinventImport({ clientId, onEnregistre }: { clientId: st
             Les tests se remplissent tout seuls. Le PDF est lu sur ton Mac : il ne part sur aucun serveur.
           </Body>
           <Button title="Choisir un fichier" variant="ghost" small onPress={choisir} disabled={busy} />
+          {createElement('input', {
+            ref: champ,
+            type: 'file',
+            accept: 'application/pdf',
+            'aria-label': 'Export Kinvent en PDF',
+            style: { position: 'absolute', width: 1, height: 1, opacity: 0 },
+            onChange: (e: { target: { files: FileList | null } }) => {
+              const f = e.target.files?.[0];
+              if (f) f.arrayBuffer().then((b) => traiter(f.name, b));
+            },
+          })}
           {busy ? <Body muted>{etat ?? 'Lecture en cours…'}</Body> : null}
         </View>
       ) : (

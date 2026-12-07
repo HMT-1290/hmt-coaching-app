@@ -65,6 +65,24 @@ export function lireNombre(brut: string): ValeurLue {
 
 const vide: ValeurLue = { valeur: null, doute: null };
 
+/**
+ * Bornes du vraisemblable, par unité. Larges exprès : elles ne servent pas à juger un
+ * résultat, seulement à écarter l'absurde quand il faut choisir entre deux lectures.
+ * Une préhension de 282 kg n'existe pas ; 28.2 kg, si.
+ */
+const PLAGES: Record<string, [number, number]> = {
+  kg: [1, 250],
+  cm: [1, 120],
+  ms: [5, 5000],
+  '%': [0, 100],
+  'mm²': [1, 30000],
+};
+
+const plausible = (v: number, unit: string | null) => {
+  const p = unit ? PLAGES[unit] : undefined;
+  return !p || (v >= p[0] && v <= p[1]);
+};
+
 /** « 26/10/2026 » → « 2026-10-26 ». Null si la date n'a pas de sens. */
 function dateIso(j: string, m: string, a: string): string | null {
   const J = Number(j), M = Number(m), A = Number(a);
@@ -245,10 +263,38 @@ export function recouper(t: TestLu): TestLu {
   if (!t.bilateral) return t;
   const g = t.gauche.valeur, d = t.droite.valeur, a = t.asym_lue;
 
+  const ecartA = (x: number, y: number) =>
+    Math.max(x, y) > 0 ? Math.abs((Math.abs(x - y) / Math.max(x, y)) * 100 - (a ?? 0)) : 99;
+
   if (g != null && d != null) {
     if (a == null) return { ...t, controle: 'sans repere' };
-    const calc = Math.max(g, d) > 0 ? (Math.abs(g - d) / Math.max(g, d)) * 100 : 0;
-    return { ...t, controle: Math.abs(calc - a) <= 0.6 ? 'confirme' : 'ecart' };
+    if (ecartA(g, d) <= 0.6) return { ...t, controle: 'confirme' };
+
+    // La virgule est ce qui se perd le plus souvent : « 32.5 » devient « 325 ».
+    // On n'essaie le facteur 10 que sur un côté à la fois, et on ne l'accepte que si
+    // l'asymétrie imprimée retombe juste. Une seule combinaison doit marcher, sinon on
+    // laisse l'écart visible plutôt que de choisir à la place du coach.
+    const essais: { g: number; d: number; quoi: 'gauche' | 'droite' }[] = [
+      { g: g / 10, d, quoi: 'gauche' },
+      { g: g * 10, d, quoi: 'gauche' },
+      { g, d: d / 10, quoi: 'droite' },
+      { g, d: d * 10, quoi: 'droite' },
+    ];
+    // L'asymétrie seule ne peut pas trancher : décaler la virgule d'un côté ou de
+    // l'autre donne exactement le même rapport. 282/325 et 28.2/32.5 valent tous deux
+    // 13.3 %. C'est la plausibilité qui départage, et elle seule.
+    const bons = essais.filter((e) => ecartA(e.g, e.d) <= 0.6 && plausible(e.g, t.unit) && plausible(e.d, t.unit));
+    if (bons.length === 1) {
+      const e = bons[0];
+      const note = 'virgule rétablie, vérifiée sur l’asymétrie';
+      return {
+        ...t,
+        gauche: e.quoi === 'gauche' ? { valeur: e.g, doute: note } : t.gauche,
+        droite: e.quoi === 'droite' ? { valeur: e.d, doute: note } : t.droite,
+        controle: 'reconstruit',
+      };
+    }
+    return { ...t, controle: 'ecart' };
   }
 
   // Un seul côté lu, et une asymétrie : deux reconstructions possibles.
