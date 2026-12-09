@@ -1,5 +1,5 @@
 import { createElement, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, View, type TextInputProps, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, View, type TextInputProps, type ViewStyle } from 'react-native';
 import { Text, TextInput, t } from '../lib/i18n';
 import { Icon } from './Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -132,7 +132,16 @@ export function Card({
  * la liste des conversations, qui montre les mêmes personnes, n'en avait pas. Une seule
  * forme pour une personne, partout.
  */
-export function Avatar({ name, size = 44 }: { name: string | null | undefined; size?: number }) {
+/**
+ * Avatar. La photo si elle existe, les initiales sinon.
+ *
+ * `url` est une URL signée (le bucket est privé), obtenue par `signerAvatars`.
+ * Les initiales restent le fond : elles s'affichent pendant le chargement de
+ * l'image, et reprennent la main si elle échoue — une URL signée expire, et un
+ * carré vide à la place d'un visage ne dit rien à personne.
+ */
+export function Avatar({ name, size = 44, url }: { name: string | null | undefined; size?: number; url?: string | null }) {
+  const [rate, setRate] = useState(false);
   const initiales = (name ?? '?')
     .split(' ')
     .map((p) => p[0])
@@ -148,9 +157,19 @@ export function Avatar({ name, size = 44 }: { name: string | null | undefined; s
         backgroundColor: colors.tintBrandSoft,
         alignItems: 'center',
         justifyContent: 'center',
+        overflow: 'hidden',
       }}
     >
       <Text style={{ fontFamily: fonts.head, color: colors.brand, fontSize: Math.round(size * 0.38) }}>{initiales}</Text>
+      {url && !rate ? (
+        <Image
+          source={{ uri: url }}
+          onError={() => setRate(true)}
+          accessibilityLabel={name ? `${t('Photo de')} ${name}` : t('Photo de profil')}
+          style={{ position: 'absolute', top: 0, left: 0, width: size, height: size }}
+          resizeMode="cover"
+        />
+      ) : null}
     </View>
   );
 }

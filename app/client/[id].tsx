@@ -16,8 +16,10 @@ import { Text, dl, t } from '../../lib/i18n';
 import BiodyCard from '../../components/BiodyCard';
 import KinventCard from '../../components/KinventCard';
 import NutritionSummary from '../../components/NutritionSummary';
+import { AvatarPicker } from '../../components/AvatarPicker';
 import { Avatar, BackLink, Body, Button, Card, Chip, DateField, Field, Label, Notice, Row, Screen, Section, Skeleton, Title } from '../../components/ui';
 import { currentWeek, DAYS, phaseFor, todayISO, type Program, type Workout } from '../../lib/data';
+import { signerAvatar } from '../../lib/avatars';
 import { supabase } from '../../lib/supabase';
 import { colors, fonts, touch } from '../../lib/theme';
 
@@ -44,6 +46,7 @@ export default function ClientDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const [client, setClient] = useState<ClientProfile | null>(null);
+  const [photo, setPhoto] = useState<string | null>(null);
   const [biodyKey, setBiodyKey] = useState(0);
   const [program, setProgram] = useState<Program | null | undefined>(undefined);
   const [workouts, setWorkouts] = useState<WorkoutWithCount[]>([]);
@@ -70,6 +73,7 @@ export default function ClientDetail() {
   const load = useCallback(async () => {
     const { data: c } = await supabase.from('profiles').select('*').eq('id', id).single();
     setClient(c as ClientProfile);
+    setPhoto(await signerAvatar((c as { avatar_path?: string | null } | null)?.avatar_path));
     if (c) {
       setPhone(c.phone ?? '');
       setTargets({
@@ -233,7 +237,7 @@ export default function ClientDetail() {
     <Screen wide>
       <BackLink label="Mes clients" onPress={() => router.replace('/')} />
       <Row style={{ flexWrap: 'nowrap' }}>
-        <Avatar name={client.full_name ?? client.email} size={52} />
+        <Avatar name={client.full_name ?? client.email} size={52} url={photo} />
         <View style={{ flex: 1, gap: 2 }}>
           <Title size={30}>{client.full_name ?? client.email ?? 'Client'}</Title>
           <Body muted>{client.email}</Body>
@@ -246,6 +250,9 @@ export default function ClientDetail() {
 
       <Section title="Contact et format" first>
       <Button title="Envoyer un message" variant="ghost" small onPress={() => router.push(`/chat/${client.id}`)} />
+      {/* Eric peut poser la photo depuis la fiche : certains clients ne le feront
+          jamais eux-mêmes. Le client garde la main sur la sienne depuis son espace. */}
+      <AvatarPicker profilId={client.id} nom={client.full_name ?? client.email} pour="client" onChange={load} />
       <CoachingModesCard key={client.id} clientId={client.id} value={(client as { coaching_modes?: string[] }).coaching_modes} coach />
       {client.phone ? (
         <CallButtons phone={client.phone} />

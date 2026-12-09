@@ -6,8 +6,10 @@ import { useCallback, useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { Text, t } from '../lib/i18n';
 import PhoneSetup from './PhoneSetup';
+import { AvatarPicker } from './AvatarPicker';
 import { useAuth } from '../lib/auth';
 import type { ClientRow } from '../lib/data';
+import { signerAvatars } from '../lib/avatars';
 import { supabase } from '../lib/supabase';
 import { colors, fonts, space, typo } from '../lib/theme';
 import { Avatar, Badge, Body, Button, Card, Chip, Divider, EmptyState, Field, Label, Notice, Row, Screen, Section, Skeleton, Title } from './ui';
@@ -16,6 +18,7 @@ export default function CoachHome() {
   const { profile, signOut, session } = useAuth();
   const router = useRouter();
   const [clients, setClients] = useState<ClientRow[] | null>(null);
+  const [photos, setPhotos] = useState<Map<string, string>>(new Map());
   const [showInvite, setShowInvite] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -26,12 +29,15 @@ export default function CoachHome() {
   const load = useCallback(async () => {
     const { data } = await supabase
       .from('profiles')
-      .select('id, full_name, email, active, created_at, coaching_modes, approved')
+      .select('id, full_name, email, active, created_at, coaching_modes, approved, avatar_path')
       .eq('role', 'client')
       .order('full_name');
     const { data: an } = await supabase.from('anamneses').select('client_id, status');
     const st = new Map((an ?? []).map((a) => [a.client_id as string, a.status as string]));
-    setClients(((data as ClientRow[]) ?? []).map((c) => ({ ...c, anamnese: st.get(c.id) ?? null })));
+    const rows = ((data as ClientRow[]) ?? []).map((c) => ({ ...c, anamnese: st.get(c.id) ?? null }));
+    setClients(rows);
+    // Une seule requete de signature pour toute la liste, pas une par client.
+    setPhotos(await signerAvatars(rows.map((c) => c.avatar_path)));
   }, []);
 
   useFocusEffect(
@@ -151,7 +157,7 @@ export default function CoachHome() {
                 backgroundColor: pressed ? colors.hover : 'transparent',
               })}
             >
-              <Avatar name={c.full_name ?? c.email} />
+              <Avatar name={c.full_name ?? c.email} url={c.avatar_path ? photos.get(c.avatar_path) : null} />
               <View style={{ flex: 1, gap: space.xs }}>
                 {/* Le nom porte la ligne, l'email la complète. Avant les deux faisaient
                     presque la même taille et la liste ne se parcourait pas du regard. */}
@@ -189,7 +195,10 @@ export default function CoachHome() {
       </Section>
 
       {/* Réglages du téléphone en fin d'écran : on les traverse une fois, pas chaque jour. */}
-      <Section title="Ton téléphone">
+      <Section title="Ton compte">
+        {session?.user.id ? (
+          <AvatarPicker profilId={session.user.id} nom={profile?.full_name ?? session.user.email} onChange={load} />
+        ) : null}
         <PhoneSetup />
         <Divider />
         <Button title="Se déconnecter" variant="ghost" onPress={signOut} />

@@ -51,6 +51,7 @@ export type ClientRow = {
   coaching_modes?: string[] | null;
   approved?: boolean;
   anamnese?: string | null;
+  avatar_path?: string | null;
 };
 
 /** Semaine en cours du programme (1 = première semaine), bornée à [1, weeks]. */

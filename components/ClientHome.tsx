@@ -11,6 +11,7 @@ import { supabase } from '../lib/supabase';
 import { Image, View } from 'react-native';
 import { Text, dl, t } from '../lib/i18n';
 import PhoneSetup from './PhoneSetup';
+import { AvatarPicker } from './AvatarPicker';
 import { useAuth } from '../lib/auth';
 import { DAYS, phaseFor } from '../lib/data';
 import { useCurrentWeek } from '../lib/useProgram';
@@ -159,6 +160,9 @@ export default function ClientHome() {
       </Section>
 
       <Section title="Ton compte">
+        {session?.user.id ? (
+          <AvatarPicker profilId={session.user.id} nom={profile?.full_name ?? session.user.email} onChange={() => refreshProfile()} />
+        ) : null}
         {profile ? <CoachingModesCard value={profile.coaching_modes} onSaved={() => refreshProfile()} /> : null}
         <PhoneSetup />
         <Button title="Se déconnecter" variant="ghost" onPress={signOut} />

@@ -1310,6 +1310,23 @@ export const EN: Record<string, string> = {
   'Personne n’est inscrit sur ce créneau.': 'Nobody is booked on this slot.',
   'Date de début': 'Start date',
   'Date du test': 'Test date',
+
+  // Photos de profil.
+  'Photo de': 'Photo of',
+  'Photo de profil': 'Profile photo',
+  'Photo trop lourde (5 Mo maximum).': 'Photo too large (5 MB maximum).',
+  'Photo enregistrée.': 'Photo saved.',
+  'Photo enregistrée pour ce client.': 'Photo saved for this client.',
+  'La photo n’a pas pu être enregistrée. Réessaie.': 'The photo could not be saved. Try again.',
+  'Photo retirée.': 'Photo removed.',
+  'La photo n’a pas pu être retirée. Réessaie.': 'The photo could not be removed. Try again.',
+  'Photo du client': 'Client photo',
+  'Ta photo': 'Your photo',
+  'Elle apparaît dans ta liste de clients et dans la messagerie. Le client peut la changer ou la retirer depuis son espace.': 'It appears in your client list and in messages. The client can change or remove it from their own space.',
+  'Elle apparaît dans la messagerie et en haut de ton espace. Sans photo, ce sont tes initiales qui s’affichent.': 'It appears in messages and at the top of your space. Without a photo, your initials are shown.',
+  'Choisir une photo': 'Choose a photo',
+  'Changer la photo': 'Change photo',
+  'Retirer': 'Remove',
 };
 
 /** Chaînes dynamiques : motif français → remplacement anglais. */

@@ -6,6 +6,7 @@ import Chat from '../../components/Chat';
 import { Avatar, Badge, Card, EmptyState, Screen, Section, Skeleton, Title } from '../../components/ui';
 import { CallButtons } from '../../components/WhatsAppButton';
 import { useAuth } from '../../lib/auth';
+import { signerAvatar, signerAvatars } from '../../lib/avatars';
 import { supabase } from '../../lib/supabase';
 import { colors, fonts, space, typo } from '../../lib/theme';
 
@@ -15,13 +16,36 @@ export default function Messages() {
   const { profile, session } = useAuth();
   if (profile?.role === 'coach') return <Conversations />;
   if (!session) return null;
+  return <ChatCoach clientId={session.user.id} />;
+}
+
+/** La conversation du client avec Eric, avec la photo d'Eric en tête. */
+function ChatCoach({ clientId }: { clientId: string }) {
+  const [photo, setPhoto] = useState<string | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      let vivant = true;
+      (async () => {
+        // Le client a le droit de lire la photo du coach, et elle seule :
+        // voir la politique « avatars: lecture » dans supabase/avatars.sql.
+        const { data } = await supabase.from('profiles').select('avatar_path').eq('role', 'coach').limit(1).maybeSingle();
+        const url = await signerAvatar((data as { avatar_path: string | null } | null)?.avatar_path);
+        if (vivant) setPhoto(url);
+      })();
+      return () => {
+        vivant = false;
+      };
+    }, [])
+  );
+
   return (
     <Chat
-      clientId={session.user.id}
+      clientId={clientId}
       header={
         <View style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Avatar name="Eric Domi" />
+          <Avatar name="Eric Domi" url={photo} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 20 }}>ERIC DOMI</Text>
             <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>Ton coach HMT</Text>
@@ -34,15 +58,16 @@ export default function Messages() {
   );
 }
 
-type Conv = { id: string; full_name: string | null; email: string | null; last: { body: string | null; kind: string; created_at: string; sender_id: string } | null; unread: number };
+type Conv = { id: string; full_name: string | null; email: string | null; avatar_path?: string | null; last: { body: string | null; kind: string; created_at: string; sender_id: string } | null; unread: number };
 
 function Conversations() {
   const router = useRouter();
   const { session } = useAuth();
   const [list, setList] = useState<Conv[] | null>(null);
+  const [photos, setPhotos] = useState<Map<string, string>>(new Map());
 
   const load = useCallback(async () => {
-    const { data: clients } = await supabase.from('profiles').select('id, full_name, email').eq('role', 'client').order('full_name');
+    const { data: clients } = await supabase.from('profiles').select('id, full_name, email, avatar_path').eq('role', 'client').order('full_name');
     const { data: msgs } = await supabase
       .from('messages')
       .select('client_id, body, kind, created_at, sender_id, read_at')
@@ -58,6 +83,7 @@ function Conversations() {
     });
     conv.sort((a, b) => (b.last?.created_at ?? '').localeCompare(a.last?.created_at ?? ''));
     setList(conv);
+    setPhotos(await signerAvatars(conv.map((c) => c.avatar_path)));
   }, [session?.user.id]);
 
   useFocusEffect(
@@ -128,7 +154,7 @@ function Conversations() {
                   backgroundColor: pressed ? colors.hover : 'transparent',
                 })}
               >
-                <Avatar name={c.full_name ?? c.email} />
+                <Avatar name={c.full_name ?? c.email} url={c.avatar_path ? photos.get(c.avatar_path) : null} />
                 <View style={{ flex: 1, gap: space.xs }}>
                   <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm }}>
                     {/* 18 px et non 20 comme dans la liste de clients : ici le nom partage
