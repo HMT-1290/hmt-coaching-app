@@ -11,7 +11,13 @@ Expo SDK 58, Expo Router, TypeScript, react-native-web. Export web statique puis
 
 ```bash
 npx tsc --noEmit                    # toujours avant de livrer
-npx expo export -p web --clear      # --clear indispensable (sinon config Metro en cache)
+npx expo export -p web --clear && node scripts-postbuild.mjs
+# --clear est indispensable (sinon config Metro en cache), et le postbuild AUSSI :
+# `expo export` seul ne pose ni le lien vers manifest.json, ni l'icone d'ecran d'accueil,
+# ni le CSS des surfaces que React Native n'expose pas (anneau de focus, selection,
+# ascenseur, fond de page). Un build sans lui est une app qui ne s'installe plus sur
+# l'ecran d'accueil, et personne ne le voit : la page s'affiche normalement.
+# Verifier apres coup : `grep -c 'rel="manifest"' dist/index.html` doit rendre 1.
 npx wrangler pages deploy dist --project-name hmt-coaching   # ou upload de dist/ dans le dashboard Cloudflare
 ```
 
@@ -67,7 +73,8 @@ npx wrangler pages deploy dist --project-name hmt-coaching   # ou upload de dist
 ## Environnement de développement
 Node **22.23.5** est installé dans `~/.local/opt/node22`. Avant toute commande : `export PATH="$HOME/.local/bin:$PATH"`.
 Node 20 ne suffit pas, React Native 0.88 exige `^22.13.0`.
-Toujours `npx tsc --noEmit` puis `npx expo export -p web --clear` avant d'annoncer qu'un travail est fait.
+Toujours `npx tsc --noEmit`, puis `npx expo export -p web --clear && node scripts-postbuild.mjs`,
+avant d'annoncer qu'un travail est fait. L'export seul ne suffit pas, voir plus haut.
 Pour regarder le rendu : `python3 -m http.server 4173 --directory dist`. Le service worker met en cache, ajouter `?nocache=1` pour forcer la nouvelle version.
 
 ## Fonctions principales (où les trouver)
