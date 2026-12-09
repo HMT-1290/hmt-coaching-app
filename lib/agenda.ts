@@ -7,17 +7,29 @@ export type Slot = { id: string; starts_at: string; duration_min: number; locati
 /**
  * Deux couleurs par activité, et c'est voulu :
  * - `color` : la couleur vive, pour les pastilles et les filets. Ce sont des éléments
- *   graphiques, pas du texte : 3,4 à 7,9:1 sur le fond nuit, au-dessus du seuil de 3:1.
- * - `textColor` : la même teinte en CLAIR, pour tout ce qui se lit, 8 à 11,5:1 sur une
- *   carte. Ces valeurs étaient en profond tant que le fond était clair ; sur le bleu
- *   nuit du 04.12 le violet profond tombait à 1,9:1, illisible. Si le fond repasse
- *   un jour en clair, il faut réinverser les deux colonnes.
+ *   graphiques, pas du texte : 3,71 à 6,27:1 au pire cas, au-dessus du seuil de 3:1.
+ * - `textColor` : la même teinte en CLAIR, pour tout ce qui se lit, 7,45 à 9,59:1 au
+ *   pire cas. Si le fond repasse un jour en clair, il faut réinverser les deux colonnes.
+ *
+ * Gamme CHAUDE depuis le 09.12, quand le bleu a quitté l'app. Ces quatre teintes sont
+ * des DONNÉES : elles disent quelle activité, pas qu'il faut agir. Deux contraintes les
+ * gouvernent, et la seconde se mesure aussi :
+ *   1. Chacune doit être lisible — les contrastes ci-dessus.
+ *   2. Elles doivent se distinguer ENTRE ELLES. L'écart minimum ici est de 34,9 en
+ *      deltaE (Pilates / Functional), alors que deux teintes se confondent en dessous
+ *      de 15. Une pastille lisible mais impossible à différencier de sa voisine ne sert
+ *      à rien : quatre nuances d'orange auraient passé le contraste et rien d'autre.
+ *   3. Aucune ne s'approche des couleurs d'état (accent, danger, warning, success) :
+ *      toutes à plus de 20 en deltaE. Sans quoi une pastille d'activité se lirait
+ *      comme une alerte.
+ * Avant de toucher à l'une d'elles, remesurer les trois.
  */
 export const ACTIVITIES: { key: Activity; label: string; color: string; textColor: string; capacity: number; duration: number }[] = [
-  { key: 'yoga', label: 'Yoga', color: '#7C3AED', textColor: '#C4A5FF', capacity: 6, duration: 45 },
-  { key: 'pilates', label: 'Pilates', color: '#10B981', textColor: '#5EEAD4', capacity: 6, duration: 45 },
-  { key: 'functional', label: 'Functional training', color: '#06B6D4', textColor: '#67E8F9', capacity: 6, duration: 45 },
-  { key: 'pt', label: 'Personal training', color: '#2563EB', textColor: '#93B4FF', capacity: 1, duration: 45 },
+  // framboise · ambre · olive · sable. Voir le commentaire ci-dessus avant de modifier.
+  { key: 'yoga', label: 'Yoga', color: '#D8577E', textColor: '#FFA3BD', capacity: 6, duration: 45 },
+  { key: 'pilates', label: 'Pilates', color: '#C9941F', textColor: '#F0C063', capacity: 6, duration: 45 },
+  { key: 'functional', label: 'Functional training', color: '#8A9A3F', textColor: '#C9DC7E', capacity: 6, duration: 45 },
+  { key: 'pt', label: 'Personal training', color: '#A39A8C', textColor: '#DED5C8', capacity: 1, duration: 45 },
 ];
 export const activityOf = (a?: string | null) => ACTIVITIES.find((x) => x.key === a) ?? ACTIVITIES[3];
 

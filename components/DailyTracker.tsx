@@ -20,7 +20,11 @@ type Log = { day: string; water_ml: number; sleep_hours: number | null; sleep_qu
  * l'affirmait déjà, mais `#6B4E9B` n'a jamais été `#7C3AED`.
  */
 const WATER = { fill: '#0891B2', text: '#5FD3E8' }; // aplat 5,2:1 · texte 9,5:1
-const SLEEP = { fill: '#7C3AED', text: '#C4A5FF' }; // Yoga de lib/agenda.ts · texte 8,1:1
+const SLEEP = { fill: '#7C3AED', text: '#C4A5FF' }; // violet nuit · texte 8,1:1
+// L'eau et le sommeil gardent leur cyan et leur violet alors que le bleu a quitté le
+// reste de l'app : ce sont les deux seules couleurs qui disent CE QU'ELLES MESURENT.
+// De l'eau orange ne veut rien dire. Le violet ne vient plus de Yoga, qui est passé
+// au chaud le 09.12 — il ne faut donc plus les changer ensemble.
 const QUALITY = ['😫', '😕', '😐', '🙂', '😴'];
 
 const lastDays = (n: number) =>
