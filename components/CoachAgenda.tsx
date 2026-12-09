@@ -7,7 +7,7 @@ import { ACTIVITIES, activityOf, dayKey, fmtSlot, fmtTime, fmtDay, LOCATIONS, st
 import { Text, t } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
 import { colors, fonts, relief, space, typo } from '../lib/theme';
-import { Body, Button, Card, Chip, EmptyState, Field, Label, Notice, Row, Screen, Section, Skeleton, Title } from './ui';
+import { Body, Button, Card, Chip, DateField, EmptyState, Field, Label, Notice, Row, Screen, Section, Skeleton, Title } from './ui';
 
 const todayStr = () => dayKey(new Date().toISOString());
 const who = (b: Booking) => b.profiles?.full_name ?? b.profiles?.email ?? t('Client');
@@ -20,7 +20,10 @@ export default function CoachAgenda() {
   const [month, setMonth] = useState(() => monthStart(new Date()));
   const [day, setDay] = useState<string>(todayStr());
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
-  // Formulaire de création
+  // Formulaire : le même sert à publier et à corriger. `editing` porte l'identifiant
+  // du créneau en cours de modification, ou null quand on en crée un nouveau.
+  const [editing, setEditing] = useState<string | null>(null);
+  const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const [date, setDate] = useState(todayStr());
   const [time, setTime] = useState('18:00');
   const [duration, setDuration] = useState('45');
@@ -118,20 +121,69 @@ export default function CoachAgenda() {
     load();
   }
 
-  async function create() {
+  /** Remplit le formulaire avec un créneau existant et passe en mode correction. */
+  function startEdit(s: Slot) {
+    const d = new Date(s.starts_at);
+    setEditing(s.id);
+    setConfirmDel(null);
+    setMsg(null);
+    setDate(dayKey(s.starts_at));
+    setTime(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
+    setDuration(String(s.duration_min));
+    setLocation(s.location);
+    setCapacity(String(s.capacity));
+    setTitle(s.title ?? '');
+    setActivity((s.activity as Activity) ?? 'pt');
+    setRepeat('1');
+  }
+
+  function cancelEdit() {
+    setEditing(null);
+    setMsg(null);
+    setDate(day);
+    setTitle('');
+    setRepeat('1');
+  }
+
+  async function save() {
     setMsg(null);
     const start = new Date(`${date.trim()}T${time.trim()}:00`);
+    if (Number.isNaN(start.getTime())) return setMsg({ kind: 'error', text: t('Vérifie la date et l’heure.') });
+    const dur = Number(duration) || 60;
+    const cap = Math.max(1, Number(capacity) || 1);
+    const name = title.trim() || activityOf(activity).label;
+
+    if (editing) {
+      setBusy(editing);
+      const { data, error } = await supabase.rpc('update_slot', {
+        p_slot: editing, p_starts_at: start.toISOString(), p_duration: dur,
+        p_location: location, p_capacity: cap, p_activity: activity, p_title: name,
+      });
+      setBusy(null);
+      if (error) {
+        // Le seul refus qu'Eric peut corriger lui-même mérite d'être nommé.
+        const trop = String(error.message ?? '').includes('capacity_below_booked');
+        return setMsg({ kind: 'error', text: trop ? t('Il y a déjà plus d’inscrits que le nombre de places que tu demandes.') : t('La modification n’a pas pu être enregistrée.') });
+      }
+      const n = Number(data) || 0;
+      setMsg({ kind: 'ok', text: n > 0 ? `${t('Créneau modifié.')} ${n} ${n > 1 ? t('clients prévenus.') : t('client prévenu.')}` : t('Créneau modifié.') });
+      setEditing(null);
+      setTitle('');
+      return load();
+    }
+
     const n = Math.max(1, Math.min(12, Number(repeat) || 1));
-    if (Number.isNaN(start.getTime())) return setMsg({ kind: 'error', text: t('Vérifie la date (AAAA-MM-JJ) et l’heure (HH:MM).') });
     const rows = Array.from({ length: n }, (_, i) => ({
       starts_at: new Date(start.getTime() + i * 7 * 86400000).toISOString(),
-      duration_min: Number(duration) || 60,
+      duration_min: dur,
       location,
-      capacity: Math.max(1, Number(capacity) || 1),
-      title: title.trim() || activityOf(activity).label,
+      capacity: cap,
+      title: name,
       activity,
     }));
+    setBusy('new');
     const { error } = await supabase.from('slots').insert(rows);
+    setBusy(null);
     if (error) return setMsg({ kind: 'error', text: t('Les créneaux n’ont pas pu être créés.') });
     setMsg({ kind: 'ok', text: n > 1 ? `${n} ${t('créneaux publiés (chaque semaine).')}` : t('Créneau publié. Tes clients le voient tout de suite.') });
     load();
@@ -139,8 +191,19 @@ export default function CoachAgenda() {
 
   async function removeSlot(s: Slot) {
     setBusy(s.id);
-    await supabase.from('slots').delete().eq('id', s.id);
+    // Passe par delete_slot et non par un delete direct : la RPC rend la séance à la
+    // carte de chaque inscrit et le prévient. Un delete sur la table détruisait la
+    // réservation en cascade, sans remboursement et sans un mot.
+    const { data, error } = await supabase.rpc('delete_slot', { p_slot: s.id });
     setBusy(null);
+    setConfirmDel(null);
+    if (editing === s.id) setEditing(null);
+    const n = Number(data) || 0;
+    setMsg(
+      error
+        ? { kind: 'error', text: t('Le créneau n’a pas pu être supprimé.') }
+        : { kind: 'ok', text: n > 0 ? `${t('Créneau supprimé.')} ${n} ${n > 1 ? t('clients prévenus, séances rendues.') : t('client prévenu, séance rendue.')}` : t('Créneau supprimé.') }
+    );
     load();
   }
 
@@ -187,7 +250,12 @@ export default function CoachAgenda() {
             month={month}
             slots={slots}
             selected={day}
-            onSelect={setDay}
+            // Choisir un jour arme le formulaire sur ce jour-là : c'est presque
+            // toujours la date qu'on s'apprête à saisir juste en dessous.
+            onSelect={(d) => {
+              setDay(d);
+              if (!editing) setDate(d);
+            }}
             onMonth={(m) => {
               setMonth(m);
               const k = `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}`;
@@ -205,26 +273,83 @@ export default function CoachAgenda() {
         {(slots ?? []).filter((x) => dayKey(x.starts_at) === day).map((s, i, arr) => {
           const list = bySlot.get(s.id) ?? [];
           const newDay = i === 0 || dayKey(arr[i - 1].starts_at) !== dayKey(s.starts_at);
+          const enAttente = waiting.get(s.id)?.length ?? 0;
           return (
             <View key={s.id} style={{ gap: space.sm }}>
               {newDay ? <Text style={{ fontFamily: fonts.label, color: colors.muted, ...typo.label, paddingTop: space.sm }}>{fmtDay(s.starts_at).toUpperCase()}</Text> : null}
-              <Row style={{ ...relief.card, padding: space.md, justifyContent: 'space-between' }}>
-                <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: activityOf(s.activity).color }} />
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>
-                    {fmtTime(s.starts_at)} · {t(activityOf(s.activity).label)} · {s.duration_min} min · {t(s.location)}
-                  </Text>
-                  <Body muted>
-                    {`${list.length}/${s.capacity}`}
-                    {list.length ? ' · ' + list.map((b) => `${who(b).split(' ')[0]}${b.status === 'pending' ? ' (?)' : ''}`).join(', ') : ''}
-                    {waiting.get(s.id)?.length ? ` · ⏳ ${t('Liste d’attente')} : ${waiting.get(s.id)!.join(', ')}` : ''}
-                  </Body>
-                </View>
-                <Button title="Supprimer" variant="ghost" small loading={busy === s.id} onPress={() => removeSlot(s)} />
-              </Row>
+              <View style={{ ...relief.card, padding: space.md, gap: space.sm, borderColor: editing === s.id ? colors.focus : undefined }}>
+                <Row style={{ justifyContent: 'space-between' }}>
+                  <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: activityOf(s.activity).color }} />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>
+                      {fmtTime(s.starts_at)} · {t(activityOf(s.activity).label)} · {s.duration_min} min · {t(s.location)}
+                    </Text>
+                    <Body muted>
+                      {`${list.length}/${s.capacity}`}
+                      {list.length ? ' · ' + list.map((b) => `${who(b).split(' ')[0]}${b.status === 'pending' ? ' (?)' : ''}`).join(', ') : ''}
+                      {enAttente ? ` · ${t('Liste d’attente')} : ${waiting.get(s.id)!.join(', ')}` : ''}
+                    </Body>
+                  </View>
+                  <Row style={{ gap: space.xs }}>
+                    <Button title={editing === s.id ? 'En cours' : 'Modifier'} variant="blue" small icon="editer" disabled={editing === s.id} onPress={() => startEdit(s)} />
+                    <Button title="Supprimer" variant="ghost" small onPress={() => setConfirmDel(confirmDel === s.id ? null : s.id)} />
+                  </Row>
+                </Row>
+                {/* La confirmation dit ce que la suppression va coûter aux clients,
+                    pas seulement qu'elle est définitive. */}
+                {confirmDel === s.id ? (
+                  <View style={{ gap: space.sm }}>
+                    <Notice
+                      kind={list.length || enAttente ? 'warn' : 'info'}
+                      text={
+                        list.length
+                          ? `${list.length} ${list.length > 1 ? t('clients sont inscrits.') : t('client est inscrit.')} ${t('Leur séance sera remise sur leur carte et ils recevront un message.')}`
+                          : enAttente
+                            ? t('Personne n’est inscrit, mais la liste d’attente de ce créneau sera effacée.')
+                            : t('Personne n’est inscrit sur ce créneau.')
+                      }
+                    />
+                    <Row>
+                      <Button title="Confirmer la suppression" variant="danger" small loading={busy === s.id} onPress={() => removeSlot(s)} />
+                      <Button title="Annuler" variant="ghost" small onPress={() => setConfirmDel(null)} />
+                    </Row>
+                  </View>
+                ) : null}
+              </View>
             </View>
           );
         })}
+
+        {/* Le formulaire vit sous le jour affiché, pas en bas de page derrière les
+            cartes et les offres : on regarde une journée, on y ajoute un créneau. */}
+        <Card style={editing ? { borderColor: colors.focus } : undefined}>
+          <Label>{editing ? 'Modifier ce créneau' : 'Publier des créneaux'}</Label>
+          {editing ? <Body muted>Tes clients inscrits seront prévenus si tu changes l’heure ou le lieu.</Body> : null}
+          <Row style={{ gap: 6 }}>
+            {ACTIVITIES.map((a) => (
+              <Chip key={a.key} label={a.label} active={activity === a.key} onPress={() => { setActivity(a.key); setCapacity(String(a.capacity)); setDuration(String(a.duration)); }} />
+            ))}
+          </Row>
+          <Row style={{ alignItems: 'flex-end' }}>
+            <DateField label="Date" value={date} onChange={setDate} min={todayStr()} />
+            <DateField label="Heure" value={time} onChange={setTime} mode="time" />
+            <Field label="Durée (min)" value={duration} onChangeText={setDuration} keyboardType="number-pad" />
+          </Row>
+          <Row style={{ alignItems: 'flex-end' }}>
+            <Field label="Places" value={capacity} onChangeText={setCapacity} keyboardType="number-pad" />
+            {editing ? null : <Field label="Répéter (semaines)" value={repeat} onChangeText={setRepeat} keyboardType="number-pad" />}
+            <Field label="Titre (facultatif)" value={title} onChangeText={setTitle} placeholder="Personal training, small group…" />
+          </Row>
+          <Row style={{ gap: 6 }}>
+            {LOCATIONS.map((l) => (
+              <Chip key={l} label={l} active={location === l} onPress={() => setLocation(l)} />
+            ))}
+          </Row>
+          <Row>
+            <Button title={editing ? 'Enregistrer' : 'Publier'} loading={busy === (editing ?? 'new')} onPress={save} />
+            {editing ? <Button title="Annuler" variant="ghost" onPress={cancelEdit} /> : null}
+          </Row>
+        </Card>
       </Section>
 
       {pendingPasses.length > 0 ? (
@@ -279,31 +404,6 @@ export default function CoachAgenda() {
       </Card>
 
       ) : null}
-
-      <Card>
-        <Label>Publier des créneaux</Label>
-        <Row style={{ gap: 6 }}>
-          {ACTIVITIES.map((a) => (
-            <Chip key={a.key} label={a.label} active={activity === a.key} onPress={() => { setActivity(a.key); setCapacity(String(a.capacity)); setDuration(String(a.duration)); }} />
-          ))}
-        </Row>
-        <Row style={{ alignItems: 'flex-end' }}>
-          <Field label="Date (AAAA-MM-JJ)" value={date} onChangeText={setDate} />
-          <Field label="Heure (HH:MM)" value={time} onChangeText={setTime} />
-          <Field label="Durée (min)" value={duration} onChangeText={setDuration} keyboardType="number-pad" />
-        </Row>
-        <Row style={{ alignItems: 'flex-end' }}>
-          <Field label="Places" value={capacity} onChangeText={setCapacity} keyboardType="number-pad" />
-          <Field label="Répéter (semaines)" value={repeat} onChangeText={setRepeat} keyboardType="number-pad" />
-          <Field label="Titre (facultatif)" value={title} onChangeText={setTitle} placeholder="Personal training, small group…" />
-        </Row>
-        <Row style={{ gap: 6 }}>
-          {LOCATIONS.map((l) => (
-            <Chip key={l} label={l} active={location === l} onPress={() => setLocation(l)} />
-          ))}
-        </Row>
-        <Button title="Publier" onPress={create} />
-      </Card>
 
     </Screen>
   );

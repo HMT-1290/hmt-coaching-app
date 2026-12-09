@@ -1290,6 +1290,29 @@ export const EN: Record<string, string> = {
   "Ce client a déjà un programme actif. Il sera archivé, pas supprimé : ses séances et ses séries notées restent en base.": 'This client already has an active programme. It will be archived, not deleted: their sessions and logged sets stay in the database.',
   "Ce modèle n'existe pas encore dans cette déclinaison.": 'This template does not exist yet in this version.',
   "Pour un programme sur mesure plutôt qu'un modèle. Crée d'abord le programme : le panneau pour ajouter les séances apparaîtra juste après.": 'For a bespoke programme rather than a template. Create the programme first: the panel to add sessions appears right after.',
+
+  // --- Agenda coach : modifier et supprimer un créneau.
+  'En cours': 'Editing',
+  Date: 'Date',
+  Heure: 'Time',
+  'Modifier ce créneau': 'Edit this slot',
+  'Confirmer la suppression': 'Confirm deletion',
+  'Tes clients inscrits seront prévenus si tu changes l’heure ou le lieu.': 'Your booked clients will be told if you change the time or the place.',
+  'Vérifie la date et l’heure.': 'Check the date and the time.',
+  'La modification n’a pas pu être enregistrée.': 'The change could not be saved.',
+  'Il y a déjà plus d’inscrits que le nombre de places que tu demandes.': 'There are already more people booked than the number of places you are asking for.',
+  'Créneau modifié.': 'Slot updated.',
+  'Créneau supprimé.': 'Slot deleted.',
+  'Le créneau n’a pas pu être supprimé.': 'The slot could not be deleted.',
+  'client prévenu.': 'client told.',
+  'clients prévenus.': 'clients told.',
+  'client prévenu, séance rendue.': 'client told, session returned.',
+  'clients prévenus, séances rendues.': 'clients told, sessions returned.',
+  'client est inscrit.': 'client is booked.',
+  'clients sont inscrits.': 'clients are booked.',
+  'Leur séance sera remise sur leur carte et ils recevront un message.': 'Their session will be put back on their pass and they will get a message.',
+  'Personne n’est inscrit, mais la liste d’attente de ce créneau sera effacée.': 'Nobody is booked, but this slot\'s waiting list will be erased.',
+  'Personne n’est inscrit sur ce créneau.': 'Nobody is booked on this slot.',
 };
 
 /** Chaînes dynamiques : motif français → remplacement anglais. */

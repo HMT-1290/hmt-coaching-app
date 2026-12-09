@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View, type TextInputProps, type ViewStyle } from 'react-native';
+import { createElement, useState, type ReactNode } from 'react';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, View, type TextInputProps, type ViewStyle } from 'react-native';
 import { Text, TextInput, t } from '../lib/i18n';
 import { Icon } from './Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -322,6 +322,57 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
   );
 }
 
+/**
+ * Champ de date ou d'heure.
+ *
+ * Sur le web, un vrai `<input type="date">` : le téléphone ouvre alors son propre
+ * sélecteur, celui que le doigt connaît déjà, et le format est garanti par le
+ * navigateur. Taper « 2026-12-14 » au clavier numérique d'un iPhone pour poser un
+ * cours était la façon la plus lente d'enregistrer une date.
+ *
+ * Sur natif, retour au champ texte : l'app n'est exportée qu'en web aujourd'hui,
+ * mais le jour où elle part sur les stores, un champ qui se dégrade vaut mieux
+ * qu'un écran qui casse.
+ *
+ * `colorScheme: 'dark'` n'est pas décoratif : sans lui, le navigateur dessine
+ * l'icône de calendrier et le sélecteur en noir sur le bleu nuit, invisibles.
+ */
+export function DateField({ label, value, onChange, mode = 'date', min }: { label: string; value: string; onChange: (v: string) => void; mode?: 'date' | 'time'; min?: string }) {
+  const [focused, setFocused] = useState(false);
+  if (Platform.OS !== 'web')
+    return <Field label={label} value={value} onChangeText={onChange} placeholder={mode === 'date' ? 'AAAA-MM-JJ' : 'HH:MM'} />;
+  return (
+    <View style={{ gap: space.sm, flexGrow: 1, flexBasis: 'auto', minWidth: 160 }}>
+      <Text style={styles.fieldLabel}>{label}</Text>
+      {createElement('input', {
+        type: mode,
+        value,
+        min,
+        'aria-label': t(label),
+        onChange: (e: { target: { value: string } }) => onChange(e.target.value),
+        onFocus: () => setFocused(true),
+        onBlur: () => setFocused(false),
+        style: {
+          minHeight: touch.min,
+          boxSizing: 'border-box',
+          borderRadius: radius.input,
+          borderWidth: 1,
+          borderStyle: 'solid',
+          borderColor: focused ? colors.focus : colors.lineSoft,
+          backgroundColor: focused ? colors.surfaceRaised : colors.surface2,
+          color: colors.text,
+          padding: `0 ${space.lg}px`,
+          fontFamily: fonts.body,
+          fontSize: typo.body.fontSize,
+          colorScheme: 'dark',
+          outline: 'none',
+          width: '100%',
+        },
+      })}
+    </View>
+  );
+}
+
 export function Chip({ label, active, onPress }: { label: string; active?: boolean; onPress: () => void }) {
   const { hovered, hoverProps } = useHover();
   return (
@@ -353,10 +404,15 @@ export function ProgressBar({ pct, color = colors.accent }: { pct: number; color
   );
 }
 
-export function Notice({ text, kind = 'info' }: { text: string | null; kind?: 'info' | 'error' | 'ok' }) {
+/**
+ * `warn` existait sur `Badge` et manquait ici. Une confirmation de suppression qui
+ * annonce « 3 clients sont inscrits » n'est ni une information neutre ni une erreur :
+ * c'est une conséquence à peser avant de cliquer, et elle doit se distinguer des deux.
+ */
+export function Notice({ text, kind = 'info' }: { text: string | null; kind?: 'info' | 'error' | 'ok' | 'warn' }) {
   if (!text) return null;
-  const color = kind === 'error' ? colors.danger : kind === 'ok' ? colors.success : colors.brand;
-  const bg = kind === 'error' ? colors.dangerTint : kind === 'ok' ? colors.successTint : colors.tintBrandSoft;
+  const color = kind === 'error' ? colors.danger : kind === 'ok' ? colors.success : kind === 'warn' ? colors.warning : colors.brand;
+  const bg = kind === 'error' ? colors.dangerTint : kind === 'ok' ? colors.successTint : kind === 'warn' ? colors.warningTint : colors.tintBrandSoft;
   return (
     <View style={[styles.notice, { backgroundColor: bg, borderColor: color }]} accessibilityLiveRegion="polite">
       <Text style={[styles.body, { color }]}>{text}</Text>

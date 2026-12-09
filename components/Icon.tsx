@@ -48,6 +48,11 @@ export const ICONS: Record<string, string> = {
   attente: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l3.5 2',
   /** Coche dans un cercle : validé, débloqué. */
   valide: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM8 12.2l2.7 2.7L16 9.6',
+  /**
+   * Crayon posé en biais : corriger un créneau. La gomme a été essayée au bout —
+   * à 20 px elle ressemble à un trait de plus et l'outil n'est plus reconnaissable.
+   */
+  editer: 'M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17zM14.5 7l2.5 2.5',
   /** Trombone : joindre un fichier. */
   trombone: 'M19 11.5l-7.2 7.2a4.2 4.2 0 0 1-6-6l7.6-7.6a2.8 2.8 0 0 1 4 4l-7.5 7.5a1.4 1.4 0 0 1-2-2l6.8-6.8',
   /** Flèche d'envoi, pointe à droite — sens de lecture, donc sens de l'envoi. */
