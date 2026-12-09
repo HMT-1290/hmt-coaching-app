@@ -415,7 +415,6 @@ export const EN: Record<string, string> = {
   '‹ Mes clients': '‹ My clients',
   'Envoyer un message': 'Send a message',
   'Nom du programme': 'Programme name',
-  'Date de début (AAAA-MM-JJ)': 'Start date (YYYY-MM-DD)',
   'Nombre de semaines': 'Number of weeks',
   'Créer le programme': 'Create programme',
   'Titre de la séance': 'Workout title',
@@ -542,7 +541,6 @@ export const EN: Record<string, string> = {
   'Le test n\'a pas pu être enregistré. Vérifie la date (AAAA-MM-JJ).': 'The test could not be saved. Check the date (YYYY-MM-DD).',
   'Test Kinvent enregistré.': 'Kinvent test saved.',
   '+ Ajouter un test Kinvent': '+ Add a Kinvent test',
-  'Date du test (AAAA-MM-JJ)': 'Test date (YYYY-MM-DD)',
   'Commentaire (facultatif)': 'Comment (optional)',
   'Déficit RFD côté gauche…': 'RFD deficit on the left…',
   'Joindre le rapport PDF (facultatif)': 'Attach the PDF report (optional)',
@@ -1209,7 +1207,6 @@ export const EN: Record<string, string> = {
   'Action impossible. Réessaie.': 'Action failed. Please try again.',
   'Réservation confirmée. Le client est prévenu.': 'Booking confirmed. The client has been notified.',
   'Demande refusée. Le client est prévenu.': 'Request declined. The client has been notified.',
-  'Vérifie la date (AAAA-MM-JJ) et l’heure (HH:MM).': 'Check the date (YYYY-MM-DD) and time (HH:MM).',
   'Les créneaux n’ont pas pu être créés.': 'The time slots could not be created.',
   'créneaux publiés (chaque semaine).': 'time slots published (weekly).',
   'Créneau publié. Tes clients le voient tout de suite.': 'Time slot published. Your clients see it right away.',
@@ -1221,8 +1218,6 @@ export const EN: Record<string, string> = {
   Reporté: 'Copied',
   'À reporter': 'To copy',
   'Publier des créneaux': 'Publish time slots',
-  'Date (AAAA-MM-JJ)': 'Date (YYYY-MM-DD)',
-  'Heure (HH:MM)': 'Time (HH:MM)',
   Places: 'Spots',
   'Répéter (semaines)': 'Repeat (weeks)',
   'Titre (facultatif)': 'Title (optional)',
@@ -1313,6 +1308,8 @@ export const EN: Record<string, string> = {
   'Leur séance sera remise sur leur carte et ils recevront un message.': 'Their session will be put back on their pass and they will get a message.',
   'Personne n’est inscrit, mais la liste d’attente de ce créneau sera effacée.': 'Nobody is booked, but this slot\'s waiting list will be erased.',
   'Personne n’est inscrit sur ce créneau.': 'Nobody is booked on this slot.',
+  'Date de début': 'Start date',
+  'Date du test': 'Test date',
 };
 
 /** Chaînes dynamiques : motif français → remplacement anglais. */

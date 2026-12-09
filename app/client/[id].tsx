@@ -16,7 +16,7 @@ import { Text, dl, t } from '../../lib/i18n';
 import BiodyCard from '../../components/BiodyCard';
 import KinventCard from '../../components/KinventCard';
 import NutritionSummary from '../../components/NutritionSummary';
-import { Avatar, BackLink, Body, Button, Card, Chip, Field, Label, Notice, Row, Screen, Section, Skeleton, Title } from '../../components/ui';
+import { Avatar, BackLink, Body, Button, Card, Chip, DateField, Field, Label, Notice, Row, Screen, Section, Skeleton, Title } from '../../components/ui';
 import { currentWeek, DAYS, phaseFor, todayISO, type Program, type Workout } from '../../lib/data';
 import { supabase } from '../../lib/supabase';
 import { colors, fonts, touch } from '../../lib/theme';
@@ -275,7 +275,7 @@ export default function ClientDetail() {
           <Body muted>Pour un programme sur mesure plutôt qu'un modèle. Crée d'abord le programme : le panneau pour ajouter les séances apparaîtra juste après.</Body>
           <Row style={{ alignItems: 'flex-end' }}>
             <Field label="Nom du programme" value={pTitle} onChangeText={setPTitle} />
-            <Field label="Date de début (AAAA-MM-JJ)" value={pStart} onChangeText={setPStart} />
+            <DateField label="Date de début" value={pStart} onChange={setPStart} />
             <Field label="Nombre de semaines" value={pWeeks} onChangeText={setPWeeks} keyboardType="number-pad" />
           </Row>
           <Button title="Créer le programme" onPress={createProgram} loading={busy} />

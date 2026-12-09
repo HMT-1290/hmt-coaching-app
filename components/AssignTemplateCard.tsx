@@ -4,7 +4,7 @@ import { Text } from '../lib/i18n';
 import { todayISO } from '../lib/data';
 import { supabase } from '../lib/supabase';
 import { colors, fonts } from '../lib/theme';
-import { Body, Button, Card, Chip, Field, Label, Notice, Row, Skeleton } from './ui';
+import { Body, Button, Card, Chip, DateField, Field, Label, Notice, Row, Skeleton } from './ui';
 
 /**
  * Assigne un des programmes types au client : un modèle, une date de début,
@@ -173,14 +173,13 @@ export function AssignTemplateCard({
               <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
                 {selected.summary ?? `${selected.weeks} semaines, ${selected.sessions_per_week} séances par semaine.`}
               </Text>
-              <Field
-                label="Date de début (AAAA-MM-JJ)"
+              <DateField
+                label="Date de début"
                 value={start}
-                onChangeText={(v) => {
+                onChange={(v) => {
                   setStart(v);
                   setConfirming(false);
                 }}
-                autoCapitalize="none"
               />
               {hasActiveProgram ? (
                 <Body muted>

@@ -337,7 +337,7 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
  * `colorScheme: 'dark'` n'est pas décoratif : sans lui, le navigateur dessine
  * l'icône de calendrier et le sélecteur en noir sur le bleu nuit, invisibles.
  */
-export function DateField({ label, value, onChange, mode = 'date', min }: { label: string; value: string; onChange: (v: string) => void; mode?: 'date' | 'time'; min?: string }) {
+export function DateField({ label, value, onChange, mode = 'date', min, max }: { label: string; value: string; onChange: (v: string) => void; mode?: 'date' | 'time'; min?: string; max?: string }) {
   const [focused, setFocused] = useState(false);
   if (Platform.OS !== 'web')
     return <Field label={label} value={value} onChangeText={onChange} placeholder={mode === 'date' ? 'AAAA-MM-JJ' : 'HH:MM'} />;
@@ -348,6 +348,7 @@ export function DateField({ label, value, onChange, mode = 'date', min }: { labe
         type: mode,
         value,
         min,
+        max,
         'aria-label': t(label),
         onChange: (e: { target: { value: string } }) => onChange(e.target.value),
         onFocus: () => setFocused(true),

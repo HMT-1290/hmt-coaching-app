@@ -10,13 +10,17 @@ import { Text } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
 import { colors, fonts, radius, typo } from '../lib/theme';
 import type { TestLu } from '../lib/kinvent-parse';
-import { Body, Button, Field, Label, Notice, Row } from './ui';
+import { todayISO } from '../lib/measures';
+import { Body, Button, DateField, Field, Label, Notice, Row } from './ui';
 
 type Ligne = TestLu & { garder: boolean; id: string; dateSupposee: boolean };
 
 const nb = (s: string) => (s.trim() === '' ? null : Number(s.replace(',', '.')));
 
-const aujourdhui = () => new Date().toISOString().slice(0, 10);
+// toISOString() calcule en UTC : entre minuit et 1 h à Genève il renvoie la veille,
+// ce qui datait un test de la veille et bloquait la saisie du jour. todayISO lit
+// l'heure locale.
+const aujourdhui = todayISO;
 
 /**
  * Une date valable, au format que la base attend. Kinvent n'imprime pas toujours la date
@@ -292,7 +296,7 @@ export default function KinventImport({ clientId, onEnregistre }: { clientId: st
                 </Row>
                 {v ? <Text style={{ color: v.couleur, ...typo.caption, fontFamily: fonts.body }}>{v.texte}</Text> : null}
                 <Row style={{ alignItems: 'flex-end' }}>
-                  <Field label="Date (AAAA-MM-JJ)" value={l.tested_on ?? ''} onChangeText={(t) => modifierDate(l.id, t)} />
+                  <DateField label="Date" value={l.tested_on ?? ''} onChange={(t) => modifierDate(l.id, t)} max={aujourdhui()} />
                   {l.bilateral ? (
                     <>
                       <Field

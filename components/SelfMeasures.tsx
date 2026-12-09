@@ -6,7 +6,7 @@ import { supabase } from '../lib/supabase';
 import { colors, fonts } from '../lib/theme';
 import { BodyAvatar, type Shape } from './BodyAvatar';
 import { LineChart } from './LineChart';
-import { Body, Button, Card, EmptyState, Field, Label, Notice, Row } from './ui';
+import { Body, Button, Card, DateField, EmptyState, Field, Label, Notice, Row } from './ui';
 
 const num = (s: string) => {
   const v = Number(s.replace(',', '.'));
@@ -92,7 +92,8 @@ export function SelfMeasures({ clientId, frequency, tape, coach }: { clientId: s
                 : t('Mesure-toi le matin, à jeun, au même endroit à chaque fois. Le mètre ruban bien à plat, sans serrer.')}
           </Body>
           <Row>
-            <Field label="Date (AAAA-MM-JJ)" value={date} onChangeText={setDate} />
+            {/* Une mesure est un constat : elle ne se prend pas dans le futur. */}
+            <DateField label="Date" value={date} onChange={setDate} max={todayISO()} />
           </Row>
           <Row style={{ alignItems: 'flex-end' }}>
             {fields.map((f) => (

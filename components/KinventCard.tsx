@@ -5,7 +5,7 @@ import { Text, dl } from '../lib/i18n';
 import { todayISO } from '../lib/data';
 import { supabase } from '../lib/supabase';
 import { colors, fonts } from '../lib/theme';
-import { Body, Button, Card, Chip, Field, Label, Notice, Row } from './ui';
+import { Body, Button, Card, Chip, DateField, Field, Label, Notice, Row } from './ui';
 import { KINVENT_TESTS } from '../lib/kinvent-tests';
 import KinventImport from './KinventImport';
 
@@ -134,7 +134,8 @@ export default function KinventCard({ clientId }: { clientId: string }) {
             ))}
           </Row>
           <Row style={{ alignItems: 'flex-end' }}>
-            <Field label="Date du test (AAAA-MM-JJ)" value={date} onChangeText={setDate} />
+            {/* Un test est un relevé : sa date ne va pas dans le futur. */}
+            <DateField label="Date du test" value={date} onChange={setDate} max={todayISO()} />
             <Field label="Mesure" value={metric} onChangeText={setMetric} placeholder="Force max" />
             <Field label="Unité" value={unit} onChangeText={setUnit} placeholder="kg" />
           </Row>
