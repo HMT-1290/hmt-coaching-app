@@ -8,7 +8,8 @@ type ScrollRef = { scrollToEnd: (o?: { animated?: boolean }) => void };
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../lib/auth';
 import { supabase } from '../lib/supabase';
-import { colors, fonts } from '../lib/theme';
+import { colors, fonts, touch } from '../lib/theme';
+import { Icon } from './Icon';
 
 type Kind = 'text' | 'image' | 'video' | 'audio' | 'pdf';
 type Message = {
@@ -185,9 +186,15 @@ function Attachment({ m, mine }: { m: Message; mine: boolean }) {
       preload: 'metadata',
       style: { width: 260, maxWidth: '100%', borderRadius: 8 },
     });
-  const label = m.kind === 'video' ? '▶ Voir la vidéo' : m.kind === 'audio' ? '▶ Écouter le message vocal' : '📄 Ouvrir le PDF';
+  const label = m.kind === 'video' ? 'Voir la vidéo' : m.kind === 'audio' ? 'Écouter le message vocal' : 'Ouvrir le PDF';
+  const ico = m.kind === 'video' ? 'video' : m.kind === 'audio' ? 'micro' : 'document';
   return (
-    <Pressable accessibilityRole="link" onPress={() => Linking.openURL(url)} style={{ minHeight: 44, justifyContent: 'center' }}>
+    <Pressable
+      accessibilityRole="link"
+      onPress={() => Linking.openURL(url)}
+      style={{ minHeight: touch.min, flexDirection: 'row', alignItems: 'center', gap: 10 }}
+    >
+      <Icon name={ico} color={fg} size={20} />
       <Text style={{ color: fg, fontFamily: fonts.bodyBold, textDecorationLine: 'underline' }}>
         {label}
         {m.body ? ` · ${m.body}` : ''}
@@ -430,7 +437,7 @@ export default function Chat({ clientId, header }: { clientId: string; header?: 
       ) : null}
       <View style={{ borderTopWidth: 1, borderTopColor: colors.line, padding: 12 }}>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', maxWidth: 720, width: '100%', alignSelf: 'center' }}>
-          <RoundBtn label="📎" a11y="Joindre une photo, une vidéo ou un PDF" onPress={attach} disabled={busy || recording} />
+          <RoundBtn icon="trombone" a11y="Joindre une photo, une vidéo ou un PDF" onPress={attach} disabled={busy || recording} />
           <TextInput
             accessibilityLabel="Message"
             value={text}
@@ -455,9 +462,9 @@ export default function Chat({ clientId, header }: { clientId: string; header?: 
             }}
           />
           {text.trim() ? (
-            <RoundBtn label="➤" a11y="Envoyer" onPress={sendText} primary />
+            <RoundBtn icon="envoyer" a11y="Envoyer" onPress={sendText} primary />
           ) : (
-            <RoundBtn label={recording ? '■' : '🎙'} a11y={recording ? "Arrêter et envoyer l'enregistrement" : 'Enregistrer un message vocal'} onPress={toggleRecord} primary disabled={busy} />
+            <RoundBtn icon={recording ? 'arret' : 'micro'} a11y={recording ? "Arrêter et envoyer l'enregistrement" : 'Enregistrer un message vocal'} onPress={toggleRecord} primary disabled={busy} />
           )}
         </View>
       </View>
@@ -465,7 +472,7 @@ export default function Chat({ clientId, header }: { clientId: string; header?: 
   );
 }
 
-function RoundBtn({ label, a11y, onPress, primary, disabled }: { label: string; a11y: string; onPress: () => void; primary?: boolean; disabled?: boolean }) {
+function RoundBtn({ icon, a11y, onPress, primary, disabled }: { icon: string; a11y: string; onPress: () => void; primary?: boolean; disabled?: boolean }) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -473,9 +480,12 @@ function RoundBtn({ label, a11y, onPress, primary, disabled }: { label: string; 
       onPress={onPress}
       disabled={disabled}
       style={({ pressed }) => ({
-        width: 46,
-        height: 46,
-        borderRadius: 23,
+        // 48 et non 46 : c'est la cible tactile minimale de l'app, et elle vaut ici
+        // comme ailleurs. Deux pixels de moins sur le bouton d'envoi du chat, c'est
+        // le bouton le plus pressé de l'app qui passe sous le seuil.
+        width: touch.min,
+        height: touch.min,
+        borderRadius: touch.min / 2,
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: primary ? colors.brand : colors.surface,
@@ -484,7 +494,7 @@ function RoundBtn({ label, a11y, onPress, primary, disabled }: { label: string; 
         opacity: disabled ? 0.5 : pressed ? 0.8 : 1,
       })}
     >
-      <Text style={{ fontSize: 18, color: primary ? colors.onBrand : colors.text }}>{label}</Text>
+      <Icon name={icon} color={primary ? colors.onBrand : colors.text} size={22} />
     </Pressable>
   );
 }

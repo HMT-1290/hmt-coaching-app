@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Text, t } from '../lib/i18n';
-import { Body, Button, Card, Chip, Label, Notice, Row, Screen, Title } from '../components/ui';
+import { BackLink, Body, Button, Card, Chip, Label, Notice, Row, Screen, Title } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { foodById, macrosFor } from '../lib/foods';
 import { IDEA_GOALS, IDEA_SLOTS, IDEAS, ideaGoalFromProfile, ideaMacros, type IdeaGoal, type IdeaSlot } from '../lib/ideas';
@@ -49,7 +49,7 @@ export default function Idees() {
   const g = IDEA_GOALS.find((x) => x.key === goal)!;
   return (
     <Screen>
-      <Button title="‹ Retour" variant="ghost" small onPress={() => (router.canGoBack() ? router.back() : router.replace('/nutrition'))} />
+      <BackLink label="Retour" onPress={() => (router.canGoBack() ? router.back() : router.replace('/nutrition'))} />
       <Title accent="Inspire-toi.">Idées repas.</Title>
 
       <Label>Objectif</Label>

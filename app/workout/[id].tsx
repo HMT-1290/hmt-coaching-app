@@ -2,7 +2,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Text, TextInput, t , exName} from '../../lib/i18n';
-import { Body, Button, Card, Field, Label, Loading, Notice, Row, Screen, Title } from '../../components/ui';
+import { BackLink, Body, Button, Card, Field, Label, Notice, Row, Screen, Skeleton, Title } from '../../components/ui';
 import { DAYS, type Exercise, type Workout, type WorkoutExercise } from '../../lib/data';
 import { supabase } from '../../lib/supabase';
 import { colors, fonts } from '../../lib/theme';
@@ -91,11 +91,11 @@ export default function WorkoutEditor() {
     router.replace(`/client/${workout.programs.client_id}`);
   }
 
-  if (!workout) return <Screen wide><Loading /></Screen>;
+  if (!workout) return <Screen wide><Card><Skeleton lines={6} /></Card></Screen>;
 
   return (
     <Screen wide>
-      <Button title="‹ Retour au client" variant="ghost" small onPress={() => router.replace(`/client/${workout.programs.client_id}`)} />
+      <BackLink label="Retour au client" onPress={() => router.replace(`/client/${workout.programs.client_id}`)} />
       <View style={{ gap: 4 }}>
         <Title size={30} accent={`S${workout.week} · ${t(DAYS[workout.day - 1])}`}>{workout.title}</Title>
         <Body muted>

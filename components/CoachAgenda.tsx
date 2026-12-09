@@ -6,8 +6,8 @@ import MonthCalendar, { monthStart } from './MonthCalendar';
 import { ACTIVITIES, activityOf, dayKey, fmtSlot, fmtTime, fmtDay, LOCATIONS, statusLabel, type Activity, type Booking, type Pass, type Slot } from '../lib/agenda';
 import { Text, t } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
-import { colors, fonts } from '../lib/theme';
-import { Body, Button, Card, Chip, Field, Label, Loading, Notice, Row, Screen, Title } from './ui';
+import { colors, fonts, relief, space, typo } from '../lib/theme';
+import { Body, Button, Card, Chip, EmptyState, Field, Label, Notice, Row, Screen, Section, Skeleton, Title } from './ui';
 
 const todayStr = () => dayKey(new Date().toISOString());
 const who = (b: Booking) => b.profiles?.full_name ?? b.profiles?.email ?? t('Client');
@@ -153,11 +153,14 @@ export default function CoachAgenda() {
       <Title accent="Tes créneaux.">Agenda</Title>
       <Notice text={msg?.text ?? null} kind={msg?.kind} />
 
-      <Card>
-        <Label>Agenda du mois</Label>
+      {/* Le calendrier dessine déjà sa propre carte : l'envelopper dans une seconde
+          donnait deux bordures et deux surfaces pour une seule chose. Il est posé
+          directement dans la section, comme côté client. */}
+      <Section title="Agenda du mois" first>
         {slots && slots.some((x) => (bySlot.get(x.id) ?? []).length) ? (
           <Button
-            title="📅 Exporter vers mon agenda"
+            title="Exporter vers mon agenda"
+          icon="reserver"
             variant="ghost"
             small
             onPress={() =>
@@ -170,7 +173,15 @@ export default function CoachAgenda() {
             }
           />
         ) : null}
-        {slots === null ? <Loading /> : slots.length === 0 ? <Body muted>Aucun créneau publié.</Body> : null}
+        {slots === null ? (
+          <Card>
+            <Skeleton lines={6} />
+          </Card>
+        ) : slots.length === 0 ? (
+          <Card>
+            <EmptyState title="Aucun créneau publié" text="Publie des créneaux plus bas : ils apparaîtront ici et dans l'app de tes clients." />
+          </Card>
+        ) : null}
         {slots && slots.length ? (
           <MonthCalendar
             month={month}
@@ -186,14 +197,18 @@ export default function CoachAgenda() {
             minMonth={new Date()}
           />
         ) : null}
-        {slots && slots.length && !slots.some((x) => dayKey(x.starts_at) === day) ? <Body muted>Aucun créneau ce jour-là.</Body> : null}
+        {slots && slots.length && !slots.some((x) => dayKey(x.starts_at) === day) ? (
+          <Card>
+            <Body muted>Aucun créneau ce jour-là.</Body>
+          </Card>
+        ) : null}
         {(slots ?? []).filter((x) => dayKey(x.starts_at) === day).map((s, i, arr) => {
           const list = bySlot.get(s.id) ?? [];
           const newDay = i === 0 || dayKey(arr[i - 1].starts_at) !== dayKey(s.starts_at);
           return (
-            <View key={s.id} style={{ gap: 6 }}>
-              {newDay ? <Text style={{ fontFamily: fonts.label, color: colors.brand, fontSize: 16, letterSpacing: 1.6, paddingTop: 10 }}>{fmtDay(s.starts_at).toUpperCase()}</Text> : null}
-              <Row style={{ justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8 }}>
+            <View key={s.id} style={{ gap: space.sm }}>
+              {newDay ? <Text style={{ fontFamily: fonts.label, color: colors.muted, ...typo.label, paddingTop: space.sm }}>{fmtDay(s.starts_at).toUpperCase()}</Text> : null}
+              <Row style={{ ...relief.card, padding: space.md, justifyContent: 'space-between' }}>
                 <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: activityOf(s.activity).color }} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>
@@ -210,7 +225,7 @@ export default function CoachAgenda() {
             </View>
           );
         })}
-      </Card>
+      </Section>
 
       {pendingPasses.length > 0 ? (
         <Card style={{ borderColor: colors.brand }}>

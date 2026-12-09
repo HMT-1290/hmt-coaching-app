@@ -40,7 +40,7 @@ export function DeleteClientCard({ clientId, name }: { clientId: string; name: s
           </Body>
           <Field label={`${t('Pour confirmer, tape')} ${expected}`} value={word} onChangeText={setWord} autoCapitalize="characters" autoCorrect={false} />
           <Notice text={err} kind="error" />
-          <Button title="Supprimer définitivement" disabled={!ok} loading={busy} onPress={remove} />
+          <Button title="Supprimer définitivement" variant="danger" disabled={!ok} loading={busy} onPress={remove} />
           <Button title="Annuler" variant="ghost" small onPress={() => { setOpen(false); setWord(''); }} />
         </>
       )}

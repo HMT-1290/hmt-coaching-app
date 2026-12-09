@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth';
 import { Text } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
 import { colors, fonts } from '../lib/theme';
+import { Icon } from './Icon';
 import { Body, Button, Card, Label, Screen, Title } from './ui';
 
 /** Le client a accès à toutes les fonctions une fois son anamnèse validée par le coach. */
@@ -42,7 +43,7 @@ export function LockedCard() {
   return (
     <Card style={{ borderColor: colors.brand }}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-        <Text style={{ fontSize: 22 }}>{sent ? '⏳' : '🔒'}</Text>
+        <Icon name={sent ? 'attente' : 'verrou'} color={colors.brand} size={22} />
         <Label>{sent ? 'Anamnèse en cours de validation' : 'Étape 1 · ton anamnèse'}</Label>
       </View>
       <Body>

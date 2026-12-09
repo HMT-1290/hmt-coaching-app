@@ -3,7 +3,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Text, TextInput, dl } from '../../lib/i18n';
-import { Body, Button, Card, Chip, Label, Loading, Notice, ProgressBar, Row, Screen, Title } from '../../components/ui';
+import { Body, Button, Card, Chip, Label, Notice, ProgressBar, Row, Screen, Skeleton, Title } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { FOODS, macrosFor, type Food } from '../../lib/foods';
 import { buildDayPlan, dietFrom, MEALS, portionLabel, type Meal, type Targets } from '../../lib/mealplan';
@@ -137,12 +137,12 @@ function NutritionInner() {
   const shift = (n: number) => setDay(new Date(day.getFullYear(), day.getMonth(), day.getDate() + n));
   const isToday = iso(day) === iso(new Date());
 
-  if (targets === undefined) return <Screen><Loading /></Screen>;
+  if (targets === undefined) return <Screen><Card><Skeleton lines={6} /></Card></Screen>;
 
   return (
     <Screen>
       <Title accent="Simple.">Nutrition.</Title>
-      <Button title="💡 Idées repas" variant="ghost" small onPress={() => router.push('/idees')} />
+      <Button title="Idées repas" icon="idee" variant="ghost" small onPress={() => router.push('/idees')} />
       <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
         <NavBtn label="‹" a11y="Jour précédent" onPress={() => shift(-1)} />
         <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>
@@ -236,9 +236,14 @@ function NutritionInner() {
                   </Text>
                 ))}
                 <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
-                  ≈ {pm.totals.kcal} kcal · P {pm.totals.p} g · G {pm.totals.c} g · L {pm.totals.f} g
+                  {/* Espaces fines insécables : « L 7 g » se coupait entre le 7 et le g. */}
+                  {'≈ ' + pm.totals.kcal + ' kcal · P ' + pm.totals.p + ' g · G ' + pm.totals.c + ' g · L ' + pm.totals.f + ' g'}
                 </Text>
-                <Button title="J'ai mangé ce repas" small onPress={() => logPlannedMeal(m.key)} />
+                {/* En « orange », ce bouton apparaissait cinq fois sur un même écran, un par
+                    repas : l'aplat réservé à l'action principale devenait la couleur de
+                    fond de la page. Ce sont des actions égales et répétées, donc
+                    secondaires. L'objectif du jour reste le seul point fort de l'écran. */}
+                <Button title="J'ai mangé ce repas" variant="blue" small icon="valide" onPress={() => logPlannedMeal(m.key)} />
               </View>
             ) : null}
 
@@ -248,7 +253,7 @@ function NutritionInner() {
                   <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{e.name}</Text>
                   <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
                     {e.grams ? `${e.grams} g · ` : ''}
-                    {Math.round(e.kcal ?? 0)} kcal · P {Math.round(e.protein_g ?? 0)} · G {Math.round(e.carbs_g ?? 0)} · L {Math.round(e.fat_g ?? 0)}
+                    {Math.round(e.kcal ?? 0) + ' kcal · P ' + Math.round(e.protein_g ?? 0) + ' · G ' + Math.round(e.carbs_g ?? 0) + ' · L ' + Math.round(e.fat_g ?? 0)}
                   </Text>
                 </View>
                 <Pressable accessibilityRole="button" accessibilityLabel={`Supprimer ${e.name}`} onPress={() => remove(e.id)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
@@ -364,7 +369,7 @@ function AddFood({ onAdd, onCancel }: { onAdd: (c: Candidate, grams: number) => 
           <Text style={{ fontFamily: fonts.body, color: colors.muted }}>grammes</Text>
         </Row>
         <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 16 }}>
-          {m.kcal} kcal · P {m.p} g · G {m.c} g · L {m.f} g
+          {m.kcal + ' kcal · P ' + m.p + ' g · G ' + m.c + ' g · L ' + m.f + ' g'}
         </Text>
         <Row>
           <View style={{ flexGrow: 1 }}>

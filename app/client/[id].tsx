@@ -16,10 +16,10 @@ import { Text, dl, t } from '../../lib/i18n';
 import BiodyCard from '../../components/BiodyCard';
 import KinventCard from '../../components/KinventCard';
 import NutritionSummary from '../../components/NutritionSummary';
-import { Body, Button, Card, Chip, Field, Label, Loading, Notice, Row, Screen, Title } from '../../components/ui';
+import { Avatar, BackLink, Body, Button, Card, Chip, Field, Label, Notice, Row, Screen, Section, Skeleton, Title } from '../../components/ui';
 import { currentWeek, DAYS, phaseFor, todayISO, type Program, type Workout } from '../../lib/data';
 import { supabase } from '../../lib/supabase';
-import { colors, fonts } from '../../lib/theme';
+import { colors, fonts, touch } from '../../lib/theme';
 
 type ClientProfile = {
   id: string;
@@ -211,26 +211,54 @@ export default function ClientDetail() {
     load();
   }
 
-  if (!client) return <Screen wide><Loading /></Screen>;
+  if (!client)
+    return (
+      <Screen wide>
+        {/* Un rond qui tourne au milieu d'une page vide ne dit rien de ce qui arrive et
+            fait sauter toute la mise en page quand les données tombent. Les blocs tiennent
+            la forme de l'écran pendant la seconde et demie de chargement. */}
+        <Skeleton lines={2} />
+        <Card>
+          <Skeleton lines={4} />
+        </Card>
+        <Card>
+          <Skeleton lines={3} />
+        </Card>
+      </Screen>
+    );
   const weekWorkouts = workouts.filter((w) => w.week === week);
   const filledWeeks = new Set(workouts.map((w) => w.week));
 
   return (
     <Screen wide>
-      <Button title="‹ Mes clients" variant="ghost" small onPress={() => router.replace('/')} />
-      <View style={{ gap: 4 }}>
-        <Title size={30}>{client.full_name ?? client.email ?? 'Client'}</Title>
-        <Body muted>{client.email}</Body>
-      </View>
+      <BackLink label="Mes clients" onPress={() => router.replace('/')} />
+      <Row style={{ flexWrap: 'nowrap' }}>
+        <Avatar name={client.full_name ?? client.email} size={52} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Title size={30}>{client.full_name ?? client.email ?? 'Client'}</Title>
+          <Body muted>{client.email}</Body>
+        </View>
+      </Row>
+      {/* L'écran était une pile d'une douzaine de cartes de même poids, chacune avec son
+          libellé en capitales, sans rien pour dire où l'une finit et l'autre commence. Il
+          suit maintenant l'ordre dans lequel on travaille un client : qui il est, son
+          programme, ses bilans, son quotidien, ses cibles, puis l'administratif. */}
+
+      <Section title="Contact et format" first>
       <Button title="Envoyer un message" variant="ghost" small onPress={() => router.push(`/chat/${client.id}`)} />
       <CoachingModesCard key={client.id} clientId={client.id} value={(client as { coaching_modes?: string[] }).coaching_modes} coach />
       {client.phone ? (
         <CallButtons phone={client.phone} />
       ) : (
-        <Body muted>Ajoute son numéro WhatsApp dans « Infos et objectifs » (plus bas) pour afficher les boutons d’appel et d’appel vidéo.</Body>
+        <Notice
+          text={t('Ajoute son numéro WhatsApp dans « Infos et objectifs » (plus bas) pour afficher les boutons d’appel et d’appel vidéo.')}
+        />
       )}
       {session?.user.id ? <VideoClassCard clients={[]} me={session.user.id} onlyClientId={client.id} /> : null}
       <Notice text={msg?.text ?? null} kind={msg?.kind} />
+      </Section>
+
+      <Section title="Son programme">
 
       {/* Programme. Le panneau « Assigner un programme type » a été retiré le 04.12 à la
           demande d'Eric. Les tables program_templates, template_sessions et template_items
@@ -238,7 +266,9 @@ export default function ClientDetail() {
           appelée par personne. Pour revenir en arrière, remettre ce composant ici — il est
           toujours dans components/AssignTemplateCard.tsx. */}
       {program === undefined ? (
-        <Loading />
+        <Card>
+          <Skeleton lines={3} />
+        </Card>
       ) : program === null ? (
         <Card>
           <Label>Créer un programme à la main</Label>
@@ -320,42 +350,8 @@ export default function ClientDetail() {
         </Card>
       )}
 
-      {/* Anamnèse */}
-      <Card>
-        <Label>Anamnèse</Label>
-        <Body muted>Le client la remplit depuis son app. Tu peux la consulter, la compléter et remplir la partie « Réservé au coach ».</Body>
-        <Button title="Ouvrir l'anamnèse" variant="blue" onPress={() => router.push(`/anamnese?client=${client.id}`)} />
-      </Card>
-
-      {/* Bilan Biody */}
-      <BiodyCard clientId={client.id} goal={client.goal_type ?? 'loss'} onSaved={() => { load(); setBiodyKey((k) => k + 1); }} />
-      <BiodyProgress clientId={client.id} coach reloadKey={biodyKey} startWeight={client.start_weight_kg} targetWeight={client.target_weight_kg} />
-      <DailyTracker key={`d-${client.id}`} clientId={client.id} readOnly waterGoal={(client as { water_goal_ml?: number }).water_goal_ml ?? 2000} sleepGoal={Number((client as { sleep_goal_h?: number }).sleep_goal_h ?? 8)} />
-      <MeasureSettings key={`m-${client.id}`} clientId={client.id} frequency={((client as { measure_frequency?: string }).measure_frequency ?? 'none') as Frequency} tape={(client as { measure_tape?: boolean }).measure_tape !== false} />
-
-      <NutritionSummary clientId={client.id} kcalTarget={client.daily_kcal_target} proteinTarget={client.protein_target_g} />
-
-      <KinventCard clientId={client.id} />
-
-      {/* Objectifs */}
-      <Card>
-        <Label>Infos et objectifs</Label>
-        <Field label="Téléphone WhatsApp (ex. +41 79 123 45 67)" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
-        <Row style={{ alignItems: 'flex-end' }}>
-          <Field label="Poids de départ (kg)" value={targets.start_weight_kg} onChangeText={(v) => setTargets({ ...targets, start_weight_kg: v })} keyboardType="decimal-pad" />
-          <Field label="Poids visé (kg)" value={targets.target_weight_kg} onChangeText={(v) => setTargets({ ...targets, target_weight_kg: v })} keyboardType="decimal-pad" />
-          <Field label="Calories / jour" value={targets.daily_kcal_target} onChangeText={(v) => setMacro('kcal', v)} keyboardType="number-pad" />
-        </Row>
-        <Row style={{ alignItems: 'flex-end' }}>
-          <Field label="Protéines (g)" value={targets.protein_target_g} onChangeText={(v) => setMacro('protein', v)} keyboardType="number-pad" />
-          <Field label="Glucides (g)" value={targets.carbs_target_g} onChangeText={(v) => setMacro('carbs', v)} keyboardType="number-pad" />
-          <Field label="Lipides (g)" value={targets.fat_target_g} onChangeText={(v) => setMacro('fat', v)} keyboardType="number-pad" />
-        </Row>
-        <MacroSplit m={{ kcal: targets.daily_kcal_target, protein: targets.protein_target_g, carbs: targets.carbs_target_g, fat: targets.fat_target_g }} />
-        <Button title="Enregistrer" variant="blue" onPress={saveTargets} />
-      </Card>
-
-      {/* Dernières séances */}
+      {/* Les séances faites appartiennent au programme : elles étaient reléguées en
+          avant-dernière carte de l'écran, loin de ce qu'elles mesurent. */}
       <Card>
         <Label>Dernières séances faites</Label>
         {logs.length === 0 ? <Body muted>Pas encore de séance enregistrée.</Body> : null}
@@ -372,7 +368,48 @@ export default function ClientDetail() {
           </Row>
         ))}
       </Card>
-      <DeleteClientCard clientId={client.id} name={client.full_name ?? client.email ?? ''} />
+      </Section>
+
+      <Section title="Ses bilans">
+      <Card>
+        <Label>Anamnèse</Label>
+        <Body muted>Le client la remplit depuis son app. Tu peux la consulter, la compléter et remplir la partie « Réservé au coach ».</Body>
+        <Button title="Ouvrir l'anamnèse" variant="blue" onPress={() => router.push(`/anamnese?client=${client.id}`)} />
+      </Card>
+
+      <BiodyCard clientId={client.id} goal={client.goal_type ?? 'loss'} onSaved={() => { load(); setBiodyKey((k) => k + 1); }} />
+      <BiodyProgress clientId={client.id} coach reloadKey={biodyKey} startWeight={client.start_weight_kg} targetWeight={client.target_weight_kg} />
+      <KinventCard clientId={client.id} />
+      <MeasureSettings key={`m-${client.id}`} clientId={client.id} frequency={((client as { measure_frequency?: string }).measure_frequency ?? 'none') as Frequency} tape={(client as { measure_tape?: boolean }).measure_tape !== false} />
+      </Section>
+
+      <Section title="Son quotidien">
+      <DailyTracker key={`d-${client.id}`} clientId={client.id} readOnly waterGoal={(client as { water_goal_ml?: number }).water_goal_ml ?? 2000} sleepGoal={Number((client as { sleep_goal_h?: number }).sleep_goal_h ?? 8)} />
+      <NutritionSummary clientId={client.id} kcalTarget={client.daily_kcal_target} proteinTarget={client.protein_target_g} />
+      </Section>
+
+      <Section title="Infos et cibles">
+      <Card>
+        <Label>Infos et objectifs</Label>
+        <Field label="Téléphone WhatsApp (ex. +41 79 123 45 67)" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
+        <Row style={{ alignItems: 'flex-end' }}>
+          <Field label="Poids de départ (kg)" value={targets.start_weight_kg} onChangeText={(v) => setTargets({ ...targets, start_weight_kg: v })} keyboardType="decimal-pad" />
+          <Field label="Poids visé (kg)" value={targets.target_weight_kg} onChangeText={(v) => setTargets({ ...targets, target_weight_kg: v })} keyboardType="decimal-pad" />
+          <Field label="Calories / jour" value={targets.daily_kcal_target} onChangeText={(v) => setMacro('kcal', v)} keyboardType="number-pad" />
+        </Row>
+        <Row style={{ alignItems: 'flex-end' }}>
+          <Field label="Protéines (g)" value={targets.protein_target_g} onChangeText={(v) => setMacro('protein', v)} keyboardType="number-pad" />
+          <Field label="Glucides (g)" value={targets.carbs_target_g} onChangeText={(v) => setMacro('carbs', v)} keyboardType="number-pad" />
+          <Field label="Lipides (g)" value={targets.fat_target_g} onChangeText={(v) => setMacro('fat', v)} keyboardType="number-pad" />
+        </Row>
+        <MacroSplit m={{ kcal: targets.daily_kcal_target, protein: targets.protein_target_g, carbs: targets.carbs_target_g, fat: targets.fat_target_g }} />
+        <Button title="Enregistrer" variant="blue" onPress={saveTargets} />
+      </Card>
+      </Section>
+
+      <Section title="Administration">
+        <DeleteClientCard clientId={client.id} name={client.full_name ?? client.email ?? ''} />
+      </Section>
     </Screen>
   );
 }

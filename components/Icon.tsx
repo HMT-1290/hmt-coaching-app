@@ -22,6 +22,47 @@ export const ICONS: Record<string, string> = {
   groupe: 'M8 13c-2.2 0-4 1.6-4 3.6V19h8v-2.4c0-2-1.8-3.6-4-3.6zM16 13c2.2 0 4 1.6 4 3.6V19h-5',
   /** Coaching à distance : un téléphone. */
   mobile: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',
+
+  // --- Ajoutées pour remplacer les emoji restés dans les boutons et les libellés.
+  // Mêmes contraintes que les précédentes : grille 24, trait 1,8, bouts arrondis,
+  // rien de plein. Un emoji change de dessin d'un téléphone à l'autre, ne prend pas
+  // la couleur du texte et ne s'aligne pas sur la ligne de base : ces treize-là
+  // réglaient chacune un de ces trois défauts au mauvais endroit.
+
+  /** Ampoule : les idées de repas. */
+  idee: 'M9.5 17h5M10 20h4M12 3a6 6 0 0 1 3.5 10.9c-.4.3-.5.7-.5 1.1H9c0-.4-.1-.8-.5-1.1A6 6 0 0 1 12 3z',
+  /** Feuille avec un coin plié : un PDF, un dossier à lire. */
+  document: 'M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7zM14 3v4h4M9 13h6M9 17h4',
+  /** Appareil photo : une pièce jointe image. */
+  photo: 'M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z',
+  /**
+   * Caméra : une vidéo. Le clap de tournage a été essayé d'abord — à 24 px sa barre
+   * oblique ne se lit plus et l'icône devient une fenêtre de navigateur.
+   */
+  video: 'M3 7h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM15 11l6-3.5v9L15 13z',
+  /** Micro : un message vocal. */
+  micro: 'M12 3a2.5 2.5 0 0 1 2.5 2.5v6a2.5 2.5 0 0 1-5 0v-6A2.5 2.5 0 0 1 12 3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6',
+  /** Cadenas fermé : un contenu payant, pas encore débloqué. */
+  verrou: 'M5 11h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V7a4 4 0 0 1 8 0v4M12 15v3',
+  /** Horloge : en attente de validation. */
+  attente: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l3.5 2',
+  /** Coche dans un cercle : validé, débloqué. */
+  valide: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM8 12.2l2.7 2.7L16 9.6',
+  /** Trombone : joindre un fichier. */
+  trombone: 'M19 11.5l-7.2 7.2a4.2 4.2 0 0 1-6-6l7.6-7.6a2.8 2.8 0 0 1 4 4l-7.5 7.5a1.4 1.4 0 0 1-2-2l6.8-6.8',
+  /** Flèche d'envoi, pointe à droite — sens de lecture, donc sens de l'envoi. */
+  envoyer: 'M21 12L3 4l4 8-4 8z',
+  /** Épingle de carte : un lieu, un studio. */
+  lieu: 'M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z',
+  /** Goutte : l'hydratation. */
+  eau: 'M12 3.5c3.2 3.6 6 6.6 6 9.8a6 6 0 0 1-12 0c0-3.2 2.8-6.2 6-9.8z',
+  /** Croissant de lune : le sommeil. */
+  lune: 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z',
+  /** Carré d'arrêt : l'enregistrement en cours, qu'un nouvel appui termine. */
+  arret: 'M8.5 8h7a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5h-7a.5.5 0 0 1-.5-.5v-7a.5.5 0 0 1 .5-.5z',
+  /** Combiné : un appel. */
+  telephone:
+    'M7 3h3l1.5 4-2 1.5a12 12 0 0 0 6 6L17 12.5 21 14v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 5 5.2 2 2 0 0 1 7 3z',
 };
 
 /** Cercles complémentaires, pour les icônes que le seul tracé ne suffit pas à dessiner. */
@@ -30,6 +71,8 @@ const CIRCLES: Record<string, { cx: number; cy: number; r: number }[]> = {
     { cx: 8, cy: 8, r: 2.4 },
     { cx: 16, cy: 8, r: 2.4 },
   ],
+  /** L'objectif de l'appareil photo. */
+  photo: [{ cx: 12, cy: 13, r: 3.4 }],
 };
 
 export function Icon({ name, color, size = 24 }: { name: string; color: string; size?: number }) {

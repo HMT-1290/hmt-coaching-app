@@ -2,11 +2,11 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { RichText } from './RichText';
-import { Body, Button, Card, Chip, Field, Label, Loading, Notice, Row, Title } from './ui';
+import { BackLink, Body, Button, Card, Chip, Field, Label, Notice, Row, Section, Skeleton, Title } from './ui';
 import { useAuth } from '../lib/auth';
 import { Text, dl, t } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
-import { colors, fonts } from '../lib/theme';
+import { colors, fonts, space } from '../lib/theme';
 
 type Offer = {
   id: string;
@@ -58,13 +58,15 @@ export function OffersSection() {
     setMsg(error ? { kind: 'error', text: t("Le message n'a pas pu être envoyé. Réessaie.") } : { kind: 'ok', text: t('Merci ! Ton coach est prévenu et confirme ton accès.') });
   }
 
-  if (list === null) return <Loading />;
+  if (list === null) return <Card><Skeleton lines={4} /></Card>;
   if (editing) return <OfferEditor offer={editing === 'new' ? null : editing} onDone={() => { setEditing(null); load(); }} />;
   if (!coach && list.length === 0) return null;
 
   return (
-    <View style={{ gap: 16 }}>
-      <Label>{coach ? 'Paiement · offres en ligne' : 'Online coaching · paiement'}</Label>
+    // C'est une section de page, pas une carte : son titre prend le style de section
+    // (« Agenda du mois », « Ses bilans »), pas le petit libellé en capitales qui sert
+    // à nommer un bloc À L'INTÉRIEUR d'une carte.
+    <Section title={coach ? 'Paiement · offres en ligne' : 'Online coaching · paiement'}>
       <Body muted>
         {coach
           ? 'Tes offres et leurs liens de paiement. Les clients voient les offres actives et paient sur la page sécurisée du prestataire.'
@@ -81,8 +83,11 @@ export function OffersSection() {
 
       {list.map((o) => (
         <Card key={o.id} style={!o.active ? { opacity: 0.6 } : undefined}>
-          <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }}>
-            <View style={{ flex: 1, gap: 4 }}>
+          {/* `nowrap` écrasait le titre contre le prix : à 375 px le nom d'une offre longue
+              se coupait au milieu d'un mot (« COMMITMEN / T 3 MONTHS »). La ligne se replie
+              maintenant, le prix passe dessous quand le titre a besoin de la largeur. */}
+          <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', rowGap: space.xs }}>
+            <View style={{ flexGrow: 1, flexBasis: 180, gap: 4 }}>
               <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 22 }}>{o.title}</Text>
               {o.period ? <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{o.period}</Text> : null}
             </View>
@@ -103,7 +108,7 @@ export function OffersSection() {
           {coach ? <Button title="Modifier" variant="ghost" small onPress={() => setEditing(o)} /> : null}
         </Card>
       ))}
-    </View>
+    </Section>
   );
 }
 
@@ -153,7 +158,7 @@ function OfferEditor({ offer, onDone }: { offer: Offer | null; onDone: () => voi
 
   return (
     <View style={{ gap: 16 }}>
-      <Button title="‹ Retour" variant="ghost" small onPress={onDone} />
+      <BackLink label="Retour" onPress={onDone} />
       <Title>{offer ? 'Modifier l’offre' : 'Nouvelle offre'}</Title>
       <Card>
         <Row>

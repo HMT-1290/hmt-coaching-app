@@ -2,12 +2,12 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Linking } from 'react-native';
 import { RichText } from '../../components/RichText';
-import { Body, Button, Card, Label, Loading, Notice, Screen, Title } from '../../components/ui';
+import { BackLink, Badge, Body, Button, Card, Label, Notice, Row, Screen, Skeleton, Title } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { dl, t } from '../../lib/i18n';
 import { getContent, isPaid, openResourcePdf, RESOURCE_COLS, type Resource } from '../../lib/resources';
 import { supabase } from '../../lib/supabase';
-import { colors } from '../../lib/theme';
+import { colors, space } from '../../lib/theme';
 
 export default function RessourceDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -58,22 +58,24 @@ export default function RessourceDetail() {
 
   return (
     <Screen>
-      <Button title="‹ Fiches" variant="ghost" small onPress={() => router.replace('/ressources')} />
+      <BackLink label="Fiches" onPress={() => router.replace('/ressources')} />
       {r === undefined ? (
-        <Loading />
+        <Skeleton lines={5} />
       ) : r === null ? (
         <Body muted>Cette fiche n'est plus disponible.</Body>
       ) : (
         <>
-          <Label>{r.category}</Label>
           <Title size={32}>{r.title}</Title>
+          <Row style={{ gap: space.sm }}>
+            <Badge label={r.category} />
+          </Row>
           {r.summary ? <Body muted>{r.summary}</Body> : null}
 
           {!unlocked && isPaid(r) ? (
             <Card style={{ borderColor: colors.brand }}>
               <Label>{r.price_chf != null ? `${t('Dossier payant')} · CHF ${Number(r.price_chf).toLocaleString(dl())}` : t('Dossier payant')}</Label>
               {request === 'requested' ? (
-                <Body>⏳ Paiement signalé. Ton coach vérifie et débloque le dossier très vite.</Body>
+                <Body>Paiement signalé. Ton coach vérifie et débloque le dossier très vite.</Body>
               ) : request === 'declined' ? (
                 <Body>Le paiement n'a pas pu être confirmé. Écris à ton coach dans Messages.</Body>
               ) : (
@@ -85,7 +87,7 @@ export default function RessourceDetail() {
             </Card>
           ) : (
             <>
-              {content?.storage_path ? <Button title="📄 Lire le dossier complet (PDF)" onPress={() => openResourcePdf(content.storage_path!)} /> : null}
+              {content?.storage_path ? <Button title="Lire le dossier complet (PDF)" icon="document" onPress={() => openResourcePdf(content.storage_path!)} /> : null}
               {content?.body ? (
                 <Card>
                   <RichText text={content.body} />

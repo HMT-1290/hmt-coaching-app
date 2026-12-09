@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { RichText } from '../../components/RichText';
-import { Body, Button, Card, Screen } from '../../components/ui';
+import { BackLink, Body, Card, Screen } from '../../components/ui';
 import { t, useLang } from '../../lib/i18n';
 import { CGV, LEGAL_UPDATED, PRIVACY } from '../../lib/legal';
 
@@ -12,7 +12,7 @@ export default function LegalDoc() {
   const text = (doc === 'confidentialite' ? PRIVACY : CGV)[lang];
   return (
     <Screen>
-      <Button title="‹ Retour" variant="ghost" small onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+      <BackLink label="Retour" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       <Card>
         <RichText text={text} />
         <Body muted>{`${t('Dernière mise à jour')} : ${LEGAL_UPDATED[lang]}`}</Body>

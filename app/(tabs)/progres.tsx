@@ -5,7 +5,8 @@ import { Linking, Pressable, View } from 'react-native';
 import { Text, dl } from '../../lib/i18n';
 import { asymmetry } from '../../components/KinventCard';
 import { BiodyProgress } from '../../components/BiodyProgress';
-import { Body, Card, Chip, Label, Loading, Row, Screen, Title } from '../../components/ui';
+import { Body, Card, Chip, Label, Row, Screen, Skeleton, Title } from '../../components/ui';
+import { Icon } from '../../components/Icon';
 import { SelfMeasures } from '../../components/SelfMeasures';
 import type { Frequency } from '../../lib/measures';
 import { useAuth } from '../../lib/auth';
@@ -75,7 +76,7 @@ function ProgresInner() {
     if (data?.signedUrl) Linking.openURL(data.signedUrl);
   }
 
-  if (metrics === null) return <Screen><Loading /></Screen>;
+  if (metrics === null) return <Screen><Card><Skeleton lines={6} /></Card></Screen>;
   // Dernier test par type pour l'affichage client
   const latestTests = tests.filter((t, i) => tests.findIndex((x) => x.test_type === t.test_type && x.metric === t.metric) === i);
 
@@ -135,7 +136,10 @@ function ProgresInner() {
           <Label>Mes bilans (PDF)</Label>
           {docs.map((d) => (
             <Pressable key={d.id} accessibilityRole="link" onPress={() => openDoc(d)} style={{ minHeight: 44, justifyContent: 'center', borderTopWidth: 1, borderTopColor: colors.line }}>
-              <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand, fontSize: 17 }}>📄 {d.title}</Text>
+              <Row style={{ gap: 10, flexWrap: 'nowrap' }}>
+              <Icon name="document" color={colors.brand} size={20} />
+              <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand, fontSize: 17, flex: 1 }}>{d.title}</Text>
+            </Row>
             </Pressable>
           ))}
         </Card>

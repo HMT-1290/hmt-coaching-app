@@ -9,8 +9,8 @@ import PhoneSetup from './PhoneSetup';
 import { useAuth } from '../lib/auth';
 import type { ClientRow } from '../lib/data';
 import { supabase } from '../lib/supabase';
-import { colors, fonts } from '../lib/theme';
-import { Body, Button, Card, Chip, Field, Label, Loading, Notice, Row, Screen, Title } from './ui';
+import { colors, fonts, space, typo } from '../lib/theme';
+import { Avatar, Badge, Body, Button, Card, Chip, Divider, EmptyState, Field, Label, Notice, Row, Screen, Section, Skeleton, Title } from './ui';
 
 export default function CoachHome() {
   const { profile, signOut, session } = useAuth();
@@ -84,8 +84,10 @@ export default function CoachHome() {
         {`Bonjour ${(profile?.full_name ?? 'coach').split(' ')[0]}.`}
       </Title>
 
-      <PhoneSetup />
-      <Button title="📊 Tableau de bord · fréquentation" variant="blue" onPress={() => router.push('/statistiques')} />
+      {/* L'ordre de cet écran a changé : la liste des clients passe avant l'installation
+          sur le téléphone et les rappels. Le coach ouvre cette app tous les jours pour ses
+          clients ; l'installation, il la fait une fois. Elle occupait tout le premier écran
+          et repoussait le travail sous la ligne de flottaison. */}
 
       {showInvite ? (
         <Card>
@@ -119,18 +121,17 @@ export default function CoachHome() {
       )}
       <Notice text={msg?.text ?? null} kind={msg?.kind} />
 
-      <Card style={{ gap: 0, paddingVertical: 6 }}>
-        <View style={{ paddingVertical: 10 }}>
-          <Label>Mes clients</Label>
-        </View>
+      <Section title="Mes clients">
+      <Card style={{ gap: 0 }}>
         {clients === null ? (
-          <Loading />
+          <Skeleton lines={5} />
         ) : clients.length === 0 ? (
-          <Body muted style={{ paddingBottom: 12 }}>
-            Aucun client pour l'instant. Commence par en inviter un.
-          </Body>
+          <EmptyState
+            title="Aucun client pour l'instant"
+            text="Invite ton premier client : il reçoit un email avec son accès, et son espace s'ouvre ici."
+          />
         ) : (
-          clients.map((c) => (
+          clients.map((c, idx) => (
             <Pressable
               key={c.id}
               accessibilityRole="link"
@@ -138,48 +139,40 @@ export default function CoachHome() {
               style={({ pressed }) => ({
                 flexDirection: 'row',
                 alignItems: 'center',
-                gap: 12,
-                paddingVertical: 12,
-                borderTopWidth: 1,
-                borderTopColor: colors.line,
-                opacity: pressed ? 0.7 : 1,
+                gap: space.lg,
+                paddingVertical: space.lg,
+                paddingHorizontal: space.sm,
+                marginHorizontal: -space.sm,
+                borderRadius: 10,
+                // Pas de filet au-dessus de la PREMIÈRE ligne : il doublait le bord haut
+                // de la carte, deux traits à un pixel d'écart.
+                borderTopWidth: idx === 0 ? 0 : 1,
+                borderTopColor: colors.lineSoft,
+                backgroundColor: pressed ? colors.hover : 'transparent',
               })}
             >
-              <View
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 99,
-                  backgroundColor: colors.tintBrandSoft,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Text style={{ fontFamily: fonts.head, color: colors.brand, fontSize: 17 }}>
-                  {(c.full_name ?? c.email ?? '?')
-                    .split(' ')
-                    .map((p) => p[0])
-                    .join('')
-                    .slice(0, 2)
-                    .toUpperCase()}
-                </Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{c.full_name ?? c.email}</Text>
-                <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{c.email}</Text>
-                {c.approved === false ? (
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: c.anamnese === 'submitted' ? colors.brand : colors.muted, marginTop: 4 }}>
-                    {c.anamnese === 'submitted' ? t('● Anamnèse à valider') : t('● En attente de son anamnèse')}
-                  </Text>
-                ) : null}
-                {c.coaching_modes?.length ? (
-                  <View style={{ flexDirection: 'row', gap: 4, marginTop: 4, flexWrap: 'wrap' }}>
-                    {MODES.filter((m) => c.coaching_modes!.includes(m.key)).map((m) => (
-                      <Text key={m.key} style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: m.key === 'online' ? colors.brand : colors.brand, borderWidth: 1, borderColor: m.key === 'online' ? colors.brandSoft : colors.brand, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1 }}>
-                        {m.short}
-                      </Text>
+              <Avatar name={c.full_name ?? c.email} />
+              <View style={{ flex: 1, gap: space.xs }}>
+                {/* Le nom porte la ligne, l'email la complète. Avant les deux faisaient
+                    presque la même taille et la liste ne se parcourait pas du regard. */}
+                <Text style={{ fontFamily: fonts.head, color: colors.text, ...typo.h3 }}>{c.full_name ?? c.email}</Text>
+                <Text style={{ fontFamily: fonts.body, color: colors.muted, ...typo.caption }}>{c.email}</Text>
+                {c.approved === false || c.coaching_modes?.length ? (
+                  <Row style={{ gap: space.sm, marginTop: space.xs }}>
+                    {/* Deux états, deux poids. « À valider » attend un geste DU COACH :
+                        il prend l'accent. « En attente de son anamnèse » attend le client,
+                        rien à faire ici, donc gris. Les deux étaient bleus, donc égaux. */}
+                    {c.approved === false ? (
+                      c.anamnese === 'submitted' ? (
+                        <Badge label="Anamnèse à valider" kind="accent" />
+                      ) : (
+                        <Badge label="Anamnèse en attente" />
+                      )
+                    ) : null}
+                    {MODES.filter((m) => (c.coaching_modes ?? []).includes(m.key)).map((m) => (
+                      <Badge key={m.key} label={m.short} />
                     ))}
-                  </View>
+                  </Row>
                 ) : null}
               </View>
               <Text style={{ color: colors.muted, fontSize: 20 }}>›</Text>
@@ -187,10 +180,20 @@ export default function CoachHome() {
           ))
         )}
       </Card>
+      </Section>
 
-{clients && clients.length > 0 && session?.user.id ? <VideoClassCard clients={clients} me={session.user.id} /> : null}
+      {clients && clients.length > 0 && session?.user.id ? <VideoClassCard clients={clients} me={session.user.id} /> : null}
 
-      <Button title="Se déconnecter" variant="ghost" onPress={signOut} />
+      <Section title="Suivi">
+        <Button title="Tableau de bord · fréquentation" icon="progres" variant="blue" onPress={() => router.push('/statistiques')} />
+      </Section>
+
+      {/* Réglages du téléphone en fin d'écran : on les traverse une fois, pas chaque jour. */}
+      <Section title="Ton téléphone">
+        <PhoneSetup />
+        <Divider />
+        <Button title="Se déconnecter" variant="ghost" onPress={signOut} />
+      </Section>
     </Screen>
   );
 }

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import { activityOf, dayKey, type Slot } from '../lib/agenda';
 import { dl, Text, t } from '../lib/i18n';
-import { colors, fonts, radius } from '../lib/theme';
+import { colors, fonts, radius, relief, space, typo } from '../lib/theme';
 
 /** Premier jour du mois (heure locale). */
 export const monthStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
@@ -68,15 +68,25 @@ export default function MonthCalendar({
   );
 
   return (
-    <View style={{ backgroundColor: colors.surface, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, padding: 12, gap: 8 }}>
+    <View style={{ ...relief.card, padding: space.md, gap: space.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Arrow dir={-1} on={canPrev} />
         <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 18, textTransform: 'capitalize' }}>{title}</Text>
         <Arrow dir={1} on={canNext} />
       </View>
-      <View style={{ flexDirection: 'row' }}>
+      {/* Deux corrections ici. Cette ligne n'avait PAS le `gap: 4` des lignes de jours
+          en dessous : ses colonnes étaient donc plus larges que celles de la grille, et
+          les sept libellés se touchaient — on lisait « LUNMARMERJEUVENSAMDIM ».
+          Et elle est passée à `typo.columnHeader`, les 13 px réservés aux en-têtes de
+          colonnes d'un tableau de chiffres : à 375 px, sept colonnes laissent 47 px, et
+          « VEN » en 16 px avec un interlettrage de 1 les remplit d'un bord à l'autre.
+          C'est le cas que la règle du plancher typographique prévoit explicitement. */}
+      <View style={{ flexDirection: 'row', gap: 4 }}>
         {weekdays.map((w) => (
-          <Text key={w} style={{ flex: 1, textAlign: 'center', fontFamily: fonts.label, color: colors.muted, fontSize: 16, letterSpacing: 1, textTransform: 'uppercase' }}>
+          <Text
+            key={w}
+            style={{ flex: 1, textAlign: 'center', fontFamily: fonts.label, color: colors.muted, ...typo.columnHeader, textTransform: 'uppercase' }}
+          >
             {w}
           </Text>
         ))}

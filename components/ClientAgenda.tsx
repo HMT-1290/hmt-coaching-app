@@ -10,7 +10,7 @@ import { LockedCard, useUnlocked } from './Locked';
 import { OffersSection } from './OffersSection';
 import { addToPhoneCalendar, openGoogleCalendar } from '../lib/calendar';
 import MonthCalendar, { addMonths, monthStart } from './MonthCalendar';
-import { Body, Button, Card, Chip, Label, Loading, Notice, Row, Screen, Title } from './ui';
+import { Badge, Body, Button, Card, Chip, Label, Notice, Row, Screen, Skeleton, Title } from './ui';
 
 const fmtDate = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString(dl(), { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -125,6 +125,12 @@ export default function ClientAgenda() {
   }
 
   const daySlots = visible.filter((s) => dayKey(s.starts_at) === day);
+  // Vrai dès qu'un créneau libre de la journée demande un crédit que le client n'a pas.
+  const manqueCarte = daySlots.some((s) => {
+    if (booked.has(s.id)) return false;
+    if (s.capacity - (s.taken ?? 0) <= 0) return false;
+    return credits(s.activity === 'pt' || !s.activity ? 'pt' : 'group') === 0;
+  });
   const isLate = (b: Booking) => !!b.slots && new Date(b.slots.starts_at).getTime() - Date.now() < 24 * 3600000;
 
   return (
@@ -154,7 +160,7 @@ export default function ClientAgenda() {
                 <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{p.label}</Text>
                 <Text style={{ fontFamily: fonts.body, color: p.status === 'pending' ? colors.brand : colors.muted, fontSize: 16 }}>
                   {p.status === 'pending'
-                    ? t('⏳ En attente de validation du paiement par ton coach')
+                    ? t('En attente de validation du paiement par ton coach')
                     : `${p.remaining}/${p.total} ${t('séance(s) restante(s)')}${p.valid_until ? ` · ${t('valable jusqu’au')} ${fmtDate(p.valid_until)}` : ''}`}
                 </Text>
               </View>
@@ -169,7 +175,8 @@ export default function ClientAgenda() {
               <Label>Mes réservations</Label>
               {mine.length > 1 ? (
                 <Button
-                  title="📅 Tout ajouter à l’agenda du téléphone"
+                  title="Tout ajouter à l’agenda du téléphone"
+            icon="reserver"
                   variant="ghost"
                   small
                   onPress={() => addToPhoneCalendar(mine.filter((x) => x.slots).map((x) => x.slots!), 'hmt-reservations')}
@@ -195,7 +202,7 @@ export default function ClientAgenda() {
                     </View>
                   ) : (
                     <Row>
-                      {b.slots ? <Button title="📅 Agenda du téléphone" variant="ghost" small onPress={() => addToPhoneCalendar([b.slots!])} /> : null}
+                      {b.slots ? <Button title="Agenda du téléphone" icon="reserver" variant="ghost" small onPress={() => addToPhoneCalendar([b.slots!])} /> : null}
                       {b.slots ? <Button title="Google Agenda" variant="ghost" small onPress={() => openGoogleCalendar(b.slots!)} /> : null}
                       <Button title="Annuler" variant="ghost" small onPress={() => setConfirmCancel(b.id)} />
                     </Row>
@@ -220,7 +227,7 @@ export default function ClientAgenda() {
           ) : null}
 
           {slots === null ? (
-            <Loading />
+            <Card><Skeleton lines={6} /></Card>
           ) : days.length === 0 ? (
             <Card>
               <Body muted>Aucun créneau disponible pour ce choix.</Body>
@@ -240,6 +247,16 @@ export default function ClientAgenda() {
                 <Text style={{ fontFamily: fonts.label, color: colors.brand, fontSize: 16, letterSpacing: 1.6, paddingTop: 4 }}>
                   {new Date(day + 'T12:00:00').toLocaleDateString(dl(), { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
                 </Text>
+              ) : null}
+              {/* La phrase « il te faut une carte : choisis une formule plus haut » était
+                  répétée sur CHAQUE créneau. Sur une journée à quatorze créneaux, elle
+                  s'affichait quatorze fois et noyait l'heure, l'activité et le lieu.
+                  Elle est dite une fois, ici, et chaque créneau porte une pastille. */}
+              {manqueCarte ? (
+                <Notice
+                  kind="info"
+                  text={t('Pour réserver, il te faut une carte ou une séance : choisis une formule plus haut.')}
+                />
               ) : null}
               {daySlots.map((s) => {
                 const a = activityOf(s.activity);
@@ -265,11 +282,11 @@ export default function ClientAgenda() {
                       <Body muted>{t('Lieu au choix : après la réservation, dis à ton coach par message si tu viens à Nations, à Versoix ou en visio.')}</Body>
                     ) : null}
                     {b ? (
-                      <Text style={{ fontFamily: fonts.bodyBold, color: colors.success, fontSize: 16 }}>✓ {t('Réservé')}</Text>
+                      <Badge label="Réservé" kind="ok" />
                     ) : left <= 0 ? (
                       waits.has(s.id) ? (
                         <View style={{ gap: 6 }}>
-                          <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand, fontSize: 16 }}>⏳ {t('Tu es sur la liste d’attente')}</Text>
+                          <Badge label="Tu es sur la liste d’attente" kind="warn" />
                           <Button title="Quitter la liste d’attente" variant="ghost" small loading={busy === s.id} onPress={() => leaveWait(s)} />
                         </View>
                       ) : hasCredit ? (
@@ -283,7 +300,7 @@ export default function ClientAgenda() {
                     ) : hasCredit ? (
                       <Button title="Réserver · 1 séance débitée" loading={busy === s.id} onPress={() => book(s)} />
                     ) : (
-                      <Body muted>{kind === 'pt' ? t('Il te faut une séance de personal training : choisis une formule plus haut.') : t('Il te faut une carte de cours collectifs : choisis une formule plus haut.')}</Body>
+                      <Badge label={kind === 'pt' ? 'Séance PT requise' : 'Carte de cours requise'} kind="warn" />
                     )}
                   </Card>
                 );

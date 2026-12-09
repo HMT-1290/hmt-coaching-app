@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LangSwitch } from '../components/LangSwitch';
@@ -13,7 +13,7 @@ import { colors, fonts, radius } from '../lib/theme';
 const OFFERS = [
   { icon: 'seance', color: colors.brand, title: 'Personal training', text: 'Une séance 100 % pour toi avec Eric, au Studio Nations, au Studio Versoix ou en visio.', price: '150 CHF la séance' },
   { icon: 'groupe', color: colors.brandSoft, title: 'Yoga · Pilates · Functional training', text: 'Small groups de 6 personnes maximum, 45 minutes, au Studio Versoix.', price: 'dès 35 CHF le cours' },
-  { icon: 'mobile', color: '#0B7285', title: 'Coaching en ligne', text: 'Programme sur mesure dans l’app, plan alimentaire, suivi et messagerie avec ton coach.', price: '300 CHF / mois' },
+  { icon: 'mobile', color: '#5FD3E8', title: 'Coaching en ligne', text: 'Programme sur mesure dans l’app, plan alimentaire, suivi et messagerie avec ton coach.', price: '300 CHF / mois' },
   { icon: 'progres', color: colors.bronze, title: 'Bilans & suivi', text: 'Bilans Biody, mensurations et progrès suivis dans l’app, semaine après semaine.', price: 'inclus dans ton suivi' },
 ];
 const POINTS = ['Réservation en 2 clics', 'Cartes 5 ou 10 cours', 'Annulation gratuite jusqu’à 24 h avant'];
@@ -66,6 +66,7 @@ export default function Bienvenue() {
   }
 
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['-25deg', '0deg'] });
+  const [barH, setBarH] = useState(0);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -73,7 +74,10 @@ export default function Bienvenue() {
       <View pointerEvents="none" style={{ position: 'absolute', top: -120, left: -100, width: 320, height: 320, borderRadius: 160, backgroundColor: 'rgba(72,137,201,0.14)' }} />
       <View pointerEvents="none" style={{ position: 'absolute', top: 260, right: -140, width: 300, height: 300, borderRadius: 150, backgroundColor: 'rgba(72,137,201,0.10)' }} />
 
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 130, paddingHorizontal: 20, alignItems: 'center', gap: 22 }}>
+      {/* La marge basse était un nombre écrit à la main (130). La barre fixe mesure plus
+          que ça dès que sa phrase passe sur deux lignes, et la dernière carte disparaissait
+          dessous. Elle se mesure maintenant elle-même. */}
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: (barH || 130) + 24, paddingHorizontal: 20, alignItems: 'center', gap: 22 }}>
         <View style={{ alignSelf: 'center', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', maxWidth: 560, width: '100%' }}>
           <LangSwitch />
           <Pressable accessibilityRole="button" onPress={skip} hitSlop={12}>
@@ -127,21 +131,34 @@ export default function Bienvenue() {
         </Appear>
 
         <Appear delay={700 + OFFERS.length * 140}>
-          <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, textAlign: 'center' }}>
-            📍 Studio Nations · Genève   ·   📍 Studio Versoix
-          </Text>
+          {/* Une épingle PAR studio, chaque paire icône + nom restant solidaire. Une seule
+              épingle devant les deux noms se retrouvait seule sur sa ligne dès 375 px de
+              large, le texte passant en dessous. */}
+          <View style={{ flexDirection: 'row', gap: 20, justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}>
+            {['Studio Nations · Genève', 'Studio Versoix'].map((lieu) => (
+              <View key={lieu} style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+                <Icon name="lieu" color={colors.muted} size={17} />
+                <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{t(lieu)}</Text>
+              </View>
+            ))}
+          </View>
         </Appear>
       </ScrollView>
 
       {/* Bouton d'action fixe en bas de l'écran */}
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 14, paddingBottom: insets.bottom + 18, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.line, alignItems: 'center' }}>
+      <View onLayout={(e) => setBarH(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 14, paddingBottom: insets.bottom + 18, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.line, alignItems: 'center' }}>
         <Animated.View style={{ width: '100%', maxWidth: 560, transform: [{ scale: pulse }] }}>
           <Pressable
             accessibilityRole="button"
             onPress={go}
             style={({ pressed }) => ({ backgroundColor: colors.accent, borderRadius: radius.button, paddingVertical: 18, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}
           >
-            <Text style={{ fontFamily: fonts.bodyBold, color: colors.onAccent, fontSize: 18, letterSpacing: 1 }}>{t('Allons-y, c’est parti !')} 🚀</Text>
+            {/* Plus de fusée : un emoji dans le bouton principal d'une app de coaching sportif
+                sonne « application gratuite ». Ce bouton est déjà le seul aplat orange de
+                l'écran, il n'a besoin de rien de plus pour être vu. */}
+            <Text style={{ fontFamily: fonts.bodyBold, color: colors.onAccent, fontSize: 18, letterSpacing: 0.2 }}>
+              {t('Allons-y, c’est parti !')}
+            </Text>
           </Pressable>
         </Animated.View>
         <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, marginTop: 8 }}>

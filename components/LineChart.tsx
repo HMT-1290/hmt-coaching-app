@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
-import { Text, dl } from '../lib/i18n';
+import { Text, dl, t } from '../lib/i18n';
 import Svg, { Circle, Line, Polyline } from 'react-native-svg';
-import { colors, fonts } from '../lib/theme';
+import { colors, fonts, space } from '../lib/theme';
 
 /** Petite courbe d'évolution (une valeur par bilan), avec ligne de référence facultative. */
 export function LineChart({
@@ -62,17 +62,26 @@ export function LineChart({
           <Circle key={i} cx={x(i)} cy={y(p.value)} r={4} fill={colors.bg} stroke={color} strokeWidth={2} />
         ))}
       </Svg>
+      {/* La légende était coincée entre les deux dates sur une seule ligne : à 375 px
+          elle se repliait et on lisait « 17.08.2026- - référence saine 83,8 kg ». Les
+          dates gardent leur ligne, la légende a la sienne, et le tiret ASCII est
+          remplacé par un vrai trait pointillé de la même couleur que celui du graphe. */}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{new Date(points[0].date + 'T00:00:00').toLocaleDateString(dl())}</Text>
-        {reference != null ? (
-          <Text style={{ fontFamily: fonts.body, color: colors.brand, fontSize: 16 }}>
-            - - référence saine {reference.toLocaleString(dl(), { maximumFractionDigits: 1 })} {unit}
-          </Text>
-        ) : null}
         <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
           {new Date(points[points.length - 1].date + 'T00:00:00').toLocaleDateString(dl())}
         </Text>
       </View>
+      {reference != null ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+          <Svg width={22} height={2} accessibilityElementsHidden>
+            <Line x1={0} x2={22} y1={1} y2={1} stroke={colors.brandLight} strokeWidth={2} strokeDasharray="4 4" />
+          </Svg>
+          <Text style={{ fontFamily: fonts.body, color: colors.brand, fontSize: 16 }}>
+            {`${t('référence saine')} ${reference.toLocaleString(dl(), { maximumFractionDigits: 1 })} ${unit}`}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }

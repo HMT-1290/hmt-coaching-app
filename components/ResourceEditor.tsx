@@ -4,7 +4,7 @@ import { Platform, View } from 'react-native';
 import { t } from '../lib/i18n';
 import { getContent, type Resource } from '../lib/resources';
 import { supabase } from '../lib/supabase';
-import { Body, Button, Card, Chip, Field, Label, Notice, Row, Title } from './ui';
+import { BackLink, Body, Button, Card, Chip, Field, Label, Notice, Row, Title } from './ui';
 
 /** Création et modification d'une ressource (coach). */
 export function ResourceEditor({ resource, categories, onDone }: { resource: Resource | null; categories: string[]; onDone: () => void }) {
@@ -81,7 +81,7 @@ export function ResourceEditor({ resource, categories, onDone }: { resource: Res
 
   return (
     <View style={{ gap: 16 }}>
-      <Button title="‹ Fiches" variant="ghost" small onPress={onDone} />
+      <BackLink label="Fiches" onPress={onDone} />
       <Title>{resource ? 'Modifier la fiche' : 'Nouvelle fiche'}</Title>
       <Card>
         <Row>

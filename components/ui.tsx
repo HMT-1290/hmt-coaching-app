@@ -1,8 +1,19 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View, type TextInputProps, type ViewStyle } from 'react-native';
 import { Text, TextInput, t } from '../lib/i18n';
+import { Icon } from './Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, fonts, radius, shadow, space, touch, typo } from '../lib/theme';
+import { colors, fonts, radius, relief, shadow, space, touch, typo } from '../lib/theme';
+
+/**
+ * Survol. Le web a un curseur, le tactile n'en a pas : `hovered` reste simplement faux
+ * sur téléphone, sans code conditionnel. Le callback de style de `Pressable` n'expose
+ * que `pressed`, d'où cet état local plutôt qu'un cast sur son type.
+ */
+function useHover() {
+  const [hovered, setHovered] = useState(false);
+  return { hovered, hoverProps: { onHoverIn: () => setHovered(true), onHoverOut: () => setHovered(false) } };
+}
 
 export function Screen({ children, wide }: { children: ReactNode; wide?: boolean }) {
   const insets = useSafeAreaInsets();
@@ -20,14 +31,38 @@ export function Screen({ children, wide }: { children: ReactNode; wide?: boolean
   );
 }
 
-export function Title({ children, accent, size = 34 }: { children: string; accent?: string; size?: number }) {
+export function Title({ children, accent, size = 34, sub }: { children: string; accent?: string; size?: number; sub?: string }) {
   // `size` reste accepté pour les appels existants, mais ne descend jamais sous h2.
   const fontSize = Math.max(typo.h2.fontSize, Math.round(size * 0.9));
   return (
-    <Text accessibilityRole="header" style={[styles.title, { fontSize, lineHeight: Math.round(fontSize * 1.18) }]}>
-      {children}
-      {accent ? <Text style={styles.titleAccent}> {accent}</Text> : null}
-    </Text>
+    <View style={{ gap: space.sm }}>
+      <Text
+        accessibilityRole="header"
+        style={[styles.title, { fontSize, lineHeight: Math.round(fontSize * 1.18), letterSpacing: fontSize >= 24 ? -0.8 : 0 }]}
+      >
+        {children}
+        {accent ? <Text style={styles.titleAccent}> {accent}</Text> : null}
+      </Text>
+      {sub ? <Text style={styles.titleSub}>{sub}</Text> : null}
+    </View>
+  );
+}
+
+/**
+ * Bloc d'écran. Il porte le rythme : plus d'air AU-DESSUS de son titre qu'en dessous,
+ * pour que le titre appartienne visuellement à ce qui le suit et non à ce qui le précède.
+ * Sans ça, un écran long n'a pas de groupes, seulement une file de cartes.
+ */
+export function Section({ title, children, first }: { title?: string; children: ReactNode; first?: boolean }) {
+  return (
+    <View style={{ marginTop: first ? 0 : space.section - space.xl, gap: space.lg }}>
+      {title ? (
+        <Text accessibilityRole="header" style={styles.sectionTitle}>
+          {t(title)}
+        </Text>
+      ) : null}
+      <View style={{ gap: space.xl }}>{children}</View>
+    </View>
   );
 }
 
@@ -39,7 +74,7 @@ export function Body({ children, muted, style }: { children: ReactNode; muted?: 
   return <Text style={[styles.body, muted && { color: colors.muted }, style]}>{children}</Text>;
 }
 
-/** Le chiffre qui compte : bilan, écart gauche/droite, progression. Le seul usage du bronze. */
+/** Le chiffre qui compte : bilan, écart gauche/droite, progression. Un des rares usages de l'orange. */
 export function Figure({ value, unit, label }: { value: string; unit?: string; label?: string }) {
   return (
     <View style={{ gap: space.xs }}>
@@ -52,8 +87,117 @@ export function Figure({ value, unit, label }: { value: string; unit?: string; l
   );
 }
 
-export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
-  return <View style={[styles.card, style]}>{children}</View>;
+/**
+ * Carte. `raised` est réservé à UNE carte par écran : celle qui porte l'action du moment.
+ * Deux cartes relevées côte à côte et plus rien ne se détache.
+ *
+ * `onPress` la rend cliquable d'un bloc, avec survol au curseur et cible tactile entière,
+ * au lieu d'un lien minuscule au fond de la carte.
+ */
+export function Card({
+  children,
+  style,
+  raised,
+  onPress,
+}: {
+  children: ReactNode;
+  style?: ViewStyle;
+  raised?: boolean;
+  onPress?: () => void;
+}) {
+  const base = raised ? relief.raised : relief.card;
+  // Le hook est appelé avant tout retour anticipé : son ordre ne doit pas dépendre
+  // de la présence de `onPress`.
+  const { hovered, hoverProps } = useHover();
+  if (!onPress) return <View style={[styles.card, base, style]}>{children}</View>;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      {...hoverProps}
+      style={({ pressed }) => [
+        styles.card,
+        base,
+        (hovered || pressed) && { backgroundColor: colors.hover, borderColor: colors.line },
+        style,
+      ]}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
+/**
+ * Pastille d'initiales. Elle vient de l'accueil coach, où elle était écrite à la main ;
+ * la liste des conversations, qui montre les mêmes personnes, n'en avait pas. Une seule
+ * forme pour une personne, partout.
+ */
+export function Avatar({ name, size = 44 }: { name: string | null | undefined; size?: number }) {
+  const initiales = (name ?? '?')
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: radius.pill,
+        backgroundColor: colors.tintBrandSoft,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <Text style={{ fontFamily: fonts.head, color: colors.brand, fontSize: Math.round(size * 0.38) }}>{initiales}</Text>
+    </View>
+  );
+}
+
+/** Filet de séparation à l'intérieur d'une carte. Il remplace une carte imbriquée, toujours fautive. */
+export function Divider() {
+  return <View style={styles.divider} />;
+}
+
+/**
+ * Retour en arrière. C'était un bouton pleine largeur, aussi lourd que les actions de la
+ * page : le geste le plus banal de l'écran avait le poids le plus fort. C'est un lien,
+ * aligné à gauche, avec la cible tactile de 48 px gardée par `minHeight`.
+ */
+export function BackLink({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="link"
+      onPress={onPress}
+      style={({ pressed }) => ({ minHeight: touch.min, justifyContent: 'center', alignSelf: 'flex-start', opacity: pressed ? 0.7 : 1 })}
+    >
+      <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand, fontSize: 17 }}>{`\u2039 ${t(label)}`}</Text>
+    </Pressable>
+  );
+}
+
+/**
+ * Pastille d'état : « payé », « en attente », « annulé ». Le texte garde sa couleur pleine
+ * sur une teinte à 14 % — assez pour que l'état se repère sans lecture, assez peu pour que
+ * le contraste du texte tienne (5,7:1 au plus serré).
+ */
+export function Badge({ label, kind = 'neutral' }: { label: string; kind?: 'neutral' | 'ok' | 'warn' | 'error' | 'accent' }) {
+  const map = {
+    neutral: [colors.muted, 'rgba(179,179,179,0.12)'],
+    ok: [colors.success, colors.successTint],
+    warn: [colors.warning, colors.warningTint],
+    error: [colors.danger, colors.dangerTint],
+    accent: [colors.accent, colors.accentTint],
+  } as const;
+  const [fg, bg] = map[kind];
+  return (
+    <View style={[styles.badge, { backgroundColor: bg }]}>
+      <Text style={[styles.badgeText, { color: fg }]} numberOfLines={1}>
+        {t(label)}
+      </Text>
+    </View>
+  );
 }
 
 export function Button({
@@ -63,79 +207,148 @@ export function Button({
   loading,
   disabled,
   small,
+  icon,
 }: {
   title: string;
   onPress: () => void;
-  variant?: 'orange' | 'blue' | 'ghost' | 'onBrand';
+  variant?: 'orange' | 'blue' | 'ghost' | 'onBrand' | 'danger';
   loading?: boolean;
   disabled?: boolean;
   small?: boolean;
+  /**
+   * Nom d'une icône de `components/Icon.tsx`. C'est ce qui remplace les emoji glissés
+   * dans les libellés (« 📅 Agenda du téléphone ») : une icône dessinée prend la couleur
+   * du bouton, garde le même dessin d'un téléphone à l'autre, et sort le pictogramme de
+   * la chaîne à traduire — l'emoji, lui, était recopié dans la version anglaise.
+   */
+  icon?: string;
 }) {
   // `orange` = action principale, en orange plein avec du texte bleu nuit dessus.
   // `blue` = action secondaire, carte sombre bordée de bleu. `ghost` = tertiaire.
   // `onBrand` = action posée sur un aplat clair, où l'orange sur orange disparaîtrait.
+  // `danger` = la confirmation d'un geste qu'on ne rattrape pas. L'orange est la couleur
+  // du « vas-y » dans toute l'app : s'en servir pour supprimer définitivement un compte
+  // fait ressembler le dernier bouton à tous les autres. Le rouge le distingue.
+  const { hovered, hoverProps } = useHover();
+  const plein = variant === 'orange' || variant === 'danger';
   const bg =
     variant === 'orange'
       ? colors.accent
-      : variant === 'onBrand'
+      : variant === 'danger'
+        ? colors.danger
+        : variant === 'onBrand'
+          ? colors.onAccent
+          : variant === 'blue'
+            ? colors.surface
+            : 'transparent';
+  const inactive = disabled || loading;
+  const fg =
+    inactive && plein
+      ? colors.muted
+      : plein
         ? colors.onAccent
-        : variant === 'blue'
-          ? colors.surface
-          : 'transparent';
-  const fg = variant === 'orange' ? colors.onAccent : variant === 'onBrand' ? colors.accent : colors.brand;
+        : variant === 'onBrand'
+          ? colors.accent
+          : colors.brand;
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled: !!inactive, busy: !!loading }}
       onPress={onPress}
-      disabled={disabled || loading}
+      disabled={inactive}
+      {...hoverProps}
       style={({ pressed }) => [
         styles.button,
         small && styles.buttonSmall,
         variant === 'ghost' && styles.buttonGhost,
         variant === 'blue' && styles.buttonSecondary,
-        { backgroundColor: bg, opacity: disabled ? 0.45 : pressed ? 0.88 : 1 },
+        // Un bouton désactivé ne se fabrique pas en baissant l'opacité du bouton actif :
+        // l'orange vire au brun sale et son libellé tombe à 2,14:1, ce qui se lit comme
+        // « cassé » plutôt que « pas encore ». Il prend une surface neutre et du texte
+        // gris, qui disent la même chose en restant lisibles.
+        { backgroundColor: inactive && plein ? colors.surface2 : bg },
+        // Le survol éclaircit, l'appui assombrit : deux retours distincts, pas le même.
+        !inactive && hovered && !pressed && (variant === 'ghost' || variant === 'blue') && { backgroundColor: colors.hover },
+        !inactive && hovered && !pressed && variant === 'orange' && { backgroundColor: colors.accentHover },
+        !inactive && hovered && !pressed && variant === 'danger' && { backgroundColor: colors.dangerHover },
+        inactive && plein && { borderWidth: 1, borderColor: colors.lineSoft },
+        { opacity: inactive && !plein ? 0.45 : pressed ? 0.86 : 1 },
       ]}
     >
       {loading ? (
         <ActivityIndicator color={fg} />
       ) : (
-        <Text style={[styles.buttonText, small && { fontSize: 16 }, { color: fg }]}>{t(title).toUpperCase()}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          {icon ? <Icon name={icon} color={fg} size={small ? 18 : 20} /> : null}
+          <Text style={[styles.buttonText, small && { fontSize: 16 }, { color: fg }]}>{t(title)}</Text>
+        </View>
       )}
     </Pressable>
   );
 }
 
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
+  const [focused, setFocused] = useState(false);
   return (
-    <View style={{ gap: space.sm, flexGrow: 1, flexBasis: 160 }}>
+    // `flexBasis: 160` disait « au moins 160 px de LARGE », ce qui est vrai quand le
+    // champ est dans une `Row`. Posé seul dans un écran, qui est une colonne, flex-basis
+    // s'applique à la hauteur : le conteneur mesurait 160 px pour 88 px de contenu, et
+    // chaque champ isolé traînait 72 px de vide sous lui. `minWidth` dit la même chose
+    // sans dépendre du sens de la ligne, et le retour à la ligne dans une `Row` tient.
+    <View style={{ gap: space.sm, flexGrow: 1, flexBasis: 'auto', minWidth: 160 }}>
       <Text style={styles.fieldLabel}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={colors.muted}
         {...props}
-        style={[styles.input, props.multiline && { height: 104, paddingTop: 14, textAlignVertical: 'top' }, props.style]}
+        onFocus={(e) => {
+          setFocused(true);
+          props.onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          props.onBlur?.(e);
+        }}
+        style={[
+          styles.input,
+          // Le champ actif se signale par sa bordure, pas par un halo : sur fond nuit un
+          // halo coloré bave, une bordure franche se voit du premier coup d'œil.
+          focused && { borderColor: colors.focus, backgroundColor: colors.surfaceRaised },
+          props.multiline && { height: 104, paddingTop: 14, textAlignVertical: 'top' },
+          props.style,
+        ]}
       />
     </View>
   );
 }
 
 export function Chip({ label, active, onPress }: { label: string; active?: boolean; onPress: () => void }) {
+  const { hovered, hoverProps } = useHover();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: !!active }}
       onPress={onPress}
-      style={[styles.chip, active ? styles.chipOn : styles.chipOff]}
+      {...hoverProps}
+      // `flexShrink` + `maxWidth` : un nom d'offre long (« Personal training
+      // subscription… ») sortait de l'écran à 375 px, coupé net par le bord de la carte.
+      // La pastille se rétrécit, le texte s'abrège, la pastille reste entière.
+      style={[styles.chip, { flexShrink: 1, maxWidth: '100%' }, active ? styles.chipOn : styles.chipOff, !active && hovered && { backgroundColor: colors.hover }]}
     >
-      <Text style={[styles.chipText, { color: active ? colors.onAccent : colors.text }]}>{label}</Text>
+      <Text numberOfLines={1} style={[styles.chipText, { color: active ? colors.onAccent : colors.text }]}>{label}</Text>
     </Pressable>
   );
 }
 
 export function ProgressBar({ pct, color = colors.accent }: { pct: number; color?: string }) {
+  const clamped = Math.max(0, Math.min(100, pct));
   return (
-    <View style={styles.barTrack}>
-      <View style={[styles.barFill, { width: `${Math.max(0, Math.min(100, pct))}%`, backgroundColor: color }]} />
+    <View
+      style={styles.barTrack}
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped) }}
+    >
+      <View style={[styles.barFill, { width: `${clamped}%`, backgroundColor: color }]} />
     </View>
   );
 }
@@ -143,11 +356,45 @@ export function ProgressBar({ pct, color = colors.accent }: { pct: number; color
 export function Notice({ text, kind = 'info' }: { text: string | null; kind?: 'info' | 'error' | 'ok' }) {
   if (!text) return null;
   const color = kind === 'error' ? colors.danger : kind === 'ok' ? colors.success : colors.brand;
-  return <Text style={[styles.body, { color }]}>{text}</Text>;
+  const bg = kind === 'error' ? colors.dangerTint : kind === 'ok' ? colors.successTint : colors.tintBrandSoft;
+  return (
+    <View style={[styles.notice, { backgroundColor: bg, borderColor: color }]} accessibilityLiveRegion="polite">
+      <Text style={[styles.body, { color }]}>{text}</Text>
+    </View>
+  );
 }
 
 export function Row({ children, style }: { children: ReactNode; style?: ViewStyle }) {
   return <View style={[{ flexDirection: 'row', alignItems: 'center', gap: space.md, flexWrap: 'wrap' }, style]}>{children}</View>;
+}
+
+/**
+ * Écran vide. Il explique ce qui viendra ici et comment l'y mettre : « Aucune séance »
+ * tout seul laisse l'utilisateur deviner s'il a un bug ou rien à faire.
+ */
+export function EmptyState({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {
+  return (
+    <View style={styles.empty}>
+      <Text style={styles.emptyTitle}>{t(title)}</Text>
+      {text ? <Text style={[styles.caption, { textAlign: 'center' }]}>{t(text)}</Text> : null}
+      {children}
+    </View>
+  );
+}
+
+/**
+ * Attente. Des blocs à la place du contenu à venir, pas un rond qui tourne au milieu
+ * de la page : la forme de l'écran reste stable et rien ne saute quand les données
+ * arrivent. `Loading` reste exporté pour les appels existants.
+ */
+export function Skeleton({ lines = 3 }: { lines?: number }) {
+  return (
+    <View style={{ gap: space.md }} accessibilityLabel={t('Chargement…')}>
+      {Array.from({ length: lines }).map((_, i) => (
+        <View key={i} style={[styles.skelLine, { width: i === lines - 1 ? '60%' : '100%' }]} />
+      ))}
+    </View>
+  );
 }
 
 export function Loading() {
@@ -160,22 +407,34 @@ export function Loading() {
 
 const styles = StyleSheet.create({
   screen: { padding: space.xl, paddingBottom: space.xxxl, gap: space.xl, width: '100%', alignSelf: 'center' },
-  title: { fontFamily: fonts.head, color: colors.text, letterSpacing: -0.4 },
+  title: { fontFamily: fonts.head, color: colors.text },
   titleAccent: { fontFamily: fonts.head, color: colors.accent },
-  label: { fontFamily: fonts.label, ...typo.label, color: colors.accent },
+  titleSub: { fontFamily: fonts.body, color: colors.muted, ...typo.body },
+  sectionTitle: { fontFamily: fonts.head, color: colors.text, ...typo.h3 },
+  // Libellé de section : gris, pas orange. L'orange redevient ce qu'il annonce être,
+  // un accent — bouton principal, état actif, le chiffre qui compte. Soixante-dix-huit
+  // libellés orange faisaient de l'accent la couleur la plus courante de l'app.
+  label: { fontFamily: fonts.label, ...typo.label, color: colors.muted },
   body: { fontFamily: fonts.body, color: colors.text, ...typo.body },
   caption: { fontFamily: fonts.body, color: colors.muted, ...typo.caption },
-  figure: { fontFamily: fonts.headStrong, color: colors.accent, ...typo.figure },
+  figure: { fontFamily: fonts.headStrong, color: colors.accent, ...typo.figure, fontVariant: ['tabular-nums'] },
   figureUnit: { fontFamily: fonts.bodyMedium, color: colors.muted, ...typo.h3 },
   card: {
-    backgroundColor: colors.surface,
-    borderColor: colors.line,
-    borderWidth: 1,
-    borderRadius: radius.card,
     padding: space.xl,
     gap: space.lg,
     ...shadow.card,
   },
+  divider: { height: 1, backgroundColor: colors.line, marginVertical: space.xs },
+  badge: {
+    alignSelf: 'flex-start',
+    // `flexShrink` est ce qui l'empêche de pousser le chevron hors de la ligne quand
+    // son libellé est long : à 375 px, « En attente de son anamnèse » débordait.
+    flexShrink: 1,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
+    borderRadius: radius.pill,
+  },
+  badgeText: { fontFamily: fonts.bodyBold, ...typo.caption },
   button: {
     minHeight: 56,
     borderRadius: radius.button,
@@ -184,31 +443,41 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.xl,
   },
   buttonSmall: { minHeight: touch.min },
-  buttonGhost: { borderWidth: 1, borderColor: colors.line },
+  buttonGhost: { borderWidth: 1, borderColor: colors.lineSoft },
   buttonSecondary: { borderWidth: 1, borderColor: colors.brandSoft },
   buttonText: { fontFamily: fonts.label, ...typo.button },
   fieldLabel: { fontFamily: fonts.bodyBold, color: colors.text, ...typo.caption },
   input: {
     minHeight: 56,
-    borderRadius: radius.button,
+    borderRadius: radius.input,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: colors.lineSoft,
     backgroundColor: colors.surface2,
     color: colors.text,
     paddingHorizontal: space.lg,
     fontFamily: fonts.body,
     ...typo.body,
   },
+  notice: {
+    borderWidth: 1,
+    borderLeftWidth: 1,
+    borderRadius: radius.input,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.md,
+  },
   chip: {
     minHeight: touch.min,
     paddingHorizontal: space.lg,
-    borderRadius: radius.button,
+    borderRadius: radius.pill,
     justifyContent: 'center',
     alignItems: 'center',
   },
   chipOn: { backgroundColor: colors.accent },
-  chipOff: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
+  chipOff: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineSoft },
   chipText: { fontFamily: fonts.bodyBold, ...typo.caption },
-  barTrack: { height: 6, borderRadius: radius.pill, backgroundColor: colors.surface2, overflow: 'hidden' },
+  barTrack: { height: 8, borderRadius: radius.pill, backgroundColor: colors.surface2, overflow: 'hidden' },
   barFill: { height: '100%', borderRadius: radius.pill },
+  empty: { paddingVertical: space.xxl, paddingHorizontal: space.lg, alignItems: 'center', gap: space.md },
+  emptyTitle: { fontFamily: fonts.head, color: colors.text, ...typo.h3, textAlign: 'center' },
+  skelLine: { height: 18, borderRadius: radius.input, backgroundColor: colors.surface2 },
 });

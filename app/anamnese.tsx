@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Text, TextInput, dl , t} from '../lib/i18n';
 import { FormField } from '../components/FormFields';
-import { Body, Button, Card, Label, Loading, Notice, ProgressBar, Row, Screen, Title } from '../components/ui';
+import { BackLink, Body, Button, Card, Label, Notice, ProgressBar, Row, Screen, Skeleton, Title } from '../components/ui';
 import { COACH_SECTION, progress, redFlags, SECTIONS, type Answers, type Section } from '../lib/anamnese';
 import { useAuth } from '../lib/auth';
 import { supabase } from '../lib/supabase';
@@ -121,7 +121,7 @@ export default function Anamnese() {
     } else setMsg({ kind: 'ok', text: 'Enregistré.' });
   }
 
-  if (!row) return <Screen wide><Loading /></Screen>;
+  if (!row) return <Screen wide><Card><Skeleton lines={7} /></Card></Screen>;
   const flags = redFlags(answers);
   const pct = progress(answers);
   const canSubmit = consentInternal && signedName.trim().length > 2;
@@ -155,7 +155,7 @@ export default function Anamnese() {
 
   return (
     <Screen wide>
-      <Button title={isCoach ? '‹ Fiche client' : '‹ Accueil'} variant="ghost" small onPress={() => router.replace(isCoach ? `/client/${clientId}` : '/')} />
+      <BackLink label={isCoach ? 'Fiche client' : 'Accueil'} onPress={() => router.replace(isCoach ? `/client/${clientId}` : '/')} />
       <View style={{ gap: 6 }}>
         <Title accent={isCoach ? clientName : 'Bilan initial.'}>Anamnèse.</Title>
         <Body muted>

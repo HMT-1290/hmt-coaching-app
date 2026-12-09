@@ -4,7 +4,7 @@ import { Text } from '../lib/i18n';
 import { todayISO } from '../lib/data';
 import { supabase } from '../lib/supabase';
 import { colors, fonts } from '../lib/theme';
-import { Body, Button, Card, Chip, Field, Label, Loading, Notice, Row } from './ui';
+import { Body, Button, Card, Chip, Field, Label, Notice, Row, Skeleton } from './ui';
 
 /**
  * Assigne un des programmes types au client : un modèle, une date de début,
@@ -103,7 +103,7 @@ export function AssignTemplateCard({
     onAssigned();
   }
 
-  if (list === null) return <Card><Loading /></Card>;
+  if (list === null) return <Card><Skeleton lines={4} /></Card>;
 
   // Deux états vides à ne pas confondre : aucun modèle du tout, ou des modèles
   // présents mais tous désactivés. Le second se règle en une ligne de SQL.

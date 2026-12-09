@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Text, TextInput, t , exName} from '../../lib/i18n';
-import { Body, Button, Card, Chip, Field, Label, Loading, Notice, Row, Screen, Title } from '../../components/ui';
+import { Body, Button, Card, Chip, EmptyState, Field, Label, Notice, Row, Screen, Skeleton, Title } from '../../components/ui';
 import { YouTube } from '../../components/YouTube';
 import { useAuth } from '../../lib/auth';
 import { DAYS, phaseFor, todayISO, type WorkoutExercise } from '../../lib/data';
@@ -144,13 +144,27 @@ function SeanceInner() {
         </View>
       </Screen>
     );
-  if (loading) return <Screen><Loading /></Screen>;
+  if (loading)
+    return (
+      <Screen>
+        <Card>
+          <Skeleton lines={6} />
+        </Card>
+      </Screen>
+    );
+  // L'écran vide était une carte avec une phrase et rien d'autre, puis un demi-écran de
+  // vide. Il dit maintenant la même chose et propose les deux gestes possibles en attendant.
   if (!program || workouts.length === 0)
     return (
       <Screen>
         <Title accent="Bientôt.">Séance.</Title>
         <Card>
-          <Body>Aucune séance prévue cette semaine. Ton coach va bientôt publier ton programme.</Body>
+          <EmptyState title="Aucune séance prévue cette semaine" text="Ton coach va bientôt publier ton programme.">
+            <Row style={{ justifyContent: 'center' }}>
+              <Button title="Réserver un cours" variant="blue" small icon="reserver" onPress={() => router.push('/reserver')} />
+              <Button title="Écrire à mon coach" variant="blue" small icon="messages" onPress={() => router.push('/messages')} />
+            </Row>
+          </EmptyState>
         </Card>
       </Screen>
     );
@@ -186,7 +200,7 @@ function SeanceInner() {
       ) : null}
 
       {items === null ? (
-        <Loading />
+        <Skeleton lines={5} />
       ) : (
         items.map((i, idx) => (
           <Card key={i.id}>

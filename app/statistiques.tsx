@@ -5,8 +5,8 @@ import { activityOf, ACTIVITIES } from '../lib/agenda';
 import { useAuth } from '../lib/auth';
 import { Text, t } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
-import { colors, fonts } from '../lib/theme';
-import { Body, Button, Card, Chip, Label, Loading, Row, Screen, Title } from '../components/ui';
+import { colors, fonts, space, typo } from '../lib/theme';
+import { BackLink, Body, Card, Chip, Divider, Label, Row, Screen, Skeleton, Title } from '../components/ui';
 
 // Tableau de bord du coach : fréquentation, remplissage, heures chargées.
 type B = { status: string; late_cancel: boolean | null; client_id: string; profiles: { full_name: string | null; email: string | null } | null };
@@ -111,7 +111,7 @@ export default function Statistiques() {
 
   return (
     <Screen wide>
-      <Button title="‹ Retour" variant="ghost" small onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+      <BackLink label="Retour" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       <Title accent="Fréquentation.">Tableau de bord</Title>
       <Row style={{ gap: 6 }}>
         <Chip label="30 derniers jours" active={period === '30'} onPress={() => setPeriod('30')} />
@@ -120,7 +120,7 @@ export default function Statistiques() {
       </Row>
 
       {!st ? (
-        <Loading />
+        <Card><Skeleton lines={5} /></Card>
       ) : (
         <>
           <Row style={{ gap: 10 }}>
@@ -153,16 +153,19 @@ export default function Statistiques() {
               <>
                 <View style={{ gap: 3 }}>
                   <View style={{ flexDirection: 'row', gap: 3 }}>
-                    <View style={{ width: 34 }} />
+                    <View style={{ width: 36 }} />
+                    {/* Une colonne fait ~20 px de large : « 10 » en 16 px n'y entre pas et
+                        poussait la dernière heure hors de la carte. 13 px (l'exception
+                        d'en-tête de colonne de la charte) et une heure sur deux. */}
                     {HOURS.map((h) => (
-                      <Text key={h} style={{ flex: 1, textAlign: 'center', fontFamily: fonts.body, fontSize: 16, color: colors.muted }}>
-                        {h}
+                      <Text key={h} style={{ flex: 1, textAlign: 'center', fontFamily: fonts.body, ...typo.columnHeader, color: colors.muted }}>
+                        {h % 2 === 1 ? h : ''}
                       </Text>
                     ))}
                   </View>
                   {DAYS.map((d, di) => (
                     <View key={d} style={{ flexDirection: 'row', gap: 3, alignItems: 'center' }}>
-                      <Text style={{ width: 34, fontFamily: fonts.bodyBold, fontSize: 16, color: colors.muted }}>{t(d)}</Text>
+                      <Text style={{ width: 36, fontFamily: fonts.bodyBold, ...typo.columnHeader, color: colors.muted }}>{t(d)}</Text>
                       {HOURS.map((h) => {
                         const v = st.heat.get(`${di}-${h}`) ?? 0;
                         return (
@@ -210,7 +213,14 @@ export default function Statistiques() {
               </Card>
             </View>
           </Row>
-          <Body muted>{`${slots?.length ?? 0} ${t('créneau(x) sur la période')} · ${activityOf('pt').label} ${t('compté comme réservé dès 1 inscrit')}`}</Body>
+          {/* Note de bas de page : un filet dit qu'elle commente la page entière, au lieu
+              de flotter sur le fond comme une phrase oubliée sous la dernière carte. */}
+          <View style={{ gap: space.md }}>
+            <Divider />
+            <Text style={{ fontFamily: fonts.body, ...typo.caption, color: colors.muted }}>
+              {`${slots?.length ?? 0} ${t('créneau(x) sur la période')} · ${activityOf('pt').label} ${t('compté comme réservé dès 1 inscrit')}`}
+            </Text>
+          </View>
         </>
       )}
     </Screen>

@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Text } from '../../lib/i18n';
+import { Text, t } from '../../lib/i18n';
+import { Icon } from '../../components/Icon';
 import Chat from '../../components/Chat';
 import { CallButtons } from '../../components/WhatsAppButton';
 import { supabase } from '../../lib/supabase';
@@ -40,9 +41,10 @@ export default function CoachChat() {
             <Pressable
               accessibilityRole="link"
               onPress={() => router.push(`/client/${id}`)}
-              style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 22, borderWidth: 1, borderColor: '#25D366', justifyContent: 'center' }}
+              style={{ minHeight: 48, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: '#25D366', flexDirection: 'row', alignItems: 'center', gap: 8, justifyContent: 'center' }}
             >
-              <Text style={{ fontFamily: fonts.bodyBold, color: '#25D366', fontSize: 16 }}>📞 Ajouter son WhatsApp</Text>
+              <Icon name="telephone" color="#25D366" size={18} />
+              <Text style={{ fontFamily: fonts.bodyBold, color: '#25D366', fontSize: 16 }}>{t('Ajouter son WhatsApp')}</Text>
             </Pressable>
           )}
         </View>

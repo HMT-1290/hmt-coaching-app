@@ -3,12 +3,12 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { ResourceEditor } from '../../components/ResourceEditor';
-import { Body, Button, Card, Chip, Label, Loading, Row, Screen, Title } from '../../components/ui';
+import { Badge, Body, Button, Card, Chip, Label, Row, Screen, Skeleton, Title } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { Text, t, useLang } from '../../lib/i18n';
 import { isPaid, RESOURCE_COLS, type Resource } from '../../lib/resources';
 import { supabase } from '../../lib/supabase';
-import { colors, fonts } from '../../lib/theme';
+import { colors, fonts, space, typo } from '../../lib/theme';
 
 function RessourcesInner() {
   const { profile, session } = useAuth();
@@ -54,7 +54,7 @@ function RessourcesInner() {
     }, [load])
   );
 
-  if (list === null) return <Screen><Loading /></Screen>;
+  if (list === null) return <Screen><Card><Skeleton lines={6} /></Card></Screen>;
 
   if (editing) {
     return (
@@ -113,29 +113,33 @@ function RessourcesInner() {
       ) : null}
 
       {shown.map((r, i) => (
-        <View key={r.id} style={{ gap: 8 }}>
-          {!cat && (i === 0 || shown[i - 1].category !== r.category) ? <Label>{r.category}</Label> : null}
+        <View key={r.id} style={{ gap: space.md }}>
+          {/* La catégorie regroupe des cartes : c'est un titre de section, pas le petit
+              libellé en capitales qui nomme un bloc à l'intérieur d'une carte. */}
+          {!cat && (i === 0 || shown[i - 1].category !== r.category) ? (
+            <Text accessibilityRole="header" style={{ fontFamily: fonts.head, color: colors.text, ...typo.h3, paddingTop: i === 0 ? 0 : space.lg }}>
+              {r.category}
+            </Text>
+          ) : null}
           <Pressable accessibilityRole="link" onPress={() => router.push(`/ressource/${r.id}`)} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
             <Card>
               <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }}>
                 <View style={{ flex: 1, gap: 4 }}>
                   <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 20 }}>{r.title}</Text>
                   {r.summary ? <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, lineHeight: 20 }}>{r.summary}</Text> : null}
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand, fontSize: 16 }}>
-                    {[
-                      isPaid(r)
-                        ? !coach && access.get(r.id) === 'granted'
-                          ? t('✓ Débloqué')
-                          : !coach && access.get(r.id) === 'requested'
-                            ? t('⏳ Paiement en vérification')
-                            : `🔒 ${r.price_chf != null ? `CHF ${r.price_chf}` : t('Payant')}`
-                        : null,
-                      coach && !r.published ? t('Brouillon') : null,
-                      coach && r.lang !== 'all' ? r.lang.toUpperCase() : null,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </Text>
+                  <Row style={{ gap: space.sm }}>
+                    {isPaid(r) ? (
+                      !coach && access.get(r.id) === 'granted' ? (
+                        <Badge label="Débloqué" kind="ok" />
+                      ) : !coach && access.get(r.id) === 'requested' ? (
+                        <Badge label="Paiement en vérification" kind="warn" />
+                      ) : (
+                        <Badge label={r.price_chf != null ? `CHF ${r.price_chf}` : t('Payant')} kind="accent" />
+                      )
+                    ) : null}
+                    {coach && !r.published ? <Badge label="Brouillon" /> : null}
+                    {coach && r.lang !== 'all' ? <Badge label={r.lang.toUpperCase()} /> : null}
+                  </Row>
                 </View>
                 <Text style={{ color: colors.muted, fontSize: 22 }}>›</Text>
               </Row>

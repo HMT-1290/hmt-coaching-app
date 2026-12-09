@@ -1,13 +1,13 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Text } from '../../lib/i18n';
+import { Text, dl, t } from '../../lib/i18n';
 import Chat from '../../components/Chat';
-import { Body, Card, Label, Loading, Screen, Title } from '../../components/ui';
+import { Avatar, Badge, Card, EmptyState, Screen, Section, Skeleton, Title } from '../../components/ui';
 import { CallButtons } from '../../components/WhatsAppButton';
 import { useAuth } from '../../lib/auth';
 import { supabase } from '../../lib/supabase';
-import { colors, fonts } from '../../lib/theme';
+import { colors, fonts, space, typo } from '../../lib/theme';
 
 import { COACH_WHATSAPP } from '../../lib/config';
 
@@ -21,9 +21,7 @@ export default function Messages() {
       header={
         <View style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.tintBrandSoft, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontFamily: fonts.head, color: colors.brand, fontSize: 16 }}>ED</Text>
-          </View>
+          <Avatar name="Eric Domi" />
           <View style={{ flex: 1 }}>
             <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 20 }}>ERIC DOMI</Text>
             <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>Ton coach HMT</Text>
@@ -68,49 +66,90 @@ function Conversations() {
     }, [load])
   );
 
+  /**
+   * Quand remonte le dernier message. Une liste de conversations sans date ne se lit
+   * pas : on ne sait ni ce qui est frais ni pourquoi l'ordre est celui-là, alors que
+   * la liste est justement triée par date. Aujourd'hui l'heure, hier le mot, au-delà
+   * la date courte — le format que tout le monde connaît des applis de messagerie.
+   */
+  const quand = (iso: string | undefined) => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    const jour = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const ecart = (jour(new Date()) - jour(d)) / 86400000;
+    if (ecart <= 0) return d.toLocaleTimeString(dl(), { hour: '2-digit', minute: '2-digit' });
+    if (ecart === 1) return t('hier');
+    if (ecart < 7) return d.toLocaleDateString(dl(), { weekday: 'short' }).replace('.', '');
+    return d.toLocaleDateString(dl(), { day: '2-digit', month: '2-digit' });
+  };
+
   const preview = (c: Conv) =>
     !c.last
       ? 'Pas encore de message'
       : c.last.kind === 'text'
         ? c.last.body
-        : { image: '📷 Photo', video: '🎬 Vidéo', audio: '🎙 Message vocal', pdf: '📄 PDF' }[c.last.kind] ?? 'Pièce jointe';
+        : // Aperçu d'une pièce jointe dans la liste des conversations. L'emoji qui
+          // ouvrait chacun de ces quatre libellés était recopié tel quel en anglais
+          // et changeait de dessin d'un téléphone à l'autre : le mot suffit.
+          { image: 'Photo', video: 'Vidéo', audio: 'Message vocal', pdf: 'PDF' }[c.last.kind] ?? 'Pièce jointe';
 
   return (
     <Screen wide>
       <Title accent="Clients.">Messages.</Title>
       {list === null ? (
-        <Loading />
+        <Card>
+          <Skeleton lines={6} />
+        </Card>
       ) : list.length === 0 ? (
         <Card>
-          <Body muted>Invite un client pour commencer une conversation.</Body>
+          <EmptyState
+            title="Aucune conversation"
+            text="Invite un client : sa conversation s'ouvre ici dès qu'il a son accès."
+          />
         </Card>
       ) : (
-        <Card style={{ gap: 0, paddingVertical: 6 }}>
-          <View style={{ paddingVertical: 10 }}>
-            <Label>Conversations</Label>
-          </View>
-          {list.map((c) => (
-            <Pressable
-              key={c.id}
-              accessibilityRole="link"
-              onPress={() => router.push(`/chat/${c.id}`)}
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.line, opacity: pressed ? 0.7 : 1 })}
-            >
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{c.full_name ?? c.email}</Text>
-                <Text numberOfLines={1} style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
-                  {preview(c)}
-                </Text>
-              </View>
-              {c.unread ? (
-                <View style={{ minWidth: 26, height: 26, borderRadius: 13, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.onAccent, fontSize: 16 }}>{c.unread}</Text>
+        <Section title="Conversations">
+          <Card style={{ gap: 0 }}>
+            {list.map((c, idx) => (
+              <Pressable
+                key={c.id}
+                accessibilityRole="link"
+                onPress={() => router.push(`/chat/${c.id}`)}
+                style={({ pressed }) => ({
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: space.lg,
+                  paddingVertical: space.lg,
+                  paddingHorizontal: space.sm,
+                  marginHorizontal: -space.sm,
+                  borderRadius: 10,
+                  borderTopWidth: idx === 0 ? 0 : 1,
+                  borderTopColor: colors.lineSoft,
+                  backgroundColor: pressed ? colors.hover : 'transparent',
+                })}
+              >
+                <Avatar name={c.full_name ?? c.email} />
+                <View style={{ flex: 1, gap: space.xs }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm }}>
+                    {/* 18 px et non 20 comme dans la liste de clients : ici le nom partage
+                        sa ligne avec l'heure, et à 375 px « Ilaria GARGIULO » se coupait. */}
+                    <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.head, color: colors.text, ...typo.body }}>
+                      {c.full_name ?? c.email}
+                    </Text>
+                    <Text style={{ fontFamily: fonts.body, color: colors.muted, ...typo.caption }}>{quand(c.last?.created_at)}</Text>
+                  </View>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                    <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.body, color: colors.muted, ...typo.caption }}>
+                      {preview(c)}
+                    </Text>
+                    {c.unread ? <Badge label={String(c.unread)} kind="accent" /> : null}
+                  </View>
                 </View>
-              ) : null}
-              <Text style={{ color: colors.muted, fontSize: 20 }}>›</Text>
-            </Pressable>
-          ))}
-        </Card>
+                <Text style={{ color: colors.muted, fontSize: 20 }}>›</Text>
+              </Pressable>
+            ))}
+          </Card>
+        </Section>
       )}
     </Screen>
   );

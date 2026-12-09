@@ -6,7 +6,7 @@ import { supabase } from '../lib/supabase';
 import { colors, fonts } from '../lib/theme';
 import { BodyAvatar, type Shape } from './BodyAvatar';
 import { LineChart } from './LineChart';
-import { Body, Button, Card, Field, Label, Notice, Row } from './ui';
+import { Body, Button, Card, EmptyState, Field, Label, Notice, Row } from './ui';
 
 const num = (s: string) => {
   const v = Number(s.replace(',', '.'));
@@ -112,8 +112,12 @@ export function SelfMeasures({ clientId, frequency, tape, coach }: { clientId: s
       ) : null}
 
       {rows.length === 0 ? (
+        // Cette phrase flottait hors de toute carte, posée sur le fond entre deux cartes :
+        // elle se lisait comme un reste de page, pas comme l'état d'un bloc.
         coach ? (
-          <Body muted>Le client n'a pas encore saisi de mesures.</Body>
+          <Card>
+            <EmptyState title="Pas encore de mesures" text="Le client saisit son poids et ses mensurations depuis Progrès › Mes mesures." />
+          </Card>
         ) : null
       ) : (
         <>

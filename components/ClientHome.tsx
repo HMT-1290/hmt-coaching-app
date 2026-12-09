@@ -14,8 +14,8 @@ import PhoneSetup from './PhoneSetup';
 import { useAuth } from '../lib/auth';
 import { DAYS, phaseFor } from '../lib/data';
 import { useCurrentWeek } from '../lib/useProgram';
-import { colors, fonts, radius } from '../lib/theme';
-import { Body, Button, Card, Label, Loading, ProgressBar, Row, Screen, Title } from './ui';
+import { colors, fonts, radius, space, typo } from '../lib/theme';
+import { Body, Button, Card, EmptyState, Label, ProgressBar, Row, Screen, Section, Skeleton, Title } from './ui';
 
 import { COACH_WHATSAPP } from '../lib/config';
 
@@ -60,16 +60,10 @@ export default function ClientHome() {
         <Title accent="On continue.">{`Bonjour ${firstName}.`}</Title>
       </View>
 
-      {profile ? <CoachingModesCard value={profile.coaching_modes} onSaved={() => refreshProfile()} /> : null}
-      <PhoneSetup />
-      <Card>
-        <Label>Ton coach</Label>
-        <Body muted>Une question, un doute ? Appelle Eric directement sur WhatsApp.</Body>
-        <CallButtons phone={COACH_WHATSAPP} />
-      </Card>
-
-      <SocialCard />
-      <LegalLinks />
+      {/* L'écran s'ouvrait sur un réglage, puis la notice d'installation, puis les réseaux
+          sociaux et les mentions légales — et seulement après, l'anamnèse qui bloque tout
+          et le programme pour lequel le client ouvre l'app. L'ordre suit maintenant ce
+          qu'il vient faire : ce qui le bloque, sa semaine, son quotidien, le reste. */}
 
       {!unlocked ? (
         <LockedCard />
@@ -81,69 +75,101 @@ export default function ClientHome() {
         </Card>
       ) : null}
 
-      {unlocked && session ? (
-        <DailyTracker
-          clientId={session.user.id}
-          waterGoal={(profile as { water_goal_ml?: number } | null)?.water_goal_ml ?? 2000}
-          sleepGoal={Number((profile as { sleep_goal_h?: number } | null)?.sleep_goal_h ?? 8)}
-        />
-      ) : null}
+      {!unlocked ? null : (
+        <Section title="Ta semaine" first>
+          {loading ? (
+            <Card>
+              <Skeleton lines={4} />
+            </Card>
+          ) : !program ? (
+            <Card>
+              <EmptyState title="Ton programme arrive" text="Ton coach le prépare. Il apparaîtra ici dès qu'il sera prêt." />
+            </Card>
+          ) : (
+            <>
+              <Card>
+                <Row style={{ justifyContent: 'space-between' }}>
+                  <Label>{program.title}</Label>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand }}>
+                    Semaine {week} / {program.weeks}
+                  </Text>
+                </Row>
+                <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 24 }}>Phase · <Text style={{ fontFamily: fonts.headItalic, color: colors.brand }}>{phase}</Text></Text>
+                <ProgressBar pct={(week / program.weeks) * 100} />
+                <Body muted>
+                  {doneIds.size} / {workouts.length} séance(s) faite(s) cette semaine
+                </Body>
+              </Card>
 
-      {!unlocked ? null : loading ? (
-        <Loading />
-      ) : !program ? (
-        <Card>
-          <Label>Ton programme</Label>
-          <Body>Ton coach prépare ton programme. Il apparaîtra ici dès qu'il sera prêt.</Body>
-        </Card>
-      ) : (
-        <>
-          <Card>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <Label>{program.title}</Label>
-              <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand }}>
-                Semaine {week} / {program.weeks}
-              </Text>
-            </Row>
-            <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 24 }}>Phase · <Text style={{ fontFamily: fonts.headItalic, color: colors.brand }}>{phase}</Text></Text>
-            <ProgressBar pct={(week / program.weeks) * 100} />
-            <Body muted>
-              {doneIds.size} / {workouts.length} séance(s) faite(s) cette semaine
-            </Body>
-          </Card>
-
-          {/* Le seul aplat orange de l'écran : la prochaine séance, ce qu'on vient chercher.
-              Texte en bleu nuit dessus, jamais en blanc — blanc sur orange tombe à 2,9:1. */}
-          <View style={{ backgroundColor: colors.accent, borderRadius: radius.card, padding: 20, gap: 14 }}>
-            <Text style={{ fontFamily: fonts.label, color: 'rgba(10,14,26,0.75)', letterSpacing: 2.4, fontSize: 16 }}>
-              {next ? `PROCHAINE SÉANCE · ${t(DAYS[next.day - 1]).toUpperCase()}` : 'SEMAINE TERMINÉE'}
-            </Text>
-            <Text style={{ fontFamily: fonts.head, color: colors.onAccent, fontSize: 28, lineHeight: 29 }}>
-              {next ? next.title : 'Semaine complète à 100 % !'}
-            </Text>
-            {next?.duration_min ? (
-              <Text style={{ fontFamily: fonts.body, color: 'rgba(10,14,26,0.85)', fontSize: 16 }}>{next.duration_min} min</Text>
-            ) : null}
-            {next ? (
-              <Button title="Commencer la séance" variant="onBrand" onPress={() => router.push(`/seance?w=${next.id}`)} />
-            ) : (
-              <Text style={{ fontFamily: fonts.body, color: colors.onAccent, fontSize: 17, lineHeight: 21 }}>
-                Toutes tes séances de la semaine sont faites. Récupère bien : la semaine prochaine t'attend !
-              </Text>
-            )}
-          </View>
-        </>
+              {/* Le seul aplat orange de l'écran : la prochaine séance, ce qu'on vient chercher.
+                  Texte en bleu nuit dessus, jamais en blanc — blanc sur orange tombe à 2,9:1.
+                  Trois états, pas deux : sans séance au programme, l'app annonçait « Semaine
+                  complète à 100 % ! Toutes tes séances sont faites » sur zéro séance. */}
+              {workouts.length === 0 ? (
+                <Card>
+                  <EmptyState title="Pas de séance cette semaine" text="Aucune séance n'est prévue au programme pour cette semaine. Tu peux réserver un cours ou écrire à ton coach." />
+                </Card>
+              ) : (
+                <View style={{ backgroundColor: colors.accent, borderRadius: radius.card, padding: space.xl, gap: space.md }}>
+                  <Text style={{ fontFamily: fonts.label, color: 'rgba(10,14,26,0.75)', ...typo.label, fontSize: 14 }}>
+                    {next ? `${t('PROCHAINE SÉANCE')} · ${t(DAYS[next.day - 1]).toUpperCase()}` : t('SEMAINE TERMINÉE')}
+                  </Text>
+                  <Text style={{ fontFamily: fonts.head, color: colors.onAccent, fontSize: 28, lineHeight: 30 }}>
+                    {next ? next.title : t('Semaine complète à 100 % !')}
+                  </Text>
+                  {next?.duration_min ? (
+                    <Text style={{ fontFamily: fonts.body, color: 'rgba(10,14,26,0.85)', fontSize: 16 }}>{next.duration_min} min</Text>
+                  ) : null}
+                  {next ? (
+                    <Button title="Commencer la séance" variant="onBrand" onPress={() => router.push(`/seance?w=${next.id}`)} />
+                  ) : (
+                    <Text style={{ fontFamily: fonts.body, color: colors.onAccent, fontSize: 17, lineHeight: 22 }}>
+                      Toutes tes séances de la semaine sont faites. Récupère bien : la semaine prochaine t'attend !
+                    </Text>
+                  )}
+                </View>
+              )}
+            </>
+          )}
+        </Section>
       )}
 
-      <Card>
-        <Label>Aussi dans ton espace</Label>
-        <Row>
-          <Button title="Nutrition" variant="blue" small onPress={() => router.push('/nutrition')} />
-          <Button title="Fiches" variant="blue" small onPress={() => router.push('/ressources')} />
-        </Row>
-      </Card>
+      {unlocked && session ? (
+        <Section title="Ton quotidien">
+          <DailyTracker
+            clientId={session.user.id}
+            waterGoal={(profile as { water_goal_ml?: number } | null)?.water_goal_ml ?? 2000}
+            sleepGoal={Number((profile as { sleep_goal_h?: number } | null)?.sleep_goal_h ?? 8)}
+          />
+        </Section>
+      ) : null}
 
-      <Button title="Se déconnecter" variant="ghost" onPress={signOut} />
+      <Section title="Aussi dans ton espace">
+        <Row>
+          <Button title="Nutrition" variant="blue" small icon="nutrition" onPress={() => router.push('/nutrition')} />
+          <Button title="Fiches" variant="blue" small icon="ressources" onPress={() => router.push('/ressources')} />
+        </Row>
+      </Section>
+
+      <Section title="Ton coach">
+        <Card>
+          <Body muted>Une question, un doute ? Appelle Eric directement sur WhatsApp.</Body>
+          <CallButtons phone={COACH_WHATSAPP} />
+        </Card>
+      </Section>
+
+      <Section title="Ton compte">
+        {profile ? <CoachingModesCard value={profile.coaching_modes} onSaved={() => refreshProfile()} /> : null}
+        <PhoneSetup />
+        <Button title="Se déconnecter" variant="ghost" onPress={signOut} />
+      </Section>
+
+      {/* Pas de titre de section ici : la carte des réseaux porte déjà « Suis HMT », et
+          le même mot deux fois de suite n'ajoute rien. C'est le pied de page. */}
+      <Section>
+        <SocialCard />
+        <LegalLinks />
+      </Section>
     </Screen>
   );
 }

@@ -3,13 +3,24 @@ import { Pressable, View } from 'react-native';
 import { dayKey } from '../lib/agenda';
 import { dl, Text, t } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
+import { Icon } from './Icon';
 import { colors, fonts, radius } from '../lib/theme';
 import { Body, Card, Label, Row } from './ui';
 
 // Suivi quotidien de l'hydratation et du sommeil (saisi par le client, visible par le coach).
 type Log = { day: string; water_ml: number; sleep_hours: number | null; sleep_quality: number | null };
-const WATER = '#0B7285';
-const SLEEP = '#6B4E9B'; // même violet que le Yoga dans l'agenda : un seul violet dans l'app
+/**
+ * Deux couleurs par thème, pas une. C'est le partage que fait déjà `lib/agenda.ts` :
+ * `fill` est l'aplat (jauge, pastille sélectionnée), `text` est la version éclaircie
+ * posée sur le fond nuit. Une seule couleur pour les deux ne peut pas tenir les deux
+ * seuils à la fois — l'ancien `#0B7285` plafonnait à 3,45:1 en texte, sous les 4,5:1
+ * exigés, et l'ancien violet `#6B4E9B` à 2,92:1 ne passait même pas le seuil graphique.
+ *
+ * Le violet est maintenant RÉELLEMENT celui du Yoga dans l'agenda : l'ancien commentaire
+ * l'affirmait déjà, mais `#6B4E9B` n'a jamais été `#7C3AED`.
+ */
+const WATER = { fill: '#0891B2', text: '#5FD3E8' }; // aplat 5,2:1 · texte 9,5:1
+const SLEEP = { fill: '#7C3AED', text: '#C4A5FF' }; // Yoga de lib/agenda.ts · texte 8,1:1
 const QUALITY = ['😫', '😕', '😐', '🙂', '😴'];
 
 const lastDays = (n: number) =>
@@ -96,39 +107,41 @@ export function DailyTracker({ clientId, readOnly, waterGoal = 2000, sleepGoal =
       {/* Eau */}
       <View style={{ gap: 8 }}>
         <Row style={{ justifyContent: 'space-between' }}>
-          <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>💧 {t('Eau')}</Text>
-          <Text style={{ fontFamily: fonts.bodyBold, color: WATER, fontSize: 16 }}>
+          <Icon name="eau" color={WATER.text} size={18} />
+          <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{t('Eau')}</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, color: WATER.text, fontSize: 16 }}>
             {(cur.water_ml / 1000).toFixed(2).replace(/0$/, '')} / {(waterGoal / 1000).toFixed(1)} L
           </Text>
         </Row>
         {!readOnly ? (
           <>
             <View style={{ height: 12, borderRadius: 6, backgroundColor: colors.surface2, overflow: 'hidden' }}>
-              <View style={{ width: `${waterPct}%`, height: 12, backgroundColor: WATER }} />
+              <View style={{ width: `${waterPct}%`, height: 12, backgroundColor: WATER.fill }} />
             </View>
             <Row style={{ gap: 8 }}>
-              <Step label="+ 250 ml" color={WATER} onPress={() => save({ water_ml: Math.min(10000, cur.water_ml + 250) })} />
-              <Step label="+ 500 ml" color={WATER} onPress={() => save({ water_ml: Math.min(10000, cur.water_ml + 500) })} />
+              <Step label="+ 250 ml" color={WATER.text} onPress={() => save({ water_ml: Math.min(10000, cur.water_ml + 250) })} />
+              <Step label="+ 500 ml" color={WATER.text} onPress={() => save({ water_ml: Math.min(10000, cur.water_ml + 500) })} />
               <Step label="− 250" color={colors.muted} onPress={() => save({ water_ml: Math.max(0, cur.water_ml - 250) })} />
             </Row>
-            {cur.water_ml >= waterGoal ? <Body style={{ color: WATER }}>{t('Objectif atteint, bravo ! 🎉')}</Body> : null}
+            {cur.water_ml >= waterGoal ? <Body style={{ color: WATER.text }}>{t('Objectif atteint, bravo ! 🎉')}</Body> : null}
           </>
         ) : null}
-        <Bars data={days.map((d) => ({ day: d, v: logs.get(d)?.water_ml ?? null }))} goal={waterGoal} color={WATER} unit={(v) => `${v} ml`} />
+        <Bars data={days.map((d) => ({ day: d, v: logs.get(d)?.water_ml ?? null }))} goal={waterGoal} color={WATER.fill} unit={(v) => `${v} ml`} />
         {avgWater ? <Body muted>{`${t('Moyenne')} : ${(avgWater / 1000).toFixed(1)} L ${t('par jour')}`}</Body> : null}
       </View>
 
       {/* Sommeil */}
       <View style={{ gap: 8, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 12 }}>
         <Row style={{ justifyContent: 'space-between' }}>
-          <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>🌙 {t('Sommeil de la nuit dernière')}</Text>
-          <Text style={{ fontFamily: fonts.bodyBold, color: SLEEP, fontSize: 16 }}>{cur.sleep_hours != null ? `${String(cur.sleep_hours).replace('.', ',')} h` : '—'}</Text>
+          <Icon name="lune" color={SLEEP.text} size={18} />
+          <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{t('Sommeil de la nuit dernière')}</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, color: SLEEP.text, fontSize: 16 }}>{cur.sleep_hours != null ? `${String(cur.sleep_hours).replace('.', ',')} h` : '—'}</Text>
         </Row>
         {!readOnly ? (
           <>
             <Row style={{ gap: 8 }}>
               <Step label="− 30 min" color={colors.muted} onPress={() => save({ sleep_hours: Math.max(0, (cur.sleep_hours ?? sleepGoal) - 0.5) })} />
-              <Step label="+ 30 min" color={SLEEP} onPress={() => save({ sleep_hours: Math.min(16, (cur.sleep_hours ?? sleepGoal - 0.5) + 0.5) })} />
+              <Step label="+ 30 min" color={SLEEP.text} onPress={() => save({ sleep_hours: Math.min(16, (cur.sleep_hours ?? sleepGoal - 0.5) + 0.5) })} />
             </Row>
             <Body muted>{t('Qualité du sommeil')}</Body>
             <Row style={{ gap: 6 }}>
@@ -139,7 +152,7 @@ export function DailyTracker({ clientId, readOnly, waterGoal = 2000, sleepGoal =
                   accessibilityLabel={`${t('Qualité')} ${i + 1}/5`}
                   accessibilityState={{ selected: cur.sleep_quality === i + 1 }}
                   onPress={() => save({ sleep_quality: i + 1, sleep_hours: cur.sleep_hours ?? sleepGoal })}
-                  style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: cur.sleep_quality === i + 1 ? SLEEP : colors.surface2 }}
+                  style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: cur.sleep_quality === i + 1 ? SLEEP.fill : colors.surface2 }}
                 >
                   <Text style={{ fontSize: 22 }}>{e}</Text>
                 </Pressable>
@@ -147,7 +160,7 @@ export function DailyTracker({ clientId, readOnly, waterGoal = 2000, sleepGoal =
             </Row>
           </>
         ) : null}
-        <Bars data={days.map((d) => ({ day: d, v: logs.get(d)?.sleep_hours ?? null }))} goal={sleepGoal} color={SLEEP} unit={(v) => `${v} h`} />
+        <Bars data={days.map((d) => ({ day: d, v: logs.get(d)?.sleep_hours ?? null }))} goal={sleepGoal} color={SLEEP.fill} unit={(v) => `${v} h`} />
         {avgSleep ? <Body muted>{`${t('Moyenne')} : ${avgSleep.toFixed(1).replace('.', ',')} h ${t('par nuit')} · ${t('objectif')} ${sleepGoal} h`}</Body> : null}
       </View>
     </Card>

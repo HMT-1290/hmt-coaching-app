@@ -12,11 +12,32 @@ const tags = `
 <meta name="application-name" content="HMT Coaching">`;
 if (!h.includes('rel="manifest"')) h = h.replace('</head>', tags + '\n</head>');
 
-// Fond bleu nuit sur le document lui-même. Sans ça, tout ce que l'app ne couvre pas
-// reste blanc : le temps de chargement avant que React monte, et le rebond du
+// Les surfaces que l'app ne dessine pas : anneau de focus, sélection de texte, barre
+// de défilement, reflet bleu au tapotement. Elles arrivent avec les valeurs par défaut
+// du navigateur, qui n'appartiennent à aucun thème — un anneau de focus bleu Chrome sur
+// fond nuit, une sélection bleu Windows. Elles se thémeront ici, une fois pour toute
+// l'app, parce que React Native ne les expose pas.
+//
+// Le fond du document reste dans ce même bloc : sans lui, tout ce que l'app ne couvre
+// pas reste blanc — le temps de chargement avant que React monte, et le rebond du
 // défilement sur iPhone. Sur un thème sombre, ces éclairs blancs se voient.
 const fond = `
-<style id="hmt-fond">html,body,#root{background-color:#0A0E1A;}</style>`;
+<style id="hmt-fond">
+html,body,#root{background-color:#0A0E1A;}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
+::selection{background:rgba(255,102,0,0.32);color:#FFFFFF;}
+:focus-visible{outline:2px solid #8DB8E6;outline-offset:2px;border-radius:4px;}
+/* Le clavier seul montre l'anneau ; au doigt et à la souris il n'apporte rien. */
+:focus:not(:focus-visible){outline:none;}
+/* Pas de reflet bleu au tapotement sur iPhone : l'appui est déjà signalé par l'opacité. */
+*{-webkit-tap-highlight-color:transparent;}
+/* Barre de défilement discrète, aux couleurs de l'app plutôt qu'au gris du système. */
+*{scrollbar-width:thin;scrollbar-color:#2E3C5A transparent;}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#2E3C5A;border-radius:999px;border:2px solid #0A0E1A;}
+::-webkit-scrollbar-thumb:hover{background:#33405F;}
+</style>`;
 if (!h.includes('hmt-fond')) h = h.replace('</head>', fond + '\n</head>');
 h = h.replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">');
 writeFileSync(p, h);

@@ -2,7 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import { Text , exName} from '../../lib/i18n';
-import { Body, Button, Card, Field, Label, Loading, Notice, Row, Screen, Title } from '../../components/ui';
+import { Badge, Body, Button, Card, Field, Label, Notice, Row, Screen, Skeleton, Title } from '../../components/ui';
 import { YouTube } from '../../components/YouTube';
 import { youtubeId, type Exercise } from '../../lib/data';
 import { supabase } from '../../lib/supabase';
@@ -69,11 +69,12 @@ export default function Exercices() {
       <Field label="Rechercher" value={search} onChangeText={setSearch} placeholder="squat, gainage, cardio…" />
 
       {list === null ? (
-        <Loading />
+        <Skeleton lines={6} />
       ) : (
-        <Card style={{ gap: 0, paddingVertical: 6 }}>
-          {filtered.map((e) => (
-            <View key={e.id} style={{ borderTopWidth: 1, borderTopColor: colors.line }}>
+        <Card style={{ gap: 0 }}>
+          {filtered.map((e, idx) => (
+            // Pas de filet au-dessus de la première ligne : il doublait le bord de la carte.
+            <View key={e.id} style={{ borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: colors.lineSoft }}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ expanded: openId === e.id }}
@@ -86,9 +87,10 @@ export default function Exercices() {
                     {[e.category, e.equipment].filter(Boolean).join(' · ')}
                   </Text>
                 </View>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: e.youtube_id ? colors.brand : colors.muted }}>
-                  {e.youtube_id ? 'VIDÉO ✓' : 'SANS VIDÉO'}
-                </Text>
+                {/* Seuls les exercices QUI ONT une vidéo sont marqués. « SANS VIDÉO »
+                    s'affichait sur 139 lignes sur 141 : répété à ce point, un état n'est
+                    plus une information, c'est du bruit qui mange un tiers de la ligne. */}
+                {e.youtube_id ? <Badge label="Vidéo" kind="ok" /> : null}
               </Pressable>
               {openId === e.id ? (
                 <View style={{ gap: 10, paddingBottom: 16 }}>
