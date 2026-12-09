@@ -18,23 +18,36 @@ npx wrangler pages deploy dist --project-name hmt-coaching   # ou upload de dist
 ## Conventions
 - **Traduction** : `lib/i18n.tsx`. Les wrappers `Text` / `TextInput` traduisent automatiquement le français via le dictionnaire `lib/en.ts` (+ `EN_PATTERNS` pour les textes dynamiques). Tout nouveau texte FR visible → ajouter sa clé dans `lib/en.ts`. Une clé en double casse `tsc` : supprimer la ligne signalée.
 - **Thème** (`lib/theme.ts`) — l'app est **l'exception de la charte graphique** du vault,
-  `~/HMT-Brain/01-marque/charte-graphique.md` **§ 10** : fond bleu nuit, accent orange, acté
-  par Eric le 04.12. Les sections 1 à 9 de la charte valent pour tout le reste, pas pour l'app.
-  - Fond `#0A0E1A`, carte `#161E31`, bordure `#33405F`, texte blanc, gris `#B3B3B3`.
-  - **Deux règles de contraste à ne jamais enfreindre** : pas de blanc sur l'orange `#FF6600`
-    (2,9:1) ni sur le bleu du logo `#498AC9` (3,6:1). Le texte posé dessus est `onAccent` /
-    `onBrand`, le bleu nuit. Pour un aplat qui doit porter du blanc, il y a `brandDeep` (8,4:1).
-  - Jetons : `brand` = bleu clair `#8DB8E6`, le TEXTE de marque (~100 appels) · `brandLight`
-    = `#498AC9`, les aplats et les courbes · `brandDeep` = `#2A4F7C`, aplat à texte blanc ·
-    `accent` = `#FF6600` + `onAccent`. `bronze` pointe sur l'orange, il n'existe plus en propre.
-  - `colors.orange` et `colors.blue` (v0) n'existent pas : ce sont `accent` et `brandLight`.
+  `~/HMT-Brain/01-marque/charte-graphique.md` **§ 10**. Les sections 1 à 9 de la charte valent
+  pour tout le reste, pas pour l'app.
+  - **Fond noir, pas de bleu**, acté par Eric le 09.12 sur une maquette qu'il a choisie.
+    Remplace le bleu nuit du 04.12. Fond `#000000`, carte `#1C1C1E`, carte relevée et champs
+    `#2C2C2E`, bordure `#303032`, filet `#38383A`, texte blanc, gris `#A1A1A6`.
+  - **Le logo reste bleu** : c'est sa marque, elle ne se redessine pas depuis un thème. C'est
+    la seule tache bleue de l'app, avec les couleurs d'activité de `lib/agenda.ts`.
+  - **La règle de contraste à ne jamais enfreindre** : pas de blanc sur l'orange `#FF6600`
+    (2,94:1). Le texte posé sur un aplat orange est `onAccent`, c'est-à-dire **noir** (7,15:1).
+    Blanc-sur-orange a l'air juste et ne l'est pas : c'est la faute qui revient.
+  - Jetons : `accent` = `#FF6600` + `onAccent` = `#000000` · `focus` est orange, pas blanc ·
+    `tintNeutral` pour les fonds d'avatar et d'encart neutre. **Les jetons bleus n'existent
+    plus** : `brand`, `brandSoft`, `brandLight`, `brandDeep`, `onBrand`, `tintBrand`,
+    `tintBrandSoft`, `bronze`. Les variantes de bouton `blue` et `onBrand` s'appellent
+    maintenant `secondary` et `onAccent`.
+  - **L'orange est un accent, pas une couleur de texte.** Il porte le chiffre qui compte, le
+    lien, l'état actif, le bouton plein, les courbes. Le texte courant est blanc, le secondaire
+    gris, et le libellé d'un bouton NON plein est blanc — l'orange sur « Se déconnecter » ou
+    « Annuler » fait crier des gestes qui ne demandent rien.
+  - **Les bulles de messages envoyés sont orange** à texte noir. Essayées en `surfaceRaised`,
+    elles n'étaient qu'à 1,22:1 des bulles reçues : la conversation perdait ses deux voix.
   - **Échelle typographique obligatoire** : `typo`. Corps 18 px, interlignage 1,6, **plancher
     16 px**. Deux exceptions actées : libellés d'onglets et en-têtes de colonnes à 13 px.
     Cibles tactiles 48 px. Rien de tout ça ne dépend de la couleur du fond.
-  - **Pas d'ombre portée**, `shadow` est vide. Les cartes se tiennent par leur bordure.
-  - Toute couleur ajoutée doit atteindre 4,5:1 sur `#0A0E1A` si elle porte du texte, 3:1 si
-    c'est un élément graphique. Les couleurs pensées pour un fond clair ne passent pas :
-    les teintes profondes de `lib/agenda.ts` étaient à 1,9:1, elles ont dû être éclaircies.
+  - **Pas d'ombre portée**, `shadow` est vide. Les cartes se tiennent par leur bordure et
+    par un filet de crête clair sur leur bord HAUT seulement (`lineHi`).
+  - Toute couleur ajoutée doit atteindre 4,5:1 si elle porte du texte, 3:1 si c'est un
+    élément graphique. **Le pire cas n'est pas le fond noir mais la carte relevée `#2C2C2E`**,
+    et c'est lui qu'il faut mesurer. Le gris de la maquette, `#8E8E93`, y tombait à 4,27:1 :
+    il a fallu l'éclaircir à `#A1A1A6`. Une couleur relevée sur une image n'est pas vérifiée.
   - **Le fond vit à quatre endroits**, et ils doivent rester d'accord : `lib/theme.ts`,
     `app.json`, `public/manifest.json`, `scripts-postbuild.mjs`. Les trois derniers avaient
     été oubliés pendant trois changements de palette.

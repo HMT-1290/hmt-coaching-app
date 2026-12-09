@@ -204,8 +204,8 @@ export default function KinventImport({ clientId, onEnregistre }: { clientId: st
           style={{
             borderWidth: 2,
             borderStyle: 'dashed',
-            borderColor: survol ? colors.brandLight : colors.line,
-            backgroundColor: survol ? colors.tintBrandSoft : 'transparent',
+            borderColor: survol ? colors.accent : colors.line,
+            backgroundColor: survol ? colors.tintNeutral : 'transparent',
             borderRadius: radius.card,
             padding: 20,
             gap: 10,
@@ -258,7 +258,7 @@ export default function KinventImport({ clientId, onEnregistre }: { clientId: st
                 <Text
                   style={{
                     fontFamily: fonts.bodyBold,
-                    color: colors.brand,
+                    color: colors.text,
                     ...typo.body,
                     marginTop: i === 0 ? 0 : 10,
                   }}
@@ -289,7 +289,7 @@ export default function KinventImport({ clientId, onEnregistre }: { clientId: st
                     onPress={() => setLignes((ls) => (ls ?? []).map((x) => (x.id === l.id ? { ...x, garder: !x.garder } : x)))}
                     style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}
                   >
-                    <Text style={{ color: l.garder ? colors.brand : colors.muted, ...typo.caption, fontFamily: fonts.bodyBold }}>
+                    <Text style={{ color: l.garder ? colors.accent : colors.muted, ...typo.caption, fontFamily: fonts.bodyBold }}>
                       {l.garder ? '✓ à enregistrer' : 'ignoré'}
                     </Text>
                   </Pressable>

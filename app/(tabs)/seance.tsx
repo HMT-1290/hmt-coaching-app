@@ -124,8 +124,8 @@ function SeanceInner() {
           </Title>
           <Body style={{ textAlign: 'center', fontSize: 17, lineHeight: 25 }}>{celebration.text}</Body>
           {celebration.extra ? (
-            <Card style={{ borderColor: colors.brand, alignSelf: 'stretch' }}>
-              <Body style={{ textAlign: 'center', color: colors.brand, fontFamily: fonts.bodyBold }}>{celebration.extra}</Body>
+            <Card style={{ borderColor: colors.accent, alignSelf: 'stretch' }}>
+              <Body style={{ textAlign: 'center', color: colors.accent, fontFamily: fonts.bodyBold }}>{celebration.extra}</Body>
             </Card>
           ) : null}
           <Card style={{ alignSelf: 'stretch', alignItems: 'center' }}>
@@ -161,8 +161,8 @@ function SeanceInner() {
         <Card>
           <EmptyState title="Aucune séance prévue cette semaine" text="Ton coach va bientôt publier ton programme.">
             <Row style={{ justifyContent: 'center' }}>
-              <Button title="Réserver un cours" variant="blue" small icon="reserver" onPress={() => router.push('/reserver')} />
-              <Button title="Écrire à mon coach" variant="blue" small icon="messages" onPress={() => router.push('/messages')} />
+              <Button title="Réserver un cours" variant="secondary" small icon="reserver" onPress={() => router.push('/reserver')} />
+              <Button title="Écrire à mon coach" variant="secondary" small icon="messages" onPress={() => router.push('/messages')} />
             </Row>
           </EmptyState>
         </Card>
@@ -195,7 +195,7 @@ function SeanceInner() {
             {doneSets} / {totalSets} séries faites
             {doneIds.has(current.id) ? ' · déjà faite cette semaine' : ''}
           </Body>
-          {current.notes ? <Body style={{ color: colors.brand }}>{current.notes}</Body> : null}
+          {current.notes ? <Body style={{ color: colors.muted }}>{current.notes}</Body> : null}
         </View>
       ) : null}
 
@@ -219,16 +219,16 @@ function SeanceInner() {
                   accessibilityRole="button"
                   accessibilityLabel={`Vidéo : ${exName(i.exercise)}`}
                   onPress={() => setOpenVideo(openVideo === i.id ? null : i.id)}
-                  style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 8, backgroundColor: colors.tintBrand, justifyContent: 'center' }}
+                  style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 8, backgroundColor: colors.accentTint, justifyContent: 'center' }}
                 >
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand }}>{openVideo === i.id ? 'Fermer' : '▶ Vidéo'}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.accent }}>{openVideo === i.id ? 'Fermer' : '▶ Vidéo'}</Text>
                 </Pressable>
               ) : null}
             </Row>
             {openVideo === i.id && i.exercise?.youtube_id ? (
               <YouTube id={i.exercise.youtube_id} title={exName(i.exercise)} credit={i.exercise.video_credit} />
             ) : null}
-            {i.notes ? <Body style={{ color: colors.brand }}>{i.notes}</Body> : null}
+            {i.notes ? <Body style={{ color: colors.muted }}>{i.notes}</Body> : null}
 
             <View style={{ gap: 8 }}>
               <Row style={{ flexWrap: 'nowrap' }}>
@@ -269,12 +269,12 @@ function SeanceInner() {
                       borderRadius: 8,
                       alignItems: 'center',
                       justifyContent: 'center',
-                      backgroundColor: s.done ? colors.brand : 'transparent',
+                      backgroundColor: s.done ? colors.accent : 'transparent',
                       borderWidth: s.done ? 0 : 2,
                       borderColor: colors.muted,
                     }}
                   >
-                    <Text style={{ color: colors.onBrand, fontSize: 18, fontFamily: fonts.bodyBold }}>{s.done ? '✓' : ''}</Text>
+                    <Text style={{ color: colors.onAccent, fontSize: 18, fontFamily: fonts.bodyBold }}>{s.done ? '✓' : ''}</Text>
                   </Pressable>
                 </Row>
               ))}
@@ -292,7 +292,7 @@ function SeanceInner() {
             ))}
           </Row>
           <Field label="Un commentaire pour ton coach ? (facultatif)" value={notes} onChangeText={setNotes} multiline placeholder="Douleur, sensations, charge trop légère…" />
-          <Button title="Terminer la séance" variant="blue" onPress={finish} loading={saving} />
+          <Button title="Terminer la séance" variant="secondary" onPress={finish} loading={saving} />
           <Notice text={msg?.text ?? null} kind={msg?.kind} />
         </Card>
       ) : null}

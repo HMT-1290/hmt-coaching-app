@@ -111,7 +111,7 @@ export function ResourceEditor({ resource, categories, onDone }: { resource: Res
         <Label>Dossier PDF</Label>
         <Body muted>{pdfName ?? (path ? t('Un PDF est joint.') : t('Aucun PDF joint.'))}</Body>
         <Row>
-          <Button title={path ? 'Remplacer le PDF' : 'Joindre un PDF'} variant="blue" small loading={busy} onPress={pickPdf} />
+          <Button title={path ? 'Remplacer le PDF' : 'Joindre un PDF'} variant="secondary" small loading={busy} onPress={pickPdf} />
           {path ? <Button title="Retirer le PDF" variant="ghost" small onPress={() => { setPath(null); setPdfName(null); }} /> : null}
         </Row>
       </Card>

@@ -7,7 +7,7 @@ import { colors, fonts, space } from '../lib/theme';
 /** Petite courbe d'évolution (une valeur par bilan), avec ligne de référence facultative. */
 export function LineChart({
   points,
-  color = colors.brandLight,
+  color = colors.accent,
   reference,
   unit,
   label,
@@ -43,7 +43,7 @@ export function LineChart({
         <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 22 }}>
           {last.toLocaleString(dl(), { maximumFractionDigits: 1 })} {unit}
           {points.length > 1 ? (
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.brand }}>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.accent }}>
               {'  '}
               {diff >= 0 ? '+' : ''}
               {diff.toLocaleString(dl(), { maximumFractionDigits: 1 })}
@@ -53,7 +53,7 @@ export function LineChart({
       </View>
       <Svg width={w} height={h} accessibilityLabel={desc} role="img">
         {reference != null ? (
-          <Line x1={0} x2={w} y1={y(reference)} y2={y(reference)} stroke={colors.brandLight} strokeWidth={1} strokeDasharray="4 4" />
+          <Line x1={0} x2={w} y1={y(reference)} y2={y(reference)} stroke={colors.accent} strokeWidth={1} strokeDasharray="4 4" />
         ) : null}
         {points.length > 1 ? (
           <Polyline points={points.map((p, i) => `${x(i)},${y(p.value)}`).join(' ')} fill="none" stroke={color} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
@@ -75,9 +75,9 @@ export function LineChart({
       {reference != null ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
           <Svg width={22} height={2} accessibilityElementsHidden>
-            <Line x1={0} x2={22} y1={1} y2={1} stroke={colors.brandLight} strokeWidth={2} strokeDasharray="4 4" />
+            <Line x1={0} x2={22} y1={1} y2={1} stroke={colors.accent} strokeWidth={2} strokeDasharray="4 4" />
           </Svg>
-          <Text style={{ fontFamily: fonts.body, color: colors.brand, fontSize: 16 }}>
+          <Text style={{ fontFamily: fonts.body, color: colors.accent, fontSize: 16 }}>
             {`${t('référence saine')} ${reference.toLocaleString(dl(), { maximumFractionDigits: 1 })} ${unit}`}
           </Text>
         </View>

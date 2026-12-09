@@ -81,7 +81,7 @@ function RessourcesInner() {
       <Body muted>Des dossiers préparés par ton coach : nutrition, plantes, récupération, hygiène de vie.</Body>
       {coach ? <Button title="+ Nouvelle fiche" onPress={() => setEditing('new')} /> : null}
       {coach && requests.length > 0 ? (
-        <Card style={{ borderColor: colors.brand }}>
+        <Card style={{ borderColor: colors.accent }}>
           <Label>{`${t('Paiements à vérifier')} (${requests.length})`}</Label>
           <Body muted>Vérifie le paiement dans SumUp, puis débloque la fiche : le client reçoit un message.</Body>
           {requests.map((rq) => (

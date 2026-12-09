@@ -154,13 +154,13 @@ export function Avatar({ name, size = 44, url }: { name: string | null | undefin
         width: size,
         height: size,
         borderRadius: radius.pill,
-        backgroundColor: colors.tintBrandSoft,
+        backgroundColor: colors.tintNeutral,
         alignItems: 'center',
         justifyContent: 'center',
         overflow: 'hidden',
       }}
     >
-      <Text style={{ fontFamily: fonts.head, color: colors.brand, fontSize: Math.round(size * 0.38) }}>{initiales}</Text>
+      <Text style={{ fontFamily: fonts.head, color: colors.muted, fontSize: Math.round(size * 0.38) }}>{initiales}</Text>
       {url && !rate ? (
         <Image
           source={{ uri: url }}
@@ -191,7 +191,7 @@ export function BackLink({ label, onPress }: { label: string; onPress: () => voi
       onPress={onPress}
       style={({ pressed }) => ({ minHeight: touch.min, justifyContent: 'center', alignSelf: 'flex-start', opacity: pressed ? 0.7 : 1 })}
     >
-      <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand, fontSize: 17 }}>{`\u2039 ${t(label)}`}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, color: colors.accent, fontSize: 17 }}>{`\u2039 ${t(label)}`}</Text>
     </Pressable>
   );
 }
@@ -230,7 +230,7 @@ export function Button({
 }: {
   title: string;
   onPress: () => void;
-  variant?: 'orange' | 'blue' | 'ghost' | 'onBrand' | 'danger';
+  variant?: 'orange' | 'secondary' | 'ghost' | 'onAccent' | 'danger';
   loading?: boolean;
   disabled?: boolean;
   small?: boolean;
@@ -242,9 +242,10 @@ export function Button({
    */
   icon?: string;
 }) {
-  // `orange` = action principale, en orange plein avec du texte bleu nuit dessus.
-  // `blue` = action secondaire, carte sombre bordée de bleu. `ghost` = tertiaire.
-  // `onBrand` = action posée sur un aplat clair, où l'orange sur orange disparaîtrait.
+  // `orange` = action principale, orange plein avec du texte NOIR dessus.
+  // `secondary` = action secondaire, carte sombre à libellé blanc. `ghost` = tertiaire.
+  // `onAccent` = action posée sur un aplat orange, où l'orange sur orange disparaîtrait.
+  // Ces deux variantes s'appelaient `blue` et `onBrand` tant qu'il y avait du bleu.
   // `danger` = la confirmation d'un geste qu'on ne rattrape pas. L'orange est la couleur
   // du « vas-y » dans toute l'app : s'en servir pour supprimer définitivement un compte
   // fait ressembler le dernier bouton à tous les autres. Le rouge le distingue.
@@ -255,20 +256,24 @@ export function Button({
       ? colors.accent
       : variant === 'danger'
         ? colors.danger
-        : variant === 'onBrand'
+        : variant === 'onAccent'
           ? colors.onAccent
-          : variant === 'blue'
+          : variant === 'secondary'
             ? colors.surface
             : 'transparent';
   const inactive = disabled || loading;
+  // Le libellé d'un bouton NON plein est blanc, pas orange. L'orange est la couleur
+  // du « vas-y » dans cette app : en mettre sur « Se déconnecter » ou « Annuler » fait
+  // crier des gestes qui ne demandent rien. Seuls le bouton plein et celui posé sur un
+  // aplat orange portent la couleur d'accent.
   const fg =
     inactive && plein
       ? colors.muted
       : plein
         ? colors.onAccent
-        : variant === 'onBrand'
+        : variant === 'onAccent'
           ? colors.accent
-          : colors.brand;
+          : colors.text;
   return (
     <Pressable
       accessibilityRole="button"
@@ -280,14 +285,14 @@ export function Button({
         styles.button,
         small && styles.buttonSmall,
         variant === 'ghost' && styles.buttonGhost,
-        variant === 'blue' && styles.buttonSecondary,
+        variant === 'secondary' && styles.buttonSecondary,
         // Un bouton désactivé ne se fabrique pas en baissant l'opacité du bouton actif :
         // l'orange vire au brun sale et son libellé tombe à 2,14:1, ce qui se lit comme
         // « cassé » plutôt que « pas encore ». Il prend une surface neutre et du texte
         // gris, qui disent la même chose en restant lisibles.
         { backgroundColor: inactive && plein ? colors.surface2 : bg },
         // Le survol éclaircit, l'appui assombrit : deux retours distincts, pas le même.
-        !inactive && hovered && !pressed && (variant === 'ghost' || variant === 'blue') && { backgroundColor: colors.hover },
+        !inactive && hovered && !pressed && (variant === 'ghost' || variant === 'secondary') && { backgroundColor: colors.hover },
         !inactive && hovered && !pressed && variant === 'orange' && { backgroundColor: colors.accentHover },
         !inactive && hovered && !pressed && variant === 'danger' && { backgroundColor: colors.dangerHover },
         inactive && plein && { borderWidth: 1, borderColor: colors.lineSoft },
@@ -431,8 +436,8 @@ export function ProgressBar({ pct, color = colors.accent }: { pct: number; color
  */
 export function Notice({ text, kind = 'info' }: { text: string | null; kind?: 'info' | 'error' | 'ok' | 'warn' }) {
   if (!text) return null;
-  const color = kind === 'error' ? colors.danger : kind === 'ok' ? colors.success : kind === 'warn' ? colors.warning : colors.brand;
-  const bg = kind === 'error' ? colors.dangerTint : kind === 'ok' ? colors.successTint : kind === 'warn' ? colors.warningTint : colors.tintBrandSoft;
+  const color = kind === 'error' ? colors.danger : kind === 'ok' ? colors.success : kind === 'warn' ? colors.warning : colors.text;
+  const bg = kind === 'error' ? colors.dangerTint : kind === 'ok' ? colors.successTint : kind === 'warn' ? colors.warningTint : colors.tintNeutral;
   return (
     <View style={[styles.notice, { backgroundColor: bg, borderColor: color }]} accessibilityLiveRegion="polite">
       <Text style={[styles.body, { color }]}>{text}</Text>
@@ -476,7 +481,7 @@ export function Skeleton({ lines = 3 }: { lines?: number }) {
 export function Loading() {
   return (
     <View style={{ padding: space.xxl, alignItems: 'center' }}>
-      <ActivityIndicator color={colors.brand} />
+      <ActivityIndicator color={colors.accent} />
     </View>
   );
 }
@@ -520,7 +525,7 @@ const styles = StyleSheet.create({
   },
   buttonSmall: { minHeight: touch.min },
   buttonGhost: { borderWidth: 1, borderColor: colors.lineSoft },
-  buttonSecondary: { borderWidth: 1, borderColor: colors.brandSoft },
+  buttonSecondary: { borderWidth: 1, borderColor: colors.line },
   buttonText: { fontFamily: fonts.label, ...typo.button },
   fieldLabel: { fontFamily: fonts.bodyBold, color: colors.text, ...typo.caption },
   input: {

@@ -55,9 +55,9 @@ function mmss(s: number) {
 }
 
 function VoiceNote({ url, mine }: { url: string; mine: boolean }) {
-  const fg = mine ? '#FFFFFF' : colors.text;
-  const piste = mine ? 'rgba(255,255,255,0.3)' : colors.surface2;
-  const jauge = mine ? '#FFFFFF' : colors.brandLight;
+  const fg = mine ? colors.onAccent : colors.text;
+  const piste = mine ? 'rgba(0,0,0,0.25)' : colors.surface2;
+  const jauge = mine ? colors.onAccent : colors.accent;
   const audio = useRef<HTMLAudioElement | null>(null);
   const [joue, setJoue] = useState(false);
   const [pos, setPos] = useState(0);
@@ -117,7 +117,7 @@ function VoiceNote({ url, mine }: { url: string; mine: boolean }) {
           borderRadius: 22,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: mine ? 'rgba(255,255,255,0.22)' : colors.surface2,
+          backgroundColor: mine ? 'rgba(0,0,0,0.18)' : colors.surface2,
         }}
       >
         {joue ? (
@@ -170,7 +170,7 @@ function VoiceNote({ url, mine }: { url: string; mine: boolean }) {
 
 function Attachment({ m, mine }: { m: Message; mine: boolean }) {
   const url = useSignedUrl(m.storage_path);
-  const fg = mine ? '#FFFFFF' : colors.text;
+  const fg = mine ? colors.onAccent : colors.text;
   if (!url) return <Text style={{ color: fg, fontFamily: fonts.body }}>Chargement…</Text>;
   if (m.kind === 'image')
     return (
@@ -398,7 +398,7 @@ export default function Chat({ clientId, header }: { clientId: string; header?: 
             <View key={m.id} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '82%', gap: 4, alignItems: mine ? 'flex-end' : 'flex-start' }}>
               <View
                 style={{
-                  backgroundColor: mine ? colors.brandDeep : colors.surface,
+                  backgroundColor: mine ? colors.accent : colors.surface,
                   borderWidth: mine ? 0 : 1,
                   borderColor: colors.line,
                   paddingVertical: m.kind === 'image' ? 6 : 10,
@@ -411,14 +411,14 @@ export default function Chat({ clientId, header }: { clientId: string; header?: 
                 {m.kind === 'text' && m.body && isWaCallLink(m.body) ? (
                   <View style={{ gap: 8 }}>
                     {m.body.replace(/https?:\/\/call\.whatsapp\.com\/\S+/i, '').trim() ? (
-                      <Text style={{ color: mine ? '#FFFFFF' : colors.text, fontFamily: fonts.body, fontSize: 17, lineHeight: 21 }}>
+                      <Text style={{ color: mine ? colors.onAccent : colors.text, fontFamily: fonts.body, fontSize: 17, lineHeight: 21 }}>
                         {m.body.replace(/https?:\/\/call\.whatsapp\.com\/\S+/i, '').trim()}
                       </Text>
                     ) : null}
                     <JoinCallButton url={m.body.match(/https?:\/\/call\.whatsapp\.com\/\S+/i)![0]} />
                   </View>
                 ) : m.kind === 'text' ? (
-                  <Text style={{ color: mine ? '#FFFFFF' : colors.text, fontFamily: fonts.body, fontSize: 17, lineHeight: 21 }}>{m.body}</Text>
+                  <Text style={{ color: mine ? colors.onAccent : colors.text, fontFamily: fonts.body, fontSize: 17, lineHeight: 21 }}>{m.body}</Text>
                 ) : (
                   <Attachment m={m} mine={mine} />
                 )}
@@ -433,7 +433,7 @@ export default function Chat({ clientId, header }: { clientId: string; header?: 
       </ScrollView>
       {error ? <Text style={{ color: colors.danger, fontFamily: fonts.bodyMedium, paddingHorizontal: 16, paddingBottom: 6, textAlign: 'center' }}>{error}</Text> : null}
       {recording ? (
-        <Text style={{ color: colors.brand, fontFamily: fonts.bodyBold, textAlign: 'center', paddingBottom: 6 }}>● Enregistrement… appuie à nouveau pour envoyer</Text>
+        <Text style={{ color: colors.accent, fontFamily: fonts.bodyBold, textAlign: 'center', paddingBottom: 6 }}>● Enregistrement… appuie à nouveau pour envoyer</Text>
       ) : null}
       <View style={{ borderTopWidth: 1, borderTopColor: colors.line, padding: 12 }}>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', maxWidth: 720, width: '100%', alignSelf: 'center' }}>
@@ -488,13 +488,13 @@ function RoundBtn({ icon, a11y, onPress, primary, disabled }: { icon: string; a1
         borderRadius: touch.min / 2,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: primary ? colors.brand : colors.surface,
+        backgroundColor: primary ? colors.accent : colors.surface,
         borderWidth: primary ? 0 : 1,
         borderColor: colors.line,
         opacity: disabled ? 0.5 : pressed ? 0.8 : 1,
       })}
     >
-      <Icon name={icon} color={primary ? colors.onBrand : colors.text} size={22} />
+      <Icon name={icon} color={primary ? colors.onAccent : colors.text} size={22} />
     </Pressable>
   );
 }

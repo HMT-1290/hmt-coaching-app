@@ -18,11 +18,11 @@ export function LangSwitch() {
         paddingHorizontal: 10,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: lang === l ? colors.brand : 'transparent',
+        backgroundColor: lang === l ? colors.accent : 'transparent',
         borderRadius: 8,
       }}
     >
-      <Text style={{ fontFamily: fonts.label, fontSize: 16, letterSpacing: 1.6, color: lang === l ? colors.onBrand : colors.muted }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.label, fontSize: 16, letterSpacing: 1.6, color: lang === l ? colors.onAccent : colors.muted }}>{label}</Text>
     </Pressable>
   );
   return (

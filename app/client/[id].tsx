@@ -291,7 +291,7 @@ export default function ClientDetail() {
         <Card>
           <Row style={{ justifyContent: 'space-between' }}>
             <Label>{program.title}</Label>
-            <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand }}>
+            <Text style={{ fontFamily: fonts.bodyBold, color: colors.accent }}>
               En cours : semaine {currentWeek(program)} / {program.weeks}
             </Text>
           </Row>
@@ -303,7 +303,7 @@ export default function ClientDetail() {
             ))}
           </Row>
           <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 22 }}>
-            Semaine {week} · <Text style={{ color: colors.brand, fontFamily: fonts.headItalic }}>{phaseFor(week)}</Text>
+            Semaine {week} · <Text style={{ color: colors.accent, fontFamily: fonts.headItalic }}>{phaseFor(week)}</Text>
           </Text>
 
           {weekWorkouts.length === 0 ? <Body muted>Aucune séance cette semaine.</Body> : null}
@@ -322,7 +322,7 @@ export default function ClientDetail() {
                 opacity: pressed ? 0.75 : 1,
               })}
             >
-              <Text style={{ fontFamily: fonts.head, color: colors.brand, fontSize: 18, width: 44 }}>{t(DAYS[w.day - 1])}</Text>
+              <Text style={{ fontFamily: fonts.head, color: colors.muted, fontSize: 18, width: 44 }}>{t(DAYS[w.day - 1])}</Text>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{w.title}</Text>
                 <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
@@ -371,7 +371,7 @@ export default function ClientDetail() {
                 {l.notes ? ` · « ${l.notes} »` : ''}
               </Text>
             </View>
-            <Text style={{ fontFamily: fonts.head, color: colors.brand, fontSize: 18 }}>{l.rpe ? `RPE ${l.rpe}` : ''}</Text>
+            <Text style={{ fontFamily: fonts.head, color: colors.accent, fontSize: 18 }}>{l.rpe ? `RPE ${l.rpe}` : ''}</Text>
           </Row>
         ))}
       </Card>
@@ -381,7 +381,7 @@ export default function ClientDetail() {
       <Card>
         <Label>Anamnèse</Label>
         <Body muted>Le client la remplit depuis son app. Tu peux la consulter, la compléter et remplir la partie « Réservé au coach ».</Body>
-        <Button title="Ouvrir l'anamnèse" variant="blue" onPress={() => router.push(`/anamnese?client=${client.id}`)} />
+        <Button title="Ouvrir l'anamnèse" variant="secondary" onPress={() => router.push(`/anamnese?client=${client.id}`)} />
       </Card>
 
       <BiodyCard clientId={client.id} goal={client.goal_type ?? 'loss'} onSaved={() => { load(); setBiodyKey((k) => k + 1); }} />
@@ -410,7 +410,7 @@ export default function ClientDetail() {
           <Field label="Lipides (g)" value={targets.fat_target_g} onChangeText={(v) => setMacro('fat', v)} keyboardType="number-pad" />
         </Row>
         <MacroSplit m={{ kcal: targets.daily_kcal_target, protein: targets.protein_target_g, carbs: targets.carbs_target_g, fat: targets.fat_target_g }} />
-        <Button title="Enregistrer" variant="blue" onPress={saveTargets} />
+        <Button title="Enregistrer" variant="secondary" onPress={saveTargets} />
       </Card>
       </Section>
 

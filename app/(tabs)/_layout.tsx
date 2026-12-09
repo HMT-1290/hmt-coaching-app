@@ -13,10 +13,10 @@ export default function TabsLayout() {
       screenOptions={({ route }) => ({
         headerShown: false,
         sceneStyle: { backgroundColor: colors.bg },
-        // Barre d'onglets sombre, onglet actif en orange : la direction de la v0.
-        // Contrastes sur #161E31 : orange 6,0:1 pour l'onglet actif, gris 8,5:1 pour
-        // les inactifs. Un aplat orange pleine largeur serait trop : l'orange marque
-        // l'onglet où l'on se trouve, pas la barre entière.
+        // Barre d'onglets sombre, onglet actif en orange.
+        // Contrastes sur la carte #1C1C1E : orange 5,8:1 pour l'onglet actif, gris
+        // 6,6:1 pour les inactifs. Un aplat orange pleine largeur serait trop :
+        // l'orange marque l'onglet où l'on se trouve, pas la barre entière.
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopWidth: 1,

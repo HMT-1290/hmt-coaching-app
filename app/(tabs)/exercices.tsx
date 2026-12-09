@@ -108,7 +108,7 @@ export default function Exercices() {
                     <Field label="Lien YouTube" value={link} onChangeText={setLink} placeholder="https://youtu.be/…" autoCapitalize="none" />
                     <Field label="Chaîne / crédit" value={credit} onChangeText={setCredit} placeholder="Nom de la chaîne (CC BY)" />
                   </Row>
-                  <Button title="Enregistrer la vidéo" variant="blue" small onPress={() => saveVideo(e)} />
+                  <Button title="Enregistrer la vidéo" variant="secondary" small onPress={() => saveVideo(e)} />
                   <Notice text={msg?.text ?? null} kind={msg?.kind} />
                 </View>
               ) : null}

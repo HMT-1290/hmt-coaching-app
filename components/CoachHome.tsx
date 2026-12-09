@@ -84,7 +84,7 @@ export default function CoachHome() {
       </View>
       <Row style={{ justifyContent: 'space-between' }}>
         <Image source={require('../assets/favicon.png')} style={{ width: 44, height: 44 }} accessibilityLabel="Health & Mobility Training" />
-        <Text style={{ fontFamily: fonts.label, color: colors.brand, letterSpacing: 1.5, fontSize: 16 }}>ESPACE COACH</Text>
+        <Text style={{ fontFamily: fonts.label, color: colors.muted, letterSpacing: 1.5, fontSize: 16 }}>ESPACE COACH</Text>
       </Row>
       <Title accent={clients ? `${clients.length} client${clients.length > 1 ? 's' : ''}.` : undefined}>
         {`Bonjour ${(profile?.full_name ?? 'coach').split(' ')[0]}.`}
@@ -191,7 +191,7 @@ export default function CoachHome() {
       {clients && clients.length > 0 && session?.user.id ? <VideoClassCard clients={clients} me={session.user.id} /> : null}
 
       <Section title="Suivi">
-        <Button title="Tableau de bord · fréquentation" icon="progres" variant="blue" onPress={() => router.push('/statistiques')} />
+        <Button title="Tableau de bord · fréquentation" icon="progres" variant="secondary" onPress={() => router.push('/statistiques')} />
       </Section>
 
       {/* Réglages du téléphone en fin d'écran : on les traverse une fois, pas chaque jour. */}

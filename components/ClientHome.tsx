@@ -69,7 +69,7 @@ export default function ClientHome() {
       {!unlocked ? (
         <LockedCard />
       ) : !anamneseDone ? (
-        <Card style={{ borderColor: colors.brand }}>
+        <Card style={{ borderColor: colors.accent }}>
           <Label>À faire avant ton premier rendez-vous</Label>
           <Body>Complète ton anamnèse : santé, objectifs, habitudes. 10 à 15 minutes, et ton coach prépare un programme vraiment adapté.</Body>
           <Button title="Compléter mon anamnèse" onPress={() => router.push('/anamnese')} />
@@ -91,11 +91,11 @@ export default function ClientHome() {
               <Card>
                 <Row style={{ justifyContent: 'space-between' }}>
                   <Label>{program.title}</Label>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.brand }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.accent }}>
                     Semaine {week} / {program.weeks}
                   </Text>
                 </Row>
-                <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 24 }}>Phase · <Text style={{ fontFamily: fonts.headItalic, color: colors.brand }}>{phase}</Text></Text>
+                <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 24 }}>Phase · <Text style={{ fontFamily: fonts.headItalic, color: colors.accent }}>{phase}</Text></Text>
                 <ProgressBar pct={(week / program.weeks) * 100} />
                 <Body muted>
                   {doneIds.size} / {workouts.length} séance(s) faite(s) cette semaine
@@ -122,7 +122,7 @@ export default function ClientHome() {
                     <Text style={{ fontFamily: fonts.body, color: 'rgba(10,14,26,0.85)', fontSize: 16 }}>{next.duration_min} min</Text>
                   ) : null}
                   {next ? (
-                    <Button title="Commencer la séance" variant="onBrand" onPress={() => router.push(`/seance?w=${next.id}`)} />
+                    <Button title="Commencer la séance" variant="onAccent" onPress={() => router.push(`/seance?w=${next.id}`)} />
                   ) : (
                     <Text style={{ fontFamily: fonts.body, color: colors.onAccent, fontSize: 17, lineHeight: 22 }}>
                       Toutes tes séances de la semaine sont faites. Récupère bien : la semaine prochaine t'attend !
@@ -147,8 +147,8 @@ export default function ClientHome() {
 
       <Section title="Aussi dans ton espace">
         <Row>
-          <Button title="Nutrition" variant="blue" small icon="nutrition" onPress={() => router.push('/nutrition')} />
-          <Button title="Fiches" variant="blue" small icon="ressources" onPress={() => router.push('/ressources')} />
+          <Button title="Nutrition" variant="secondary" small icon="nutrition" onPress={() => router.push('/nutrition')} />
+          <Button title="Fiches" variant="secondary" small icon="ressources" onPress={() => router.push('/ressources')} />
         </Row>
       </Section>
 

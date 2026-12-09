@@ -61,7 +61,7 @@ function Gate() {
   if (loading) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color={colors.brand} />
+        <ActivityIndicator color={colors.accent} />
       </View>
     );
   }

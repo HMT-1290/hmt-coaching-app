@@ -114,13 +114,13 @@ export default function MonthCalendar({
                   paddingVertical: 5,
                   alignItems: 'center',
                   gap: 3,
-                  backgroundColor: isSel ? colors.brand : enabled ? colors.surface2 : 'transparent',
+                  backgroundColor: isSel ? colors.accent : enabled ? colors.surface2 : 'transparent',
                   borderWidth: d === today && !isSel ? 1 : 0,
-                  borderColor: colors.brandSoft,
+                  borderColor: colors.muted,
                   opacity: past && !isSel ? 0.4 : 1,
                 }}
               >
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: isSel ? colors.onBrand : enabled ? colors.text : colors.muted }}>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: isSel ? colors.onAccent : enabled ? colors.text : colors.muted }}>
                   {Number(d.slice(8))}
                 </Text>
                 {enabled ? (
@@ -133,14 +133,14 @@ export default function MonthCalendar({
                             width: 7,
                             height: 7,
                             borderRadius: 3.5,
-                            backgroundColor: isSel ? colors.onBrand : activityOf(a).color,
+                            backgroundColor: isSel ? colors.onAccent : activityOf(a).color,
                             borderWidth: isSel ? 0 : 1,
                             borderColor: activityOf(a).textColor,
                           }}
                         />
                       ))}
                     </View>
-                    <Text style={{ fontFamily: fonts.body, fontSize: 16, color: isSel ? colors.onBrand : colors.muted }}>{list.length}</Text>
+                    <Text style={{ fontFamily: fonts.body, fontSize: 16, color: isSel ? colors.onAccent : colors.muted }}>{list.length}</Text>
                   </>
                 ) : null}
               </Pressable>

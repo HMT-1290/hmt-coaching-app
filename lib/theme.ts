@@ -1,113 +1,112 @@
-// Thème HMT — fond bleu nuit, bleu du logo, accent orange.
-// Retour à la direction visuelle de la v0, demandé par Eric le 2026-12-04 :
-// « le fond bleu foncé et des notes d'orange », en gardant l'app d'aujourd'hui.
+// Thème HMT — fond noir, encre blanche, accent orange. Pas de bleu.
+//
+// Le bleu a été retiré le 2026-12-09 à la demande d'Eric, sur la base d'une maquette
+// qu'il a choisie : noir, blanc, gris, orange. L'app perd le bleu clair qui portait
+// ~86 textes et le bleu du logo qui portait les aplats et les courbes. Le logo lui-même
+// reste bleu : c'est sa marque, elle ne se redessine pas depuis un fichier de thème.
 //
 // Quatre règles qui gouvernent ce fichier :
-//   1. Fond bleu nuit, encre blanche. Les cartes se détachent par leur bordure,
-//      pas par une ombre : sur fond sombre une ombre ne se voit pas.
-//   2. L'orange ne porte JAMAIS de texte blanc — 2,9:1, illisible. Le texte posé
-//      sur un aplat orange est en bleu nuit (`onAccent`), 6,6:1. Même règle pour
-//      le bleu moyen #498AC9 : blanc dessus 3,6:1, donc aplats et courbes seulement.
-//   3. L'orange est un accent : bouton principal, état actif, le chiffre qui compte.
-//      Le texte courant et les liens sont en bleu clair, pas en orange.
-//   4. Cible 55-70 ans : 18 px pour le texte courant, 16 px plancher. L'échelle
-//      typographique ci-dessous ne change pas, elle ne dépend pas de la couleur.
+//   1. Fond noir, encre blanche. Les cartes se détachent par leur bordure et par leur
+//      clarté, pas par une ombre : sur du noir une ombre ne se voit pas.
+//   2. L'orange ne porte JAMAIS de texte blanc — 2,94:1, illisible. Le texte posé sur
+//      un aplat orange est NOIR (`onAccent`), 7,15:1. C'est la règle la plus fragile
+//      de la palette, parce que blanc-sur-orange a l'air juste et ne l'est pas.
+//   3. L'orange est un accent, pas une couleur de texte. Il porte le chiffre qui compte,
+//      le lien, l'état actif, le bouton principal. Le texte courant est blanc, le texte
+//      secondaire gris. Un écran où tout est orange n'a plus rien en avant.
+//   4. Cible 55-70 ans : 18 px pour le texte courant, 16 px plancher, cibles de 48 px.
+//      Rien de tout ça ne dépend de la couleur du fond.
 //
-// Contrastes vérifiés sur le fond nuit #0A0E1A (seuil AA 4,5:1) :
-//   blanc 19,3:1 · gris 9,2:1 · bleu clair 9,3:1 · orange 6,6:1 · bleu moyen 5,3:1
-//   nuit sur orange 6,6:1 · danger 8,4:1 · succès 11,4:1
+// Contrastes mesurés (seuil AA 4,5:1 pour le texte, 3:1 pour le graphique). Le pire cas
+// n'est pas le fond noir mais la carte relevée #2C2C2E, et c'est lui qui est donné ici :
+//   blanc 13,9:1 · gris 5,4:1 · orange 4,8:1 · danger 6,1:1 · succès 8,3:1 · warning 7,7:1
+//   noir sur orange 7,15:1 · noir sur orange survolé 8,4:1
+// Le gris est passé de #8E8E93 (celui de la maquette) à #A1A1A6 : sur une carte relevée
+// le premier tombait à 4,27:1, sous le seuil. Une couleur relevée sur une image n'est
+// pas une couleur vérifiée.
 
 export const colors = {
-  // --- Surfaces : bleu nuit, cartes légèrement relevées
-  bg: '#0A0E1A', // fond de page, bleu nuit de la v0
-  surface: '#161E31', // cartes, encarts, tableaux — 1,16:1 sur le fond, la bordure fait le reste
-  surface2: '#1F2A42', // champs de saisie, zones en retrait
+  // --- Surfaces : noir, puis deux crans de gris très sombre
+  bg: '#000000', // fond de page
+  surface: '#1C1C1E', // cartes, encarts, tableaux — 1,23:1 sur le fond, la bordure fait le reste
   /**
-   * Carte mise en avant : le seul niveau au-dessus de `surface`. Il sert à distinguer
-   * la carte qui porte l'action du jour des cartes de contexte autour d'elle. Deux
-   * niveaux suffisent — un troisième et plus rien ne se détache.
+   * Un cran au-dessus de la carte. Deux rôles, une seule valeur, et c'est volontaire :
+   * les champs de saisie et la carte qui porte l'action du jour sont tous deux « posés
+   * sur » une carte. Inventer deux gris séparés par 2 % ne ferait pas deux niveaux,
+   * juste deux valeurs à maintenir.
+   *
+   * Les champs sont RELEVÉS et non en creux : sur du noir, un champ plus sombre que sa
+   * carte disparaît — il n'y a plus rien en dessous. Testé à #141416, 1,08:1 contre la
+   * carte, le contour était le seul indice qu'un champ existait.
    */
-  surfaceRaised: '#1C2639',
+  surface2: '#2C2C2E',
+  surfaceRaised: '#2C2C2E',
   /** Survol d'une carte ou d'une ligne cliquable. Web seulement, le tactile n'a pas de survol. */
-  hover: '#212C45',
+  hover: '#262628',
 
   // --- Texte
-  text: '#FFFFFF', // 19,3:1 sur le fond
-  muted: '#B3B3B3', // gris secondaire, 9,2:1
-  line: '#33405F', // séparateur franc : filets de tableau, pied de carte, divisions
+  text: '#FFFFFF', // 21:1 sur le fond, 13,9:1 au pire cas
   /**
-   * Bordure de carte au repos, 1,51:1 sur une carte. Un peu plus sourde que `line`,
-   * qui passe aux séparateurs. Ne pas descendre plus bas : testé à #28344F (1,34:1),
-   * le bord devient invisible pour la cible 55-70 ans. La discrétion se prend sur le
-   * filet de crête et la hiérarchie des surfaces, pas sur la visibilité du contour.
+   * Gris secondaire. 8,16:1 sur le fond, 5,42:1 sur une carte relevée. La maquette
+   * utilisait #8E8E93, qui tombait à 4,27:1 dans ce dernier cas : sous le seuil, donc
+   * écarté. L'écart avec le blanc reste franc, le rôle secondaire se lit toujours.
    */
-  lineSoft: '#2E3C5A',
+  muted: '#A1A1A6',
+  line: '#38383A', // séparateur franc : filets de tableau, pied de carte, divisions
   /**
-   * Filet de crête, posé sur le bord HAUT d'une carte uniquement. Un pixel plus clair
-   * en haut et l'œil lit un volume éclairé par le dessus — c'est tout le relief, et il
-   * ne coûte ni ombre ni calque. Jamais sur les quatre côtés : ce serait un contour.
-   *
-   * Réglé à 0,12 et non 0,09 : à 0,09 le filet est là pour un œil de 30 ans et absent
-   * pour un œil de 65. Même raison que le plancher de 16 px — la discrétion s'arrête
-   * là où la cible ne voit plus.
+   * Bordure de carte au repos. Ne pas descendre plus bas : à ce niveau le bord est déjà
+   * discret, et la cible 55-70 ans perd un contour avant un œil de 30 ans. La discrétion
+   * se prend sur le filet de crête et la hiérarchie des surfaces, pas sur la visibilité
+   * du contour.
    */
-  lineHi: 'rgba(255,255,255,0.12)',
-  /** Anneau de focus clavier. Il doit se voir sur le fond ET sur une carte. */
-  focus: '#8DB8E6',
-
+  lineSoft: '#303032',
   /**
-   * --- Marque
-   * `brand` est la couleur du TEXTE et des icônes de marque sur fond sombre : un bleu
-   * clair, lisible partout (9,3:1). C'est le jeton le plus utilisé de l'app, ~100 appels.
-   * Les aplats, eux, prennent `brandLight` ou `accent`, jamais `brand`.
+   * Filet de crête, posé sur le bord HAUT d'une carte uniquement. Un pixel plus clair en
+   * haut et l'œil lit un volume éclairé par le dessus — c'est tout le relief, et il ne
+   * coûte ni ombre ni calque. Jamais sur les quatre côtés : ce serait un contour.
    */
-  brand: '#8DB8E6',
-  brandSoft: '#6FA3D8', // second niveau de texte bleu, 6,9:1
-  // Bleu du logo. Aplats, filets, courbes de graphique. Blanc dessus : 3,6:1,
-  // donc jamais de texte courant posé dessus.
-  brandLight: '#498AC9',
+  lineHi: 'rgba(255,255,255,0.10)',
   /**
-   * Bleu profond, le seul aplat de cette palette qui porte du texte BLANC (8,4:1) :
-   * bulles de messages envoyés, bandeaux. Il se détache du fond nuit de 2,3:1.
-   * Ne pas le confondre avec `brandLight`, qui ne porte que du texte bleu nuit.
+   * Anneau de focus clavier. Il est orange et non blanc : sur du noir, un anneau blanc
+   * se confond avec le texte qu'il entoure. 7,15:1 sur le fond, 4,75:1 sur un champ.
    */
-  brandDeep: '#2A4F7C',
-  onBrand: '#0A0E1A', // texte posé sur un aplat clair (bleu ou orange) : le bleu nuit
-  tintBrand: 'rgba(73,138,201,0.18)',
-  tintBrandSoft: 'rgba(73,138,201,0.10)',
+  focus: '#FF6600',
 
   /**
    * --- Accent orange
-   * Bouton principal, état actif, puce sélectionnée, le chiffre qui compte.
-   * Toujours avec `onAccent` dessus. Jamais de blanc.
+   * La seule couleur de marque qui reste. Bouton principal, état actif, lien, puce
+   * sélectionnée, le chiffre qui compte, les courbes de graphique.
+   *
+   * Toujours `onAccent` dessus, JAMAIS de blanc : 2,94:1.
    */
   accent: '#FF6600',
   /**
    * Orange de survol, web seulement. Il éclaircit au lieu d'assombrir : un bouton qui
-   * s'assombrit au passage du curseur se lit comme désactivé. Le texte nuit posé dessus
-   * monte à 7,7:1, donc la règle « jamais de blanc sur l'orange » tient aussi ici.
+   * s'assombrit au passage du curseur se lit comme désactivé. Le noir posé dessus monte
+   * à 8,4:1, donc la règle « jamais de blanc sur l'orange » tient aussi ici.
    */
   accentHover: '#FF8124',
-  onAccent: '#0A0E1A',
+  /** Le NOIR, et non le bleu nuit d'avant : c'est le texte posé sur un aplat orange. */
+  onAccent: '#000000',
   accentTint: 'rgba(255,102,0,0.16)',
+  accentTintSoft: 'rgba(255,102,0,0.10)',
   /**
-   * `bronze` était l'accent chaud du thème clair. Sur fond nuit il vire au brun sale
-   * (2,1:1, illisible) : il pointe maintenant sur l'orange. Le jeton est conservé pour
-   * ne pas casser les appels existants ; dans du code neuf, écrire `accent`.
+   * Teinte neutre : fond d'un avatar à initiales, d'un encart d'information, d'une
+   * pastille sans état. Elle remplace les teintes bleues, qui n'avaient pas d'équivalent
+   * orange sans que tout l'écran se mette à crier.
    */
-  bronze: '#FF6600',
-  bronzeTint: 'rgba(255,102,0,0.16)',
+  tintNeutral: 'rgba(255,255,255,0.08)',
 
-  // --- États, éclaircis pour tenir sur fond sombre
-  danger: '#FF8A7A', // 8,4:1
-  success: '#7DDB9B', // 11,4:1
-  warning: '#F2B705', // 10,9:1
+  // --- États
+  danger: '#FF8A7A', // 9,17:1 sur le fond, 6,08:1 au pire cas
+  success: '#7DDB9B', // 12,48:1 / 8,28:1
+  warning: '#F2B705', // 11,55:1 / 7,67:1
+  dangerHover: '#FFA294', // survol du bouton destructeur
   /**
    * Aplats d'état pour les pastilles de statut : « payé », « en attente », « annulé ».
    * Le texte posé dessus reste la couleur pleine ci-dessus, qui garde son contraste
    * puisque la teinte ne change le fond que de quelques pour cent.
    */
-  dangerHover: '#FFA294', // survol du bouton destructeur, 9,9:1 avec l'encre nuit
   dangerTint: 'rgba(255,138,122,0.14)',
   successTint: 'rgba(125,219,155,0.14)',
   warningTint: 'rgba(242,183,5,0.14)',
@@ -228,7 +227,7 @@ export const relief = {
 } as const;
 
 /**
- * Pas d'ombre portée. Sur un fond bleu nuit elle ne se verrait pas de toute façon :
+ * Pas d'ombre portée. Sur un fond noir elle ne se verrait pas de toute façon :
  * les cartes se tiennent par leur bordure et par leur clarté. Les entrées restent
  * déclarées et vides pour ne pas casser les appels existants.
  */

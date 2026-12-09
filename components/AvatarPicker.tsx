@@ -139,7 +139,7 @@ export function AvatarPicker({
       <Row>
         <Avatar name={nom} size={96} url={url} />
         <View style={{ flex: 1, gap: space.sm, minWidth: 160 }}>
-          <Button title={url ? 'Changer la photo' : 'Choisir une photo'} variant="blue" icon="photo" loading={busy} onPress={choisir} />
+          <Button title={url ? 'Changer la photo' : 'Choisir une photo'} variant="secondary" icon="photo" loading={busy} onPress={choisir} />
           {url ? <Button title="Retirer" variant="ghost" small disabled={busy} onPress={retirer} /> : null}
         </View>
       </Row>

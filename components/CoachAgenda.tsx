@@ -291,7 +291,7 @@ export default function CoachAgenda() {
                     </Body>
                   </View>
                   <Row style={{ gap: space.xs }}>
-                    <Button title={editing === s.id ? 'En cours' : 'Modifier'} variant="blue" small icon="editer" disabled={editing === s.id} onPress={() => startEdit(s)} />
+                    <Button title={editing === s.id ? 'En cours' : 'Modifier'} variant="secondary" small icon="editer" disabled={editing === s.id} onPress={() => startEdit(s)} />
                     <Button title="Supprimer" variant="ghost" small onPress={() => setConfirmDel(confirmDel === s.id ? null : s.id)} />
                   </Row>
                 </Row>
@@ -353,7 +353,7 @@ export default function CoachAgenda() {
       </Section>
 
       {pendingPasses.length > 0 ? (
-        <Card style={{ borderColor: colors.brand }}>
+        <Card style={{ borderColor: colors.accent }}>
           <Label>{`${t('Cartes à activer')} (${pendingPasses.length})`}</Label>
           <Body muted>Vérifie le paiement dans SumUp, puis active la carte : les séances sont créditées et le client est prévenu.</Body>
           {pendingPasses.map((p) => (

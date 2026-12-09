@@ -194,7 +194,7 @@ export default function BiodyCard({ clientId, goal: initialGoal, onSaved }: { cl
     <Row key={label} style={{ justifyContent: 'space-between', flexWrap: 'nowrap', paddingVertical: 6, borderTopWidth: 1, borderTopColor: colors.line }}>
       <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, flex: 1 }}>{label}</Text>
       <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{v}</Text>
-      {ref ? <Text style={{ fontFamily: fonts.body, color: colors.brand, fontSize: 16, width: 110, textAlign: 'right' }}>{ref}</Text> : null}
+      {ref ? <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, width: 110, textAlign: 'right' }}>{ref}</Text> : null}
     </Row>
   );
 
@@ -204,7 +204,7 @@ export default function BiodyCard({ clientId, goal: initialGoal, onSaved }: { cl
       {!values ? (
         <>
           <Body muted>Dépose le PDF exporté depuis Biody Manager : l'app lit les valeurs et calcule les objectifs nutritionnels.</Body>
-          <Button title="Déposer un bilan Biody (PDF)" variant="blue" onPress={pick} loading={busy} />
+          <Button title="Déposer un bilan Biody (PDF)" variant="secondary" onPress={pick} loading={busy} />
           <Button title="Importer d'anciens bilans (plusieurs PDF)" variant="ghost" small onPress={importMany} disabled={busy} />
           <Body muted>Chaque nouveau bilan s'ajoute à la progression (poids, masse grasse, muscle, eau…) visible par le client dans l'onglet Progrès.</Body>
         </>
@@ -215,7 +215,7 @@ export default function BiodyCard({ clientId, goal: initialGoal, onSaved }: { cl
           </Text>
           <View>
             <Row style={{ justifyContent: 'flex-end' }}>
-              <Text style={{ fontFamily: fonts.label, color: colors.brand, fontSize: 16, width: 110, textAlign: 'right' }}>RÉFÉRENCE SAINE</Text>
+              <Text style={{ fontFamily: fonts.label, color: colors.muted, fontSize: 16, width: 110, textAlign: 'right' }}>RÉFÉRENCE SAINE</Text>
             </Row>
             {row('Poids', fmt(values.weight_kg, 'kg'), targets?.healthy_weight_kg ? fmt(targets.healthy_weight_kg, 'kg') : undefined)}
             {row('Masse grasse', `${fmt(values.fat_pct, '%')} · ${fmt(values.fat_kg, 'kg')}`, fmt(values.fat_ref_pct, '%'))}

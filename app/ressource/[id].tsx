@@ -72,7 +72,7 @@ export default function RessourceDetail() {
           {r.summary ? <Body muted>{r.summary}</Body> : null}
 
           {!unlocked && isPaid(r) ? (
-            <Card style={{ borderColor: colors.brand }}>
+            <Card style={{ borderColor: colors.accent }}>
               <Label>{r.price_chf != null ? `${t('Dossier payant')} · CHF ${Number(r.price_chf).toLocaleString(dl())}` : t('Dossier payant')}</Label>
               {request === 'requested' ? (
                 <Body>Paiement signalé. Ton coach vérifie et débloque le dossier très vite.</Body>
