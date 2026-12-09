@@ -13,7 +13,7 @@ import { colors, fonts, radius } from '../lib/theme';
 const OFFERS = [
   { icon: 'seance', color: colors.accent, title: 'Personal training', text: 'Une séance 100 % pour toi avec Eric, au Studio Nations, au Studio Versoix ou en visio.', price: '150 CHF la séance' },
   { icon: 'groupe', color: colors.muted, title: 'Yoga · Pilates · Functional training', text: 'Small groups de 6 personnes maximum, 45 minutes, au Studio Versoix.', price: 'dès 35 CHF le cours' },
-  { icon: 'mobile', color: '#5FD3E8', title: 'Coaching en ligne', text: 'Programme sur mesure dans l’app, plan alimentaire, suivi et messagerie avec ton coach.', price: '300 CHF / mois' },
+  { icon: 'mobile', color: colors.accent, title: 'Coaching en ligne', text: 'Programme sur mesure dans l’app, plan alimentaire, suivi et messagerie avec ton coach.', price: '300 CHF / mois' },
   { icon: 'progres', color: colors.accent, title: 'Bilans & suivi', text: 'Bilans Biody, mensurations et progrès suivis dans l’app, semaine après semaine.', price: 'inclus dans ton suivi' },
 ];
 const POINTS = ['Réservation en 2 clics', 'Cartes 5 ou 10 cours', 'Annulation gratuite jusqu’à 24 h avant'];
@@ -71,8 +71,8 @@ export default function Bienvenue() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       {/* Halos de couleur en fond */}
-      <View pointerEvents="none" style={{ position: 'absolute', top: -120, left: -100, width: 320, height: 320, borderRadius: 160, backgroundColor: 'rgba(72,137,201,0.14)' }} />
-      <View pointerEvents="none" style={{ position: 'absolute', top: 260, right: -140, width: 300, height: 300, borderRadius: 150, backgroundColor: 'rgba(72,137,201,0.10)' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', top: -120, left: -100, width: 320, height: 320, borderRadius: 160, backgroundColor: 'rgba(255,102,0,0.10)' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', top: 260, right: -140, width: 300, height: 300, borderRadius: 150, backgroundColor: 'rgba(255,102,0,0.07)' }} />
 
       {/* La marge basse était un nombre écrit à la main (130). La barre fixe mesure plus
           que ça dès que sa phrase passe sur deux lignes, et la dernière carte disparaissait

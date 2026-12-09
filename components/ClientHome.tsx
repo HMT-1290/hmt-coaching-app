@@ -112,14 +112,14 @@ export default function ClientHome() {
                 </Card>
               ) : (
                 <View style={{ backgroundColor: colors.accent, borderRadius: radius.card, padding: space.xl, gap: space.md }}>
-                  <Text style={{ fontFamily: fonts.label, color: 'rgba(10,14,26,0.75)', ...typo.label, fontSize: 14 }}>
+                  <Text style={{ fontFamily: fonts.label, color: 'rgba(0,0,0,0.75)', ...typo.label, fontSize: 14 }}>
                     {next ? `${t('PROCHAINE SÉANCE')} · ${t(DAYS[next.day - 1]).toUpperCase()}` : t('SEMAINE TERMINÉE')}
                   </Text>
                   <Text style={{ fontFamily: fonts.head, color: colors.onAccent, fontSize: 28, lineHeight: 30 }}>
                     {next ? next.title : t('Semaine complète à 100 % !')}
                   </Text>
                   {next?.duration_min ? (
-                    <Text style={{ fontFamily: fonts.body, color: 'rgba(10,14,26,0.85)', fontSize: 16 }}>{next.duration_min} min</Text>
+                    <Text style={{ fontFamily: fonts.body, color: 'rgba(0,0,0,0.85)', fontSize: 16 }}>{next.duration_min} min</Text>
                   ) : null}
                   {next ? (
                     <Button title="Commencer la séance" variant="onAccent" onPress={() => router.push(`/seance?w=${next.id}`)} />

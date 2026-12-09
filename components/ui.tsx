@@ -203,7 +203,7 @@ export function BackLink({ label, onPress }: { label: string; onPress: () => voi
  */
 export function Badge({ label, kind = 'neutral' }: { label: string; kind?: 'neutral' | 'ok' | 'warn' | 'error' | 'accent' }) {
   const map = {
-    neutral: [colors.muted, 'rgba(179,179,179,0.12)'],
+    neutral: [colors.muted, colors.tintNeutral],
     ok: [colors.success, colors.successTint],
     warn: [colors.warning, colors.warningTint],
     error: [colors.danger, colors.dangerTint],
