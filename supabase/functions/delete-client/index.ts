@@ -1,5 +1,6 @@
 // HMT Coaching — suppression définitive d'un compte client (réservée au coach).
-// Supprime les fichiers du client (bilans, pièces jointes, photos), ses données (cascade) et son accès.
+// Supprime les fichiers du client (bilans, pièces jointes, photos de progression, photo de
+// profil), ses données (cascade) et son accès.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
@@ -26,7 +27,11 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, adminKey(), {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-const BUCKETS = ["documents", "chat", "progress-photos"];
+// Tout bucket où un fichier est rangé sous `<id du client>/` doit figurer ici, sinon ses
+// fichiers survivent à la suppression de son compte. `avatars` a été oublié le 09.12 le
+// jour où il a été créé : une photo de visage est une donnée personnelle, et c'est
+// précisément ce qu'un bucket privé est censé empêcher de traîner.
+const BUCKETS = ["documents", "chat", "progress-photos", "avatars"];
 
 async function removeFolder(bucket: string, folder: string) {
   let removed = 0;
