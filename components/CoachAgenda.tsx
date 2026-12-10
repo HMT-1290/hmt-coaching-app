@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { addToPhoneCalendar } from '../lib/calendar';
 import MonthCalendar, { monthStart } from './MonthCalendar';
 import { ACTIVITIES, activityOf, dayKey, fmtSlot, fmtTime, fmtDay, LOCATIONS, statusLabel, type Activity, type Booking, type Pass, type Slot } from '../lib/agenda';
-import { Text, t } from '../lib/i18n';
+import { Text, dl, t } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
 import { colors, fonts, relief, space, typo } from '../lib/theme';
 import { Body, Button, Card, Chip, DateField, EmptyState, Field, Label, Notice, Row, Screen, Section, Skeleton, Title } from './ui';
@@ -24,6 +24,7 @@ export default function CoachAgenda() {
   // du créneau en cours de modification, ou null quand on en crée un nouveau.
   const [editing, setEditing] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
+  const [confirmDup, setConfirmDup] = useState(false);
   const [date, setDate] = useState(todayStr());
   const [time, setTime] = useState('18:00');
   const [duration, setDuration] = useState('45');
@@ -189,6 +190,47 @@ export default function CoachAgenda() {
     load();
   }
 
+  /**
+   * Recopie les créneaux du mois affiché vers le mois suivant.
+   *
+   * Tout le calcul est fait en base par `duplicate_month` : le report se fait par jour
+   * de la semaine, les créneaux déjà présents sont ignorés, et AUCUNE réservation n'est
+   * recopiée. Un client inscrit en décembre n'est pas inscrit d'office en janvier.
+   */
+  async function dupliquerMois() {
+    const cible = new Date(month.getFullYear(), month.getMonth() + 1, 1);
+    const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+    setBusy('dup');
+    const { data, error } = await supabase.rpc('duplicate_month', { p_source: iso(month), p_target: iso(cible) });
+    setBusy(null);
+    setConfirmDup(false);
+    if (error) return setMsg({ kind: 'error', text: t('La duplication n’a pas pu se faire. Réessaie.') });
+    const r = (data ?? {}) as { cree?: number; existant?: number; hors_mois?: number; passe?: number };
+    const cree = r.cree ?? 0;
+    // Le détail de ce qui n'a PAS été recopié compte autant que le reste : sans lui, le
+    // coach croit son mois complet alors qu'un 5e lundi a été laissé de côté.
+    const restes = [
+      r.existant ? `${r.existant} ${t('déjà présents')}` : null,
+      r.hors_mois ? `${r.hors_mois} ${t('sans équivalent le mois suivant')}` : null,
+      r.passe ? `${r.passe} ${t('déjà passés')}` : null,
+    ].filter(Boolean);
+    setMsg({
+      kind: cree ? 'ok' : 'error',
+      text:
+        (cree
+          ? `${cree} ${cree > 1 ? t('créneaux copiés vers') : t('créneau copié vers')} ${moisSuivant()}.`
+          : `${t('Rien à copier vers')} ${moisSuivant()}.`) + (restes.length ? ` ${t('Ignorés :')} ${restes.join(', ')}.` : ''),
+    });
+    load();
+  }
+
+  const moisSuivant = () =>
+    new Date(month.getFullYear(), month.getMonth() + 1, 1).toLocaleDateString(dl(), { month: 'long', year: 'numeric' });
+  const creneauxDuMois = (slots ?? []).filter((x) => {
+    const d = new Date(x.starts_at);
+    return d.getFullYear() === month.getFullYear() && d.getMonth() === month.getMonth();
+  }).length;
+
   async function removeSlot(s: Slot) {
     setBusy(s.id);
     // Passe par delete_slot et non par un delete direct : la RPC rend la séance à la
@@ -264,6 +306,39 @@ export default function CoachAgenda() {
             }}
             minMonth={new Date()}
           />
+        ) : null}
+        {/* Dupliquer le mois : posé sous le calendrier, parce que le mois concerné est
+            celui que le calendrier affiche, pas celui d'aujourd'hui. Le bouton nomme les
+            deux mois, pour qu'on ne se trompe pas de sens. */}
+        {creneauxDuMois > 0 ? (
+          confirmDup ? (
+            <Card>
+              <Body>
+                {`${t('Copier les')} ${creneauxDuMois} ${creneauxDuMois > 1 ? t('créneaux de') : t('créneau de')} ${month.toLocaleDateString(dl(), { month: 'long' })} ${t('vers')} ${moisSuivant()} ?`}
+              </Body>
+              <Body muted>
+                Les créneaux gardent leur jour de la semaine : un cours du 2e lundi reste un 2e lundi. Les
+                réservations ne sont pas copiées, et un créneau déjà présent est ignoré.
+              </Body>
+              <Row>
+                <View style={{ flexGrow: 1 }}>
+                  <Button title="Copier le mois" onPress={dupliquerMois} loading={busy === 'dup'} />
+                </View>
+                <Button title="Annuler" variant="ghost" onPress={() => setConfirmDup(false)} />
+              </Row>
+            </Card>
+          ) : (
+            <Button
+              title={`Dupliquer vers ${moisSuivant()}`}
+              icon="reserver"
+              variant="ghost"
+              small
+              onPress={() => {
+                setMsg(null);
+                setConfirmDup(true);
+              }}
+            />
+          )
         ) : null}
         {slots && slots.length && !slots.some((x) => dayKey(x.starts_at) === day) ? (
           <Card>
