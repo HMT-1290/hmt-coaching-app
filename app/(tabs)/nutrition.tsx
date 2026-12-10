@@ -142,7 +142,13 @@ function NutritionInner() {
   return (
     <Screen>
       <Title accent="Simple.">Nutrition.</Title>
-      <Button title="Idées repas" icon="idee" variant="ghost" small onPress={() => router.push('/idees')} />
+      {/* Deux portes vers les recettes, et l'ordre compte : « j'ai ça dans mon frigo »
+          est la question qu'on se pose vraiment, alors que la bibliothèque d'idées
+          suppose de savoir déjà quoi chercher. */}
+      <Row style={{ gap: 8 }}>
+        <Button title="Dans mon frigo" icon="idee" small onPress={() => router.push('/frigo')} />
+        <Button title="Idées repas" icon="idee" variant="ghost" small onPress={() => router.push('/idees')} />
+      </Row>
       <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
         <NavBtn label="‹" a11y="Jour précédent" onPress={() => shift(-1)} />
         <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>
