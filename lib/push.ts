@@ -53,3 +53,24 @@ export async function enablePush(): Promise<{ ok: boolean; error?: string }> {
     return { ok: false, error: "Les rappels n'ont pas pu être activés. Réessaie dans un instant." };
   }
 }
+
+/**
+ * Est-ce que le COMPTE connecté a au moins un appareil enregistré en base ?
+ *
+ * Distinct de pushStatus(), et c'est tout l'intérêt : pushStatus() interroge le
+ * navigateur, qui ne sait pas sous quel compte son abonnement a été enregistré.
+ * Vérifié le 10.12 dans la base réelle : le compte coach avait zéro appareil alors que
+ * le navigateur se croyait abonné — l'abonnement était rattaché au compte client ouvert
+ * sur la même machine. Résultat, aucune notification coach ne partait depuis l'origine,
+ * et rien à l'écran ne le disait.
+ */
+export async function pushLieAuCompte(): Promise<boolean | null> {
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return null;
+  const { count, error } = await supabase
+    .from('push_tokens')
+    .select('*', { count: 'exact', head: true })
+    .eq('user_id', data.user.id);
+  if (error) return null; // on ne crie pas au loup sur une simple panne de lecture
+  return (count ?? 0) > 0;
+}

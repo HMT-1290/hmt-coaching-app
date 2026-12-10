@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Text } from '../lib/i18n';
-import { enablePush, isIOS, isStandalone, isWeb, pushStatus } from '../lib/push';
+import { enablePush, isIOS, isStandalone, isWeb, pushLieAuCompte, pushStatus } from '../lib/push';
 import { colors, fonts } from '../lib/theme';
 import { Body, Button, Card, Label, Notice } from './ui';
 
@@ -10,6 +10,8 @@ type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{
 /** Carte « Installe l'app » + « Active tes rappels », affichée tant que ce n'est pas fait. */
 export default function PhoneSetup() {
   const [status, setStatus] = useState<Awaited<ReturnType<typeof pushStatus>> | null>(null);
+  // Abonnement vu du SERVEUR, pour ce compte-ci. null tant qu'on ne sait pas.
+  const [lie, setLie] = useState<boolean | null>(null);
   const [installEvt, setInstallEvt] = useState<InstallEvent | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; kind: 'ok' | 'error' } | null>(null);
@@ -17,6 +19,7 @@ export default function PhoneSetup() {
   useEffect(() => {
     if (!isWeb) return;
     pushStatus().then(setStatus);
+    pushLieAuCompte().then(setLie);
     const onPrompt = (e: Event) => {
       e.preventDefault();
       setInstallEvt(e as InstallEvent);
@@ -25,8 +28,39 @@ export default function PhoneSetup() {
     return () => window.removeEventListener('beforeinstallprompt', onPrompt);
   }, []);
 
-  if (!isWeb || status === null || status === 'on' || status === 'unsupported') return null;
+  if (!isWeb || status === null || status === 'unsupported') return null;
+  // Le cas qui a coûté le plus cher : le navigateur est abonné, mais sous un AUTRE
+  // compte. L'écran disait « tout va bien » et rien ne partait. Un seul clic répare,
+  // parce que réactiver réenregistre l'abonnement existant sous le compte courant.
+  const detache = status === 'on' && lie === false;
+  if (status === 'on' && !detache) return null;
   const installed = isStandalone();
+
+  if (detache)
+    return (
+      <Card style={{ borderColor: colors.warning }}>
+        <View style={{ gap: 10 }}>
+          <Label>Tes notifications n'arrivent pas sur ce compte</Label>
+          <Body muted>
+            Cet appareil est bien abonné, mais sous un autre compte. Rien ne t'est envoyé ici. Un clic suffit
+            à le rattacher.
+          </Body>
+          <Button
+            title="Recevoir les notifications sur ce compte"
+            loading={busy}
+            onPress={async () => {
+              setBusy(true);
+              const r = await enablePush();
+              setBusy(false);
+              setMsg(r.ok ? { kind: 'ok', text: 'C’est rattaché. Tu viens de recevoir une notification de test.' } : { kind: 'error', text: r.error! });
+              pushStatus().then(setStatus);
+              pushLieAuCompte().then(setLie);
+            }}
+          />
+          <Notice text={msg?.text ?? null} kind={msg?.kind} />
+        </View>
+      </Card>
+    );
 
   return (
     <Card style={{ borderColor: colors.muted }}>
@@ -75,6 +109,7 @@ export default function PhoneSetup() {
                 setBusy(false);
                 setMsg(r.ok ? { kind: 'ok', text: 'Rappels activés ! Tu viens de recevoir une notification de test.' } : { kind: 'error', text: r.error! });
                 pushStatus().then(setStatus);
+                pushLieAuCompte().then(setLie);
               }}
             />
           )}
