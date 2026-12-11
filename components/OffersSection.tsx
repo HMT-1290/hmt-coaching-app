@@ -2,11 +2,12 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { RichText } from './RichText';
+import { PackBand } from './Relief';
 import { BackLink, Body, Button, Card, Chip, Field, Label, Notice, Row, Section, Skeleton, Title } from './ui';
 import { useAuth } from '../lib/auth';
 import { Text, dl, t } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
-import { colors, fonts, space } from '../lib/theme';
+import { colors, fonts, relief, space, typo } from '../lib/theme';
 
 type Offer = {
   id: string;
@@ -21,6 +22,19 @@ type Offer = {
   credit_kind?: 'group' | 'pt' | null;
   validity_days?: number | null;
 };
+
+/**
+ * La couleur et la famille d'un pack se DEDUISENT des colonnes qui existent deja
+ * (`credit_kind`, `price_chf`). Aucune migration, aucune colonne a saisir : une offre
+ * creee demain depuis l'app prend sa couleur toute seule.
+ *
+ * La palette est celle des activites de `lib/agenda.ts`, deja actee — c'est la seule
+ * famille de couleurs que la charte autorise a cote de l'orange.
+ */
+const couleurPack = (o: Offer) =>
+  o.credit_kind === 'pt' ? '#D8577E' : o.credit_kind === 'group' ? (Number(o.price_chf) >= 200 ? '#8A9A3F' : '#C9941F') : colors.accent;
+const famillePack = (o: Offer) =>
+  o.credit_kind === 'pt' ? 'PERSONAL TRAINING' : o.credit_kind === 'group' ? (Number(o.price_chf) >= 200 ? 'CARTE DE COURS' : 'COURS À L’UNITÉ') : 'COACHING EN LIGNE';
 
 const price = (o: Offer) =>
   o.price_chf != null ? `CHF ${Number(o.price_chf).toLocaleString(dl(), { minimumFractionDigits: Number(o.price_chf) % 1 ? 2 : 0 })}` : null;
@@ -82,17 +96,26 @@ export function OffersSection() {
       ) : null}
 
       {list.map((o) => (
-        <Card key={o.id} style={!o.active ? { opacity: 0.6 } : undefined}>
-          {/* `nowrap` écrasait le titre contre le prix : à 375 px le nom d'une offre longue
-              se coupait au milieu d'un mot (« COMMITMEN / T 3 MONTHS »). La ligne se replie
-              maintenant, le prix passe dessous quand le titre a besoin de la largeur. */}
-          <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', rowGap: space.xs }}>
-            <View style={{ flexGrow: 1, flexBasis: 180, gap: 4 }}>
-              <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 22 }}>{o.title}</Text>
-              {o.period ? <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{o.period}</Text> : null}
-            </View>
-            {price(o) ? <Text style={{ fontFamily: fonts.head, color: colors.accent, fontSize: 24 }}>{price(o)}</Text> : null}
-          </Row>
+        <View key={o.id} style={[relief.card, { overflow: 'hidden' }, !o.active ? { opacity: 0.6 } : null]}>
+          {/* Le bandeau de pack. Les offres se ressemblaient toutes : meme carte grise,
+              meme titre blanc, meme prix orange. Rien ne disait qu'un abonnement de trois
+              mois et un cours a l'unite ne sont pas la meme chose, et surtout rien ne
+              donnait envie. Chaque famille a maintenant SA couleur, tiree de la palette
+              d'activites deja actee, et le prix devient le chiffre heros du bandeau. */}
+          <PackBand color={couleurPack(o)} style={{ padding: space.lg, gap: space.xs }}>
+            <Text style={{ fontFamily: fonts.label, color: 'rgba(255,255,255,0.78)', ...typo.label }}>{t(famillePack(o))}</Text>
+            <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', rowGap: space.xs }}>
+              <View style={{ flexGrow: 1, flexBasis: 150, gap: 2 }}>
+                <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 22, lineHeight: 27 }}>{o.title}</Text>
+                {o.period ? <Text style={{ fontFamily: fonts.body, color: 'rgba(255,255,255,0.80)', fontSize: 16 }}>{o.period}</Text> : null}
+              </View>
+              {/* Le prix en blanc et non dans la couleur du pack : sur un bandeau deja
+                  colore, un chiffre de la meme famille se noie. Le blanc tient 7,89:1
+                  au pire des quatre bandeaux. */}
+              {price(o) ? <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 30, lineHeight: 34 }}>{price(o)}</Text> : null}
+            </Row>
+          </PackBand>
+          <View style={{ padding: space.lg, gap: space.md }}>
           {o.description ? <RichText text={o.description} /> : null}
           {o.url ? (
             <>
@@ -106,7 +129,8 @@ export function OffersSection() {
             <Text style={{ fontFamily: fonts.bodyBold, color: o.active ? colors.success : colors.muted, fontSize: 16 }}>{o.active ? t('● Visible par les clients') : t('● Masquée')}</Text>
           ) : null}
           {coach ? <Button title="Modifier" variant="ghost" small onPress={() => setEditing(o)} /> : null}
-        </Card>
+          </View>
+        </View>
       ))}
     </Section>
   );

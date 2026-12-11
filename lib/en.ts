@@ -1427,6 +1427,11 @@ export const EN: Record<string, string> = {
   'Changer la photo': 'Change photo',
   'Retirer': 'Remove',
 
+  INSCRITS: 'ENROLLED',
+  'CARTE DE COURS': 'CLASS PASS',
+  'COURS À L’UNITÉ': 'SINGLE CLASS',
+  'COACHING EN LIGNE': 'ONLINE COACHING',
+
   // Inscrire et retirer un client a la main, cartes attribuees (panel coach, 11.12)
   Inscrits: 'Enrolled',
   Fermer: 'Close',

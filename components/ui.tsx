@@ -211,14 +211,55 @@ export function Badge({ label, kind = 'neutral' }: { label: string; kind?: 'neut
     accent: [colors.accent, colors.accentTint],
   } as const;
   const [fg, bg] = map[kind];
+  // Un badge d'etat devient un APLAT PLEIN de sa couleur, a texte noir. Trois raisons,
+  // dans l'ordre ou elles comptent :
+  //
+  //   1. L'ancien badge orange etait ILLISIBLE : texte `#FF6600` sur fond orange teinte,
+  //      3,84:1 sur une carte relevee, sous le seuil de 4,5:1. C'est la faute que la
+  //      charte nomme — l'orange n'est pas une couleur de texte — et elle etait dans la
+  //      primitive, donc partout. En aplat plein a texte noir : 9,20:1 en haut du degrade
+  //      et 5,19:1 en bas. Les trois autres etats passent de 4,74-6,00:1 a 6,55-14,24:1.
+  //   2. Les quatre teintes ne se distinguaient que de 1,08 a 1,74:1 les unes des autres.
+  //      Posees a 14 % sur la meme carte, elles donnaient quatre gris a peine colores :
+  //      c'est ce qui faisait « monotone » sur l'ecran des progres. En aplat plein, la
+  //      couleur occupe toute la pastille et la difference saute aux yeux.
+  //   3. Le volume demande : le voile de `Sheen` et un filet de crete clair sur le bord
+  //      HAUT, les deux clippes par `overflow` sur le rayon de la pastille.
+  //
+  // Le NEUTRE ne suit pas : il ne dit aucun etat, et un aplat plein gris crierait aussi
+  // fort qu'une alerte. Il garde son fond sourd et son texte blanc, et c'est ce contraste
+  // de TRAITEMENT, pas seulement de couleur, qui separe « information » de « etat ».
+  const plein = kind !== 'neutral';
   return (
-    <View style={[styles.badge, { backgroundColor: bg, borderColor: fg }]}>
+    <View
+      style={[
+        styles.badge,
+        { overflow: 'hidden' },
+        plein
+          ? {
+              backgroundColor: fg,
+              borderColor: 'transparent',
+              // La lueur prend la couleur DU BADGE, pas l'orange : une pastille verte
+              // qui rayonne orange se lit comme deux etats a la fois.
+              shadowColor: fg,
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.34,
+              shadowRadius: 7,
+              elevation: 3,
+            }
+          : { backgroundColor: bg, borderColor: colors.lineSoft },
+      ]}
+    >
+      <Sheen radius={radius.pill} />
+      {/* Le filet de crete : un cheveu clair sur le bord haut, c'est lui qui fait que la
+          pastille parait bombee plutot que posee a plat. */}
+      {plein ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.45)' }} /> : null}
       {/* Le point n'est pas un ornement : il donne au badge une SECONDE lecture, en
           forme et pas seulement en couleur. Un daltonien distingue « plein » de « vide »
           là où il ne distingue pas le rouge du vert. Le neutre n'en a pas : il ne dit
           aucun état, et un point gris ferait croire le contraire. */}
-      {kind === 'neutral' ? null : <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: fg }} />}
-      <Text style={[styles.badgeText, { color: fg }]} numberOfLines={1}>
+      {plein ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: 'rgba(0,0,0,0.45)' }} /> : null}
+      <Text style={[styles.badgeText, { color: plein ? colors.onAccent : colors.text }]} numberOfLines={1}>
         {t(label)}
       </Text>
     </View>

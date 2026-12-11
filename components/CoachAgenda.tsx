@@ -536,39 +536,61 @@ export default function CoachAgenda() {
             <View key={s.id} style={{ gap: space.sm }}>
               {newDay ? <Text style={{ fontFamily: fonts.label, color: colors.muted, ...typo.label, paddingTop: space.sm }}>{fmtDay(s.starts_at).toUpperCase()}</Text> : null}
               <View style={{ ...relief.card, padding: space.md, gap: space.sm, borderColor: editing === s.id ? colors.focus : undefined }}>
-                <Row style={{ justifyContent: 'space-between' }}>
+                {/* La carte etait illisible et la cause tenait en une ligne : le texte et
+                    les trois boutons se partageaient la MEME rangee. A 390 px, il restait
+                    une colonne de 150 px au texte, et « 09:00 · Personal training · 45 min
+                    · Visio, Nations ou Versoix » s'y repliait sur six lignes pendant que
+                    les boutons tenaient confortablement a cote.
+
+                    Reprise sur la structure de la reference : l'heure est traitee en
+                    CHIFFRE HEROS, l'activite a sa ligne, le lieu et la duree passent en
+                    gris dessous, le remplissage devient une statistique a droite avec son
+                    libelle minuscule, et les trois actions descendent sur leur PROPRE
+                    rangee, separees par un filet. Plus rien ne se dispute la largeur. */}
+                <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', gap: space.md }}>
                   <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: activityOf(s.activity).color }} />
                   <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>
-                      {fmtTime(s.starts_at)} · {t(activityOf(s.activity).label)} · {s.duration_min} min · {t(s.location)}
+                    <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 26, lineHeight: 30 }}>{fmtTime(s.starts_at)}</Text>
+                    <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 18 }}>{t(activityOf(s.activity).label)}</Text>
+                    <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, lineHeight: 21 }}>
+                      {s.duration_min} min · {t(s.location)}
                     </Text>
-                    <Body muted>
-                      {`${list.length}/${s.capacity}`}
-                      {list.length ? ' · ' + list.map((b) => `${who(b).split(' ')[0]}${b.status === 'pending' ? ' (?)' : ''}`).join(', ') : ''}
-                      {enAttente ? ` · ${t('Liste d’attente')} : ${waiting.get(s.id)!.join(', ')}` : ''}
-                    </Body>
-                    {/* Le coach continue de voir ses créneaux retirés, sinon il ne saurait
-                        plus ce qu'il a dans son agenda. Il faut juste que ce soit dit. */}
-                    {s.hidden ? (
-                      <Text style={{ fontFamily: fonts.body, color: colors.warning, fontSize: 16 }}>
-                        Retiré de l'offre : tes clients ne le voient plus, sauf ceux déjà inscrits.
-                      </Text>
-                    ) : null}
                   </View>
-                  <Row style={{ gap: space.xs }}>
-                    <Button title={editing === s.id ? 'En cours' : 'Modifier'} variant="secondary" small icon="editer" disabled={editing === s.id} onPress={() => startEdit(s)} />
-                    <Button
-                      title={openSlot === s.id ? 'Fermer' : 'Inscrits'}
-                      variant="ghost"
-                      small
-                      onPress={() => {
-                        setMsg(null);
-                        setConfirmOut(null);
-                        setOpenSlot(openSlot === s.id ? null : s.id);
-                      }}
-                    />
-                    <Button title="Supprimer" variant="ghost" small onPress={() => setConfirmDel(confirmDel === s.id ? null : s.id)} />
-                  </Row>
+                  {/* Le remplissage en statistique : le chiffre porte, le libelle explique.
+                      Il etait noye en tete d'une ligne grise qui continuait sur les prenoms. */}
+                  <View style={{ alignItems: 'flex-end' }}>
+                    <Text style={{ fontFamily: fonts.head, color: list.length >= s.capacity ? colors.accent : colors.text, fontSize: 24, lineHeight: 28 }}>
+                      {`${list.length}/${s.capacity}`}
+                    </Text>
+                    <Text style={{ fontFamily: fonts.label, color: colors.muted, ...typo.label }}>{t('INSCRITS')}</Text>
+                  </View>
+                </Row>
+                {list.length || enAttente ? (
+                  <Body muted>
+                    {list.length ? list.map((b) => `${who(b).split(' ')[0]}${b.status === 'pending' ? ' (?)' : ''}`).join(', ') : ''}
+                    {enAttente ? `${list.length ? ' · ' : ''}${t('Liste d’attente')} : ${waiting.get(s.id)!.join(', ')}` : ''}
+                  </Body>
+                ) : null}
+                {/* Le coach continue de voir ses créneaux retirés, sinon il ne saurait
+                    plus ce qu'il a dans son agenda. Il faut juste que ce soit dit. */}
+                {s.hidden ? (
+                  <Text style={{ fontFamily: fonts.body, color: colors.warning, fontSize: 16 }}>
+                    Retiré de l'offre : tes clients ne le voient plus, sauf ceux déjà inscrits.
+                  </Text>
+                ) : null}
+                <Row style={{ gap: space.xs, paddingTop: space.sm, borderTopWidth: 1, borderTopColor: colors.line }}>
+                  <Button title={editing === s.id ? 'En cours' : 'Modifier'} variant="secondary" small icon="editer" disabled={editing === s.id} onPress={() => startEdit(s)} />
+                  <Button
+                    title={openSlot === s.id ? 'Fermer' : 'Inscrits'}
+                    variant="ghost"
+                    small
+                    onPress={() => {
+                      setMsg(null);
+                      setConfirmOut(null);
+                      setOpenSlot(openSlot === s.id ? null : s.id);
+                    }}
+                  />
+                  <Button title="Supprimer" variant="ghost" small onPress={() => setConfirmDel(confirmDel === s.id ? null : s.id)} />
                 </Row>
                 {/* Inscrire et retirer a la main. Les deux pastilles ne sont pas un detail :
                     sans elles, retirer quelqu'un rendait TOUJOURS sa seance, meme un client

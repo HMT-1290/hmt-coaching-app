@@ -1,5 +1,5 @@
 import Svg, { Defs, LinearGradient, Polygon, Rect, Stop } from 'react-native-svg';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { Text, t } from '../lib/i18n';
 import { colors, fonts } from '../lib/theme';
 
@@ -76,6 +76,47 @@ export function HexBadge({ label }: { label: string }) {
       <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, color: colors.onAccent, fontSize: 16, lineHeight: 20 }}>
         {t(label)}
       </Text>
+    </View>
+  );
+}
+
+/**
+ * Le bandeau colore d'une carte de pack. Un aplat SATURE ne peut porter AUCUN texte :
+ * mesure faite, un degrade qui va de la couleur pleine a 62 % d'elle-meme echoue des deux
+ * cotes a la fois, en noir comme en blanc — 2,65:1 au pire. C'est pour ca que la reference
+ * ne met pas une bande vive mais une bande PROFONDE : sa carte d'evenement est un bleu
+ * nuit, pas un bleu franc, et c'est ce qui la fait lire comme premium plutot que comme une
+ * promo de supermarche.
+ *
+ * Donc la couleur du pack est melangee au fond de carte, de 42 % en haut a gauche vers
+ * 18 % en bas a droite. Le blanc y tient a 7,89:1 au pire des quatre packs. La couleur reste
+ * parfaitement identifiable, et elle ne se dispute plus la lisibilite avec le texte.
+ */
+const FOND_CARTE = [0x1c, 0x1c, 0x1e];
+const melange = (couleur: string, f: number) => {
+  const c = [1, 3, 5].map((i) => parseInt(couleur.slice(i, i + 2), 16));
+  return '#' + c.map((v, i) => Math.round(f * v + (1 - f) * FOND_CARTE[i]).toString(16).padStart(2, '0')).join('');
+};
+
+export function PackBand({ color, children, style }: { color: string; children?: React.ReactNode; style?: ViewStyle }) {
+  const id = `pack${n++}`;
+  return (
+    <View style={[{ overflow: 'hidden' }, style]}>
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Svg width="100%" height="100%">
+          <Defs>
+            <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0" stopColor={melange(color, 0.42)} />
+              <Stop offset="1" stopColor={melange(color, 0.18)} />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${id})`} />
+        </Svg>
+      </View>
+      {/* Le filet de crete, comme sur les cartes : c'est lui qui pose le bandeau en relief
+          au lieu de le laisser flotter. Il prend la couleur DU PACK, pas du blanc. */}
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, backgroundColor: color, opacity: 0.9 }} />
+      {children}
     </View>
   );
 }
