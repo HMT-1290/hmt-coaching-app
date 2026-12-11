@@ -47,7 +47,9 @@
       "typedRoutes": false
     },
     "extra": {
-      "router": {},
+      "router": {
+        "sitemap": false
+      },
       "eas": {
         "projectId": "820781a9-a790-476c-926f-00e3b27dfe12"
       },

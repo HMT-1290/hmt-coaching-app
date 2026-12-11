@@ -1,5 +1,11 @@
 /** Dictionnaire français → anglais de l'app HMT Coaching. */
 export const EN: Record<string, string> = {
+  // Page introuvable (app/+not-found.tsx)
+  'Oups.': 'Oops.',
+  'Page introuvable.': 'Page not found.',
+  "Cette adresse ne correspond à aucune page de l'app. Le lien est peut-être périmé, ou recopié de travers.":
+    'This address does not match any page in the app. The link may have expired, or been copied wrong.',
+
   // Navigation
   Clients: 'Clients',
   Accueil: 'Home',
