@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { addToPhoneCalendar } from '../lib/calendar';
 import MonthCalendar, { monthStart } from './MonthCalendar';
-import { ACTIVITIES, activityOf, dayKey, fmtSlot, fmtTime, fmtDay, LOCATIONS, statusLabel, type Activity, type Booking, type Pass, type Slot } from '../lib/agenda';
+import { ACTIVITIES, activityOf, dayKey, fmtSlot, fmtTime, fmtDay, loadActivityMonth, LOCATIONS, statusLabel, type Activity, type ActivityMonth, type Booking, type Pass, type Slot } from '../lib/agenda';
 import { Text, dl, t } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
 import { colors, fonts, relief, space, typo } from '../lib/theme';
@@ -25,6 +25,8 @@ export default function CoachAgenda() {
   const [editing, setEditing] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const [confirmDup, setConfirmDup] = useState(false);
+  const [activites, setActivites] = useState<ActivityMonth[]>([]);
+  const [confirmMasque, setConfirmMasque] = useState<Activity | null>(null);
   const [date, setDate] = useState(todayStr());
   const [time, setTime] = useState('18:00');
   const [duration, setDuration] = useState('45');
@@ -38,6 +40,14 @@ export default function CoachAgenda() {
   const [cardOffers, setCardOffers] = useState<{ id: string; title: string; credits: number; credit_kind: 'group' | 'pt'; validity_days: number | null }[]>([]);
   const [studioClient, setStudioClient] = useState<string | null>(null);
   const [studioOffer, setStudioOffer] = useState<string | null>(null);
+
+  const chargerActivites = useCallback(async () => {
+    setActivites(await loadActivityMonth(month));
+  }, [month]);
+
+  useEffect(() => {
+    chargerActivites();
+  }, [chargerActivites]);
 
   const load = useCallback(async () => {
     const from = new Date(Date.now() - 3600000).toISOString();
@@ -197,6 +207,34 @@ export default function CoachAgenda() {
    * de la semaine, les créneaux déjà présents sont ignorés, et AUCUNE réservation n'est
    * recopiée. Un client inscrit en décembre n'est pas inscrit d'office en janvier.
    */
+  /**
+   * Retire une activité de l'offre pour le mois affiché, ou l'y remet.
+   *
+   * Rien n'est supprimé : les créneaux restent en base avec leurs réservations. Ils
+   * cessent d'être proposés et ne sont plus réservables. Un client DÉJÀ INSCRIT continue
+   * de voir sa séance — sinon il perdrait de vue sa propre réservation sans que personne
+   * ne l'ait annulée. Et le passé n'est jamais touché.
+   */
+  async function masquerActivite(a: Activity, cacher: boolean) {
+    const iso = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}-01`;
+    setBusy('masque');
+    const { data, error } = await supabase.rpc('set_activity_hidden', { p_month: iso, p_activity: a, p_hidden: cacher });
+    setBusy(null);
+    setConfirmMasque(null);
+    if (error) return setMsg({ kind: 'error', text: t("Le changement n'a pas pu se faire. Réessaie.") });
+    const r = (data ?? {}) as { creneaux?: number; inscrits?: number };
+    const n = r.creneaux ?? 0;
+    const label = ACTIVITIES.find((x) => x.key === a)?.label ?? a;
+    setMsg({
+      kind: 'ok',
+      text: cacher
+        ? `${label} : ${n} ${n > 1 ? t('créneaux retirés de l’offre') : t('créneau retiré de l’offre')}${r.inscrits ? `, ${r.inscrits} ${r.inscrits > 1 ? t('clients gardent leur place') : t('client garde sa place')}` : ''}.`
+        : `${label} : ${n} ${n > 1 ? t('créneaux remis dans l’offre') : t('créneau remis dans l’offre')}.`,
+    });
+    load();
+    chargerActivites();
+  }
+
   async function dupliquerMois() {
     const cible = new Date(month.getFullYear(), month.getMonth() + 1, 1);
     const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
@@ -307,6 +345,81 @@ export default function CoachAgenda() {
             minMonth={new Date()}
           />
         ) : null}
+        {/* Les activités proposées ce mois-ci. Décocher retire l'activité de l'offre
+            sans rien détruire : les créneaux restent, ils cessent d'être proposés.
+            Le nombre d'inscrits est affiché AVANT la confirmation, parce que c'est
+            exactement l'information qui fait hésiter, et qu'elle ne doit pas se
+            découvrir après coup. */}
+        {activites.length ? (
+          <Card>
+            <Label>{`${t('Activités proposées en')} ${month.toLocaleDateString(dl(), { month: 'long' })}`}</Label>
+            {activites.map((a) => {
+              const def = ACTIVITIES.find((x) => x.key === a.activity);
+              const tout = a.caches >= a.a_venir && a.a_venir > 0;
+              const enCours = confirmMasque === a.activity;
+              return (
+                <View key={a.activity} style={{ gap: 8 }}>
+                  <Row style={{ gap: 10 }}>
+                    <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: def?.color ?? colors.muted }} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>
+                        {def?.label ?? a.activity}
+                      </Text>
+                      <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
+                        {`${a.a_venir} ${a.a_venir > 1 ? t('créneaux à venir') : t('créneau à venir')}`}
+                        {a.inscrits ? ` · ${a.inscrits} ${a.inscrits > 1 ? t('inscrits') : t('inscrit')}` : ''}
+                        {tout ? ` · ${t('retiré de l’offre')}` : a.caches ? ` · ${a.caches} ${t('déjà retirés')}` : ''}
+                      </Text>
+                    </View>
+                    {tout ? (
+                      <Button
+                        title="Remettre"
+                        variant="ghost"
+                        small
+                        loading={busy === 'masque'}
+                        onPress={() => masquerActivite(a.activity, false)}
+                      />
+                    ) : (
+                      <Button
+                        title="Retirer"
+                        variant="ghost"
+                        small
+                        onPress={() => {
+                          setMsg(null);
+                          setConfirmMasque(enCours ? null : a.activity);
+                        }}
+                      />
+                    )}
+                  </Row>
+                  {enCours ? (
+                    <View style={{ gap: 8, paddingLeft: 22 }}>
+                      <Body>
+                        {`${t('Retirer')} ${def?.label ?? a.activity} ${t('de l’offre pour')} ${month.toLocaleDateString(dl(), { month: 'long', year: 'numeric' })} ?`}
+                      </Body>
+                      <Body muted>
+                        {a.inscrits
+                          ? `${a.a_venir} ${a.a_venir > 1 ? t('créneaux à venir disparaissent de l’agenda de tes clients et ne sont plus réservables. Rien n’est supprimé.') : t('créneau à venir disparaît de l’agenda de tes clients et n’est plus réservable. Rien n’est supprimé.')} ${a.inscrits} ${a.inscrits > 1 ? t('clients déjà inscrits gardent leur place et continuent de voir leur séance.') : t('client déjà inscrit garde sa place et continue de voir sa séance.')}`
+                          : `${a.a_venir} ${a.a_venir > 1 ? t('créneaux à venir disparaissent de l’agenda de tes clients et ne sont plus réservables. Rien n’est supprimé.') : t('créneau à venir disparaît de l’agenda de tes clients et n’est plus réservable. Rien n’est supprimé.')} ${t('Personne n’est inscrit.')}`}
+                      </Body>
+                      <Body muted>Les séances déjà passées ne bougent pas. Tu peux remettre l'activité quand tu veux.</Body>
+                      <Row>
+                        <View style={{ flexGrow: 1 }}>
+                          <Button
+                            title="Retirer de l'offre"
+                            loading={busy === 'masque'}
+                            onPress={() => masquerActivite(a.activity, true)}
+                          />
+                        </View>
+                        <Button title="Annuler" variant="ghost" onPress={() => setConfirmMasque(null)} />
+                      </Row>
+                    </View>
+                  ) : null}
+                </View>
+              );
+            })}
+          </Card>
+        ) : null}
+
         {/* Dupliquer le mois : posé sous le calendrier, parce que le mois concerné est
             celui que le calendrier affiche, pas celui d'aujourd'hui. Le bouton nomme les
             deux mois, pour qu'on ne se trompe pas de sens. */}
@@ -364,6 +477,13 @@ export default function CoachAgenda() {
                       {list.length ? ' · ' + list.map((b) => `${who(b).split(' ')[0]}${b.status === 'pending' ? ' (?)' : ''}`).join(', ') : ''}
                       {enAttente ? ` · ${t('Liste d’attente')} : ${waiting.get(s.id)!.join(', ')}` : ''}
                     </Body>
+                    {/* Le coach continue de voir ses créneaux retirés, sinon il ne saurait
+                        plus ce qu'il a dans son agenda. Il faut juste que ce soit dit. */}
+                    {s.hidden ? (
+                      <Text style={{ fontFamily: fonts.body, color: colors.warning, fontSize: 16 }}>
+                        Retiré de l'offre : tes clients ne le voient plus, sauf ceux déjà inscrits.
+                      </Text>
+                    ) : null}
                   </View>
                   <Row style={{ gap: space.xs }}>
                     <Button title={editing === s.id ? 'En cours' : 'Modifier'} variant="secondary" small icon="editer" disabled={editing === s.id} onPress={() => startEdit(s)} />

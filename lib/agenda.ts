@@ -2,7 +2,20 @@ import { dl, t } from './i18n';
 import { supabase } from './supabase';
 
 export type Activity = 'yoga' | 'pilates' | 'functional' | 'pt';
-export type Slot = { id: string; starts_at: string; duration_min: number; location: string; title: string | null; capacity: number; taken?: number; waiting?: number; activity?: Activity };
+export type Slot = { id: string; starts_at: string; duration_min: number; location: string; title: string | null; capacity: number; taken?: number; waiting?: number; activity?: Activity; hidden?: boolean };
+
+/**
+ * Bilan d'une activité sur un mois, pour l'écran coach : ce que `activity_month` rend.
+ * `inscrits` est le chiffre qui compte avant de retirer une activité de l'offre — c'est
+ * le nombre de personnes qui gardent leur place malgré le retrait.
+ */
+export type ActivityMonth = { activity: Activity; a_venir: number; caches: number; inscrits: number };
+
+export async function loadActivityMonth(month: Date): Promise<ActivityMonth[]> {
+  const iso = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}-01`;
+  const { data } = await supabase.rpc('activity_month', { p_month: iso });
+  return (data as ActivityMonth[]) ?? [];
+}
 
 /**
  * Deux couleurs par activité, et c'est voulu :
@@ -85,6 +98,8 @@ export function bookingError(msg: string | undefined) {
   if (msg.includes('already_booked')) return t('Tu es déjà inscrit à ce créneau.');
   if (msg.includes('slot_not_full')) return t('Il reste des places : réserve directement.');
   if (msg.includes('slot_past')) return t('Ce créneau est déjà passé.');
+  // Arrive quand le coach retire l'activité pendant qu'un onglet est resté ouvert.
+  if (msg.includes('slot_hidden')) return t('Ce cours n’est plus proposé. Recharge l’agenda pour voir ce qui reste.');
   if (msg.includes('bookings_one_active_per_client') || msg.includes('duplicate')) return t('Tu as déjà une demande pour ce créneau.');
   return t("La demande n'a pas pu être envoyée. Réessaie.");
 }
