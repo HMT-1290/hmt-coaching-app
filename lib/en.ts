@@ -1400,6 +1400,33 @@ export const EN: Record<string, string> = {
   'Choisir une photo': 'Choose a photo',
   'Changer la photo': 'Change photo',
   'Retirer': 'Remove',
+
+  // Inscrire et retirer un client a la main, cartes attribuees (panel coach, 11.12)
+  Inscrits: 'Enrolled',
+  Fermer: 'Close',
+  'à valider': 'to approve',
+  'Confirmer le retrait': 'Confirm removal',
+  'Séance rendue': 'Session refunded',
+  'Séance perdue': 'Session forfeited',
+  'Client prévenu': 'Client notified',
+  'Sans message': 'No message',
+  'Décoche si tu ne veux pas lui rendre la séance, ou si tu l’as déjà prévenu.': 'Untick if you do not want to refund the session, or if you have already told them.',
+  'Inscrire un client. Une séance part de sa carte.': 'Enrol a client. One session comes off their pass.',
+  'Tous tes clients sont déjà inscrits.': 'All your clients are already enrolled.',
+  'Ce créneau est complet. Ajoute une place avec « Modifier » si tu veux y caler quelqu’un.': 'This slot is full. Add a place with “Edit” if you want to fit someone in.',
+  'Ce client n’a pas de carte valable pour cette activité. Crédite-lui une carte d’abord.': 'This client has no valid pass for this activity. Credit them a pass first.',
+  'Ce client est déjà inscrit sur ce créneau.': 'This client is already enrolled in this slot.',
+  'Client inscrit. Une séance a été décomptée de sa carte et il est prévenu.': 'Client enrolled. One session was taken off their pass and they have been notified.',
+  'Client retiré, sa séance lui est rendue.': 'Client removed, their session has been refunded.',
+  'Client retiré, sa séance n’est pas rendue.': 'Client removed, their session is not refunded.',
+  'Cartes attribuées': 'Issued passes',
+  'Aucune carte active en ce moment.': 'No active pass at the moment.',
+  'jusqu’au': 'until',
+  'Les séances non utilisées sont perdues.': 'Unused sessions are lost.',
+  'séances à venir ont été réservées avec cette carte : elles sont conservées et le client garde sa place.': 'upcoming sessions were booked with this pass: they are kept and the client keeps their place.',
+  'séance à venir a été réservée avec cette carte : elle est conservée et le client garde sa place.': 'upcoming session was booked with this pass: it is kept and the client keeps their place.',
+  'Aucune séance à venir n’a été réservée avec cette carte. Les séances non utilisées sont perdues.': 'No upcoming session was booked with this pass. Unused sessions are lost.',
+  'Carte supprimée. Les séances déjà réservées avec elle sont conservées.': 'Pass deleted. Sessions already booked with it are kept.',
 };
 
 /** Chaînes dynamiques : motif français → remplacement anglais. */

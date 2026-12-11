@@ -40,6 +40,14 @@ export default function CoachAgenda() {
   const [cardOffers, setCardOffers] = useState<{ id: string; title: string; credits: number; credit_kind: 'group' | 'pt'; validity_days: number | null }[]>([]);
   const [studioClient, setStudioClient] = useState<string | null>(null);
   const [studioOffer, setStudioOffer] = useState<string | null>(null);
+  // Gestion des inscrits, repliee par creneau : ouverte partout, elle faisait une page de
+  // boutons pour un geste rare.
+  const [openSlot, setOpenSlot] = useState<string | null>(null);
+  const [confirmOut, setConfirmOut] = useState<string | null>(null);
+  const [rendre, setRendre] = useState(true);
+  const [prevenir, setPrevenir] = useState(true);
+  const [activePasses, setActivePasses] = useState<Pass[]>([]);
+  const [confirmPass, setConfirmPass] = useState<string | null>(null);
 
   const chargerActivites = useCallback(async () => {
     setActivites(await loadActivityMonth(month));
@@ -67,12 +75,14 @@ export default function CoachAgenda() {
     for (const w of (wl as unknown as { slot_id: string; profiles: { full_name: string | null; email: string | null } | null }[]) ?? [])
       wm.set(w.slot_id, [...(wm.get(w.slot_id) ?? []), (w.profiles?.full_name ?? w.profiles?.email ?? t('Client')).split(' ')[0]]);
     setWaiting(wm);
-    const [pp, cl, of] = await Promise.all([
+    const [pp, ap, cl, of] = await Promise.all([
       supabase.from('passes').select('*, profiles(full_name, email)').eq('status', 'pending').order('created_at'),
+      supabase.from('passes').select('*, profiles(full_name, email)').eq('status', 'active').order('created_at', { ascending: false }),
       supabase.from('profiles').select('id, full_name, email').eq('role', 'client').order('full_name'),
       supabase.from('offers').select('id, title, credits, credit_kind, validity_days').not('credits', 'is', null).order('position'),
     ]);
     setPendingPasses((pp.data as Pass[]) ?? []);
+    setActivePasses((ap.data as Pass[]) ?? []);
     setClients(cl.data ?? []);
     setCardOffers((of.data as typeof cardOffers) ?? []);
   }, []);
@@ -110,6 +120,65 @@ export default function CoachAgenda() {
     setBusy(null);
     setMsg(error ? { kind: 'error', text: t('Action impossible. Réessaie.') } : { kind: 'ok', text: t('Carte ajoutée et activée pour ce client.') });
     setStudioOffer(null);
+    load();
+  }
+
+  /**
+   * Inscrit un client a sa place. La RPC `coach_book_slot` refuse si sa carte ne couvre
+   * pas cette activite : Eric a choisi de debiter comme une reservation normale, donc une
+   * inscription sans credit n'existe pas.
+   */
+  async function inscrire(s: Slot, clientId: string) {
+    setBusy(`in-${s.id}-${clientId}`);
+    const { error } = await supabase.rpc('coach_book_slot', { p_slot: s.id, p_client: clientId });
+    setBusy(null);
+    // La RPC leve des CODES. Sans cette traduction le coach lit « no_credit » et ne sait
+    // pas que c'est la carte du client qui manque, pas son propre geste qui a rate.
+    const raisons: Record<string, string> = {
+      no_credit: t('Ce client n’a pas de carte valable pour cette activité. Crédite-lui une carte d’abord.'),
+      already_booked: t('Ce client est déjà inscrit sur ce créneau.'),
+      slot_full: t('Ce créneau est complet.'),
+      slot_past: t('Ce créneau est déjà passé.'),
+    };
+    const code = Object.keys(raisons).find((k) => error?.message?.includes(k));
+    setMsg(
+      error
+        ? { kind: 'error', text: code ? raisons[code] : t('Action impossible. Réessaie.') }
+        : { kind: 'ok', text: t('Client inscrit. Une séance a été décomptée de sa carte et il est prévenu.') },
+    );
+    load();
+  }
+
+  /** Retire un client d'un creneau, avec ou sans remboursement, avec ou sans message. */
+  async function retirer(b: Booking) {
+    setBusy(b.id);
+    const { error } = await supabase.rpc('coach_cancel_booking', { p_booking: b.id, p_refund: rendre, p_notify: prevenir });
+    setBusy(null);
+    setConfirmOut(null);
+    setMsg(
+      error
+        ? { kind: 'error', text: t('Action impossible. Réessaie.') }
+        : { kind: 'ok', text: rendre ? t('Client retiré, sa séance lui est rendue.') : t('Client retiré, sa séance n’est pas rendue.') },
+    );
+    load();
+  }
+
+  /**
+   * Supprime une carte attribuee par erreur. Pas de RPC : la politique
+   * `passes_coach_write ... for all` couvre deja le delete. Et comme
+   * `bookings.pass_id` est `on delete set null`, les seances deja reservees avec cette
+   * carte RESTENT, le client garde sa place. C'est ce qu'Eric a choisi.
+   */
+  async function supprimerCarte(p: Pass) {
+    setBusy(p.id);
+    const { error } = await supabase.from('passes').delete().eq('id', p.id);
+    setBusy(null);
+    setConfirmPass(null);
+    setMsg(
+      error
+        ? { kind: 'error', text: t('Action impossible. Réessaie.') }
+        : { kind: 'ok', text: t('Carte supprimée. Les séances déjà réservées avec elle sont conservées.') },
+    );
     load();
   }
 
@@ -460,6 +529,7 @@ export default function CoachAgenda() {
         ) : null}
         {(slots ?? []).filter((x) => dayKey(x.starts_at) === day).map((s, i, arr) => {
           const list = bySlot.get(s.id) ?? [];
+          const libres = clients.filter((c) => !list.some((b) => b.client_id === c.id));
           const newDay = i === 0 || dayKey(arr[i - 1].starts_at) !== dayKey(s.starts_at);
           const enAttente = waiting.get(s.id)?.length ?? 0;
           return (
@@ -487,9 +557,79 @@ export default function CoachAgenda() {
                   </View>
                   <Row style={{ gap: space.xs }}>
                     <Button title={editing === s.id ? 'En cours' : 'Modifier'} variant="secondary" small icon="editer" disabled={editing === s.id} onPress={() => startEdit(s)} />
+                    <Button
+                      title={openSlot === s.id ? 'Fermer' : 'Inscrits'}
+                      variant="ghost"
+                      small
+                      onPress={() => {
+                        setMsg(null);
+                        setConfirmOut(null);
+                        setOpenSlot(openSlot === s.id ? null : s.id);
+                      }}
+                    />
                     <Button title="Supprimer" variant="ghost" small onPress={() => setConfirmDel(confirmDel === s.id ? null : s.id)} />
                   </Row>
                 </Row>
+                {/* Inscrire et retirer a la main. Les deux pastilles ne sont pas un detail :
+                    sans elles, retirer quelqu'un rendait TOUJOURS sa seance, meme un client
+                    qui ne s'est pas presente. */}
+                {openSlot === s.id ? (
+                  <View style={{ gap: space.sm, paddingTop: space.sm, borderTopWidth: 1, borderTopColor: colors.line }}>
+                    {list.map((b) => (
+                      <View key={b.id} style={{ gap: 6 }}>
+                        <Row style={{ justifyContent: 'space-between' }}>
+                          <Body>{`${who(b)}${b.status === 'pending' ? ` · ${t('à valider')}` : ''}`}</Body>
+                          <Button
+                            title="Retirer"
+                            variant="ghost"
+                            small
+                            onPress={() => {
+                              setMsg(null);
+                              setRendre(true);
+                              setPrevenir(true);
+                              setConfirmOut(confirmOut === b.id ? null : b.id);
+                            }}
+                          />
+                        </Row>
+                        {confirmOut === b.id ? (
+                          <View style={{ gap: space.sm }}>
+                            <Body muted>Décoche si tu ne veux pas lui rendre la séance, ou si tu l’as déjà prévenu.</Body>
+                            <Row style={{ gap: 6 }}>
+                              <Chip label={rendre ? 'Séance rendue' : 'Séance perdue'} active={rendre} onPress={() => setRendre(!rendre)} />
+                              <Chip label={prevenir ? 'Client prévenu' : 'Sans message'} active={prevenir} onPress={() => setPrevenir(!prevenir)} />
+                            </Row>
+                            <Row>
+                              <Button title="Confirmer le retrait" variant="danger" small loading={busy === b.id} onPress={() => retirer(b)} />
+                              <Button title="Annuler" variant="ghost" small onPress={() => setConfirmOut(null)} />
+                            </Row>
+                          </View>
+                        ) : null}
+                      </View>
+                    ))}
+                    {list.length === 0 ? <Body muted>Personne n’est inscrit sur ce créneau.</Body> : null}
+                    {list.length >= s.capacity ? (
+                      <Notice kind="info" text={t('Ce créneau est complet. Ajoute une place avec « Modifier » si tu veux y caler quelqu’un.')} />
+                    ) : (
+                      <View style={{ gap: 6 }}>
+                        <Body muted>Inscrire un client. Une séance part de sa carte.</Body>
+                        {libres.length === 0 ? (
+                          <Body muted>Tous tes clients sont déjà inscrits.</Body>
+                        ) : (
+                          <Row style={{ gap: 6 }}>
+                            {libres.map((c) => (
+                              <Chip
+                                key={c.id}
+                                label={(c.full_name ?? c.email ?? '').split(' ').slice(0, 2).join(' ')}
+                                active={busy === `in-${s.id}-${c.id}`}
+                                onPress={() => inscrire(s, c.id)}
+                              />
+                            ))}
+                          </Row>
+                        )}
+                      </View>
+                    )}
+                  </View>
+                ) : null}
                 {/* La confirmation dit ce que la suppression va coûter aux clients,
                     pas seulement qu'elle est définitive. */}
                 {confirmDel === s.id ? (
@@ -579,6 +719,54 @@ export default function CoachAgenda() {
           ))}
         </Row>
         <Button title="Créditer la carte" loading={busy === 'studio'} onPress={addStudioPass} />
+      </Card>
+
+      {/* Les cartes en cours, pour en retirer une attribuee par erreur. Le nombre de
+          seances DEJA RESERVEES avec elle est affiche avant la confirmation : c'est le
+          seul chiffre qui dit ce que la suppression laisse derriere elle. */}
+      <Card>
+        <Label>{`${t('Cartes attribuées')} (${activePasses.length})`}</Label>
+        {activePasses.length === 0 ? <Body muted>Aucune carte active en ce moment.</Body> : null}
+        {activePasses.map((p) => {
+          const reservees = bookings.filter((b) => b.pass_id === p.id).length;
+          return (
+            <View key={p.id} style={{ gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.line }}>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{p.profiles?.full_name ?? p.profiles?.email ?? ''}</Text>
+                  <Body muted>
+                    {`${t(p.label)} · ${p.remaining}/${p.total} ${t('séance(s)')}${p.valid_until ? ` · ${t('jusqu’au')} ${new Date(p.valid_until).toLocaleDateString(dl())}` : ''}`}
+                  </Body>
+                </View>
+                <Button
+                  title="Supprimer"
+                  variant="ghost"
+                  small
+                  onPress={() => {
+                    setMsg(null);
+                    setConfirmPass(confirmPass === p.id ? null : p.id);
+                  }}
+                />
+              </Row>
+              {confirmPass === p.id ? (
+                <View style={{ gap: space.sm }}>
+                  <Notice
+                    kind={reservees ? 'warn' : 'info'}
+                    text={
+                      reservees
+                        ? `${reservees} ${reservees > 1 ? t('séances à venir ont été réservées avec cette carte : elles sont conservées et le client garde sa place.') : t('séance à venir a été réservée avec cette carte : elle est conservée et le client garde sa place.')} ${t('Les séances non utilisées sont perdues.')}`
+                        : t('Aucune séance à venir n’a été réservée avec cette carte. Les séances non utilisées sont perdues.')
+                    }
+                  />
+                  <Row>
+                    <Button title="Confirmer la suppression" variant="danger" small loading={busy === p.id} onPress={() => supprimerCarte(p)} />
+                    <Button title="Annuler" variant="ghost" small onPress={() => setConfirmPass(null)} />
+                  </Row>
+                </View>
+              ) : null}
+            </View>
+          );
+        })}
       </Card>
 
       <OffersSection />
