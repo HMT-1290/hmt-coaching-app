@@ -1,5 +1,5 @@
 // Ajoute au index.html les balises d'installation sur l'écran d'accueil (manifest, icône iPhone)
-import { readFileSync, writeFileSync } from 'fs';
+import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync, statSync } from 'fs';
 const p = 'dist/index.html';
 let h = readFileSync(p, 'utf8');
 const tags = `
@@ -41,4 +41,59 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
 if (!h.includes('hmt-fond')) h = h.replace('</head>', fond + '\n</head>');
 h = h.replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">');
 writeFileSync(p, h);
+// ---------------------------------------------------------------------------
+// Sortir les assets d'un chemin qui contient `node_modules`.
+//
+// `expo export` place les polices Inter et les images d'expo-router sous
+// `dist/assets/node_modules/...`. Or `wrangler pages deploy` EXCLUT tout chemin
+// contenant `node_modules` : sur 59 fichiers, 20 n'etaient jamais televerses, dont
+// les deux graisses d'Inter. Cote serveur ces fichiers n'existaient pas, la regle
+// SPA renvoyait `index.html` a leur place, `FontFace` recevait du HTML, echouait,
+// et TOUTE l'app retombait sur Times. Mesure faite sur l'apercu du 12.12 :
+// `Inter_400Regular.ttf` rendait 2805 octets de `text/html`.
+//
+// La production, elle, servait bien la police : elle avait ete posee depuis le
+// dashboard Cloudflare, qui n'applique pas cette exclusion. C'est exactement le
+// piege du 29.11 avec Figtree, et la note du 03.12 qui disait que les chemins
+// `assets/node_modules/...` passaient normalement etait fausse — elle avait ete
+// verifiee sur un deploiement dashboard, pas sur un deploiement wrangler.
+//
+// On renomme donc le dossier et on reecrit les references partout.
+const racine = 'dist/assets/node_modules';
+if (existsSync(racine)) {
+  renameSync(racine, 'dist/assets/vendor');
+  const fichiers = [];
+  const parcourir = (d) => {
+    for (const n of readdirSync(d)) {
+      const f = `${d}/${n}`;
+      if (statSync(f).isDirectory()) parcourir(f);
+      else if (/\.(html|js|json|map|txt)$/.test(n)) fichiers.push(f);
+    }
+  };
+  parcourir('dist');
+  let touches = 0;
+  for (const f of fichiers) {
+    const avant = readFileSync(f, 'utf8');
+    if (!avant.includes('assets/node_modules/')) continue;
+    writeFileSync(f, avant.split('assets/node_modules/').join('assets/vendor/'));
+    touches++;
+  }
+  console.log(`polices et images sorties de node_modules (${touches} fichier(s) reecrit(s))`);
+}
+
+// Garde-fou : si une police reste introuvable, le build est casse et il faut le
+// savoir MAINTENANT, pas en regardant le site en Times trois jours plus tard.
+const polices = [];
+const chercher = (d) => {
+  for (const n of readdirSync(d)) {
+    const f = `${d}/${n}`;
+    if (statSync(f).isDirectory()) chercher(f);
+    else if (/\.(ttf|otf|woff2?)$/.test(n)) polices.push(f);
+  }
+};
+chercher('dist');
+if (!polices.length) throw new Error('postbuild : aucune police dans dist/, le site sortirait en Times');
+if (polices.some((f) => f.includes('node_modules'))) throw new Error('postbuild : une police est restee sous node_modules, wrangler ne la televersera pas');
+console.log(`polices verifiees : ${polices.length}`);
+
 console.log('postbuild ok');

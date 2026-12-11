@@ -1428,6 +1428,8 @@ export const EN: Record<string, string> = {
   'Retirer': 'Remove',
 
   INSCRITS: 'ENROLLED',
+  'SÉANCES RÉALISÉES': 'SESSIONS DONE',
+  'SEMAINES À 100 %': 'WEEKS AT 100%',
   'CARTE DE COURS': 'CLASS PASS',
   'COURS À L’UNITÉ': 'SINGLE CLASS',
   'COACHING EN LIGNE': 'ONLINE COACHING',

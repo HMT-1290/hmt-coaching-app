@@ -2,7 +2,7 @@ import { withUnlock } from '../../components/Locked';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
-import { Text, dl } from '../../lib/i18n';
+import { Text, dl, t } from '../../lib/i18n';
 import { asymmetry } from '../../components/KinventCard';
 import { BiodyProgress } from '../../components/BiodyProgress';
 import { Body, Card, Chip, Label, Row, Screen, Skeleton, Title } from '../../components/ui';
@@ -11,7 +11,7 @@ import { SelfMeasures } from '../../components/SelfMeasures';
 import type { Frequency } from '../../lib/measures';
 import { useAuth } from '../../lib/auth';
 import { supabase } from '../../lib/supabase';
-import { colors, fonts } from '../../lib/theme';
+import { colors, fonts, typo } from '../../lib/theme';
 
 type Metric = {
   measured_on: string;
@@ -93,17 +93,30 @@ function ProgresInner() {
       ) : (
       <>
 
+      {/* Les deux chiffres etaient dans deux cartes separees, tous les deux en orange,
+          tous les deux a 40 px. Ils criaient donc a EGALITE, alors que l'un valait 1 et
+          l'autre 0 : l'accent portait un zero comme s'il portait un exploit, et les deux
+          cartes identiques cote a cote donnaient la monotonie que l'ecran renvoyait.
+
+          Repris sur la rangee de statistiques de la reference : une seule carte, un filet
+          entre les deux colonnes, le libelle en capitales minuscules sous le chiffre. Et
+          surtout une regle : l'ORANGE NE PORTE UN CHIFFRE QUE S'IL VAUT QUELQUE CHOSE.
+          A zero, il passe en gris. Un compteur a zero n'est pas une reussite, et le dire
+          dans la couleur de la marque est un mensonge poli. */}
       {stats ? (
-        <View style={{ flexDirection: 'row', gap: 12 }}>
-          <Card style={{ flex: 1, alignItems: 'center' }}>
-            <Text style={{ fontFamily: fonts.head, color: colors.accent, fontSize: 40 }}>{stats.sessions}</Text>
-            <Body muted style={{ textAlign: 'center' }}>séances réalisées</Body>
-          </Card>
-          <Card style={{ flex: 1, alignItems: 'center' }}>
-            <Text style={{ fontFamily: fonts.head, color: colors.accent, fontSize: 40 }}>{stats.weeks}</Text>
-            <Body muted style={{ textAlign: 'center' }}>semaines complètes à 100 %</Body>
-          </Card>
-        </View>
+        <Card>
+          <Row style={{ alignItems: 'stretch' }}>
+            {[
+              { v: stats.sessions, l: 'SÉANCES RÉALISÉES' },
+              { v: stats.weeks, l: 'SEMAINES À 100 %' },
+            ].map((c, i) => (
+              <View key={c.l} style={{ flex: 1, alignItems: 'center', gap: 4, borderLeftWidth: i ? 1 : 0, borderLeftColor: colors.line }}>
+                <Text style={{ fontFamily: fonts.head, color: c.v > 0 ? colors.accent : colors.muted, fontSize: 40, lineHeight: 46 }}>{c.v}</Text>
+                <Text style={{ fontFamily: fonts.label, color: colors.muted, ...typo.label, textAlign: 'center' }}>{t(c.l)}</Text>
+              </View>
+            ))}
+          </Row>
+        </Card>
       ) : null}
 
       {uid ? <BiodyProgress clientId={uid} startWeight={prof?.start_weight_kg} targetWeight={prof?.target_weight_kg} /> : null}

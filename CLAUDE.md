@@ -60,8 +60,15 @@ npx wrangler pages deploy dist --project-name hmt-coaching   # ou upload de dist
   - **Inter seul**, deux graisses. Figtree retiré le 29.11 : son fichier renvoyait du HTML,
     `FontFace` échouait, `useFonts` ne se résolvait jamais et la garde bloquait tout le routeur,
     d'où un écran blanc en production. La garde a depuis un délai de 1,5 s dans `app/_layout.tsx` :
-    **ne jamais la rendre bloquante à nouveau**. Vérifié le 03.12 : les fichiers servis depuis un
-    chemin `assets/node_modules/...` le sont normalement par Cloudflare, ce n'était pas la cause.
+    **ne jamais la rendre bloquante à nouveau**. **Corrigé le 12.12** : la note du 03.12 qui disait que les
+    chemins `assets/node_modules/...` passaient normalement était FAUSSE. Elle avait été
+    vérifiée sur un déploiement *dashboard*. `wrangler pages deploy` EXCLUT tout chemin
+    contenant `node_modules` : 20 fichiers sur 59 n'étaient jamais téléversés, dont les deux
+    graisses d'Inter. Côté serveur elles n'existaient pas, la règle SPA renvoyait
+    `index.html` à leur place, `FontFace` recevait du HTML et toute l'app tombait en Times.
+    `scripts-postbuild.mjs` sort maintenant ces fichiers vers `assets/vendor/`, réécrit les
+    références et **casse le build** si une police reste introuvable. Ne jamais retirer cette
+    garde : le symptôme est invisible en local, où les polices se chargent très bien.
 - **Sécurité** : RLS partout avec `public.is_coach()`, RPC `security definer` pour les actions sensibles (réservation, cartes, liste d'attente, CGV). Ne jamais exposer de secret côté client. Eric saisit lui-même ses mots de passe.
   - Vérifié le 27.11 dans la base réelle : 26 tables, RLS partout, aucune fuite entre clients. `anon` n'a plus aucun privilège, `authenticated` n'a plus TRUNCATE. L'inscription publique est coupée côté Supabase.
   - **Compte coach : `contact@healthandmobilitytraining.ch`.** `ed.functionaltrainer@gmail.com` est un compte client.
