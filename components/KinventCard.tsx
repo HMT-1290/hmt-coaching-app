@@ -173,6 +173,11 @@ export default function KinventCard({ clientId }: { clientId: string }) {
         const prev = previousOf(t);
         const prevAsym = prev ? asymmetry(prev.left_value, prev.right_value) : null;
         const def2 = KINVENT_TESTS.find((d) => d.label === t.test_type);
+        // Un test à plusieurs mesures n'a pas un seul sens de lecture : sur les sauts
+        // sur une jambe, une hauteur plus haute est meilleure et un temps de contact
+        // plus court aussi. Le repère se prend donc sur la mesure, pas sur le test.
+        const mesure2 = def2?.metrics?.find((m) => m.metric === t.metric);
+        const basMieux = mesure2 ? mesure2.lowerIsBetter : def2?.lowerIsBetter;
         return (
           <View key={t.id} style={{ padding: 12, borderRadius: 8, backgroundColor: colors.surface2, gap: 4 }}>
             <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
@@ -211,7 +216,7 @@ export default function KinventCard({ clientId }: { clientId: string }) {
               </Row>
             )}
             {t.notes ? <Body muted>{t.notes}</Body> : null}
-            {def2?.lowerIsBetter ? <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>Pour ce test, une valeur plus basse est meilleure.</Text> : null}
+            {basMieux ? <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>Pour cette mesure, une valeur plus basse est meilleure.</Text> : null}
           </View>
         );
       })}

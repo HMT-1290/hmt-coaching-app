@@ -134,16 +134,21 @@ function bmrFromLeanMass(fatFreeKg: number): number {
 }
 
 const ACTIVITY_FACTORS: { match: RegExp; factor: number; label: string }[] = [
-  { match: /tr[èe]s\s*(intense|[ée]lev)/i, factor: 1.725, label: "très intense" },
-  { match: /intense|[ée]lev/i, factor: 1.55, label: "intense" },
-  { match: /mod[ée]r/i, factor: 1.375, label: "modérée" },
+  // L'ordre compte : « TRES FORT » doit être reconnu avant « FORT ».
+  // Le Biody écrit son niveau en capitales (« NIVEAU D'ACTIVITÉ : FORT »), ce que la
+  // première version de cette table ne prévoyait pas : elle ne connaissait que le
+  // vocabulaire des formules (« intense », « modérée »), jamais celui de l'appareil.
+  { match: /tr[èe]s\s*(intense|[ée]lev|fort)/i, factor: 1.725, label: "très intense" },
+  { match: /intense|[ée]lev|\bfort\b/i, factor: 1.55, label: "intense" },
+  { match: /mod[ée]r|\bmoyen/i, factor: 1.375, label: "modérée" },
   { match: /l[ée]g[èe]r|faible|basse/i, factor: 1.2, label: "légère" },
-  { match: /s[ée]dentaire|aucune/i, factor: 1.1, label: "sédentaire" },
+  { match: /s[ée]dentaire|aucune|\bnul/i, factor: 1.1, label: "sédentaire" },
 ];
 
-function activityFactor(activity: string | null): { factor: number; label: string } {
+function activityFactor(activity: string | null): { factor: number; label: string; connu: boolean } {
   const hit = activity ? ACTIVITY_FACTORS.find((a) => a.match.test(activity)) : undefined;
-  return hit ? { factor: hit.factor, label: hit.label } : { factor: 1.375, label: "modérée (par défaut)" };
+  if (hit) return { factor: hit.factor, label: hit.label, connu: true };
+  return { factor: 1.375, label: "modérée (par défaut)", connu: false };
 }
 
 type EnergySource = "biody" | "masse maigre" | "aucune";
@@ -161,7 +166,13 @@ type Energy = {
 
 function computeEnergy(v: BiodyValues): Energy {
   const notes: string[] = [];
-  const { factor, label } = activityFactor(v.activity);
+  const { factor, label, connu } = activityFactor(v.activity);
+  if (v.activity && !connu) {
+    notes.push(
+      `Niveau d'activité « ${v.activity} » non reconnu : facteur ${factor} appliqué par défaut. ` +
+        `Sans incidence tant que le bilan fournit lui-même la dépense énergétique.`,
+    );
+  }
   const lean = v.fat_free_kg != null && v.fat_free_kg > 0 ? bmrFromLeanMass(v.fat_free_kg) : null;
 
   let bmr = v.bmr_kcal ?? null;

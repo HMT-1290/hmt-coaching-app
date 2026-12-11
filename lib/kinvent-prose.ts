@@ -60,6 +60,9 @@ const MESURES: { cle: string; nom: string; unit: string }[] = [
   { cle: "surface de l'ellipse", nom: "Surface d'ellipse", unit: 'mm²' },
   { cle: 'ellipse de confiance', nom: "Surface d'ellipse", unit: 'mm²' },
   { cle: 'repartition du poids total', nom: 'Répartition du poids', unit: '%' },
+  // Le Bridge Hamstrings écrit « la répartition GLOBALE du poids » : l'adjectif coupe
+  // la clé en deux et la mesure sortait sous un nom déduit de la phrase entière.
+  { cle: 'repartition globale du poids', nom: 'Répartition du poids', unit: '%' },
   { cle: 'distribution du poids', nom: 'Répartition du poids', unit: '%' },
   { cle: 'repartition du poids', nom: 'Répartition du poids', unit: '%' },
   { cle: 'deplacement total', nom: 'Déplacement total', unit: 'mm' },
@@ -155,6 +158,11 @@ function nomDeduit(fragment: string): string | null {
   if (/^(tandis|alors|bien|or|alors que|alors qu'|puis|alors,)\b/i.test(t)) return null;
   if (/\b(que|qui|dont|lorsque|puisque)\b/i.test(t)) return null;
   if (t.length < 4 || t.length > 48) return null;
+  // Un nom de mesure tient en quelques mots. Au-delà, ce n'est plus un nom mais un
+  // morceau de phrase avec son verbe : « Répartition globale du poids se maintient
+  // autour » tenait dans les 48 caractères et serait parti en base tel quel, où il
+  // aurait fait un libellé que rien ne peut comparer à la mesure du mois suivant.
+  if (t.split(/\s+/).length > 6) return null;
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 

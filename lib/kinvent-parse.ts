@@ -18,7 +18,7 @@
 //   5. Le commentaire rédigé qui suit répète les chiffres en toutes lettres
 //      (« 28.1 kg à gauche »). Il faut couper le bloc avant, sinon tout se mélange.
 
-import { KINVENT_TESTS } from './kinvent-tests';
+import { KINVENT_TESTS, type Mesure } from './kinvent-tests';
 import { pliage, lireNombre, type ValeurLue } from './kinvent-parse-base';
 import { lireSynthese, synthese } from './kinvent-prose';
 
@@ -58,6 +58,11 @@ const PLAGES: Record<string, [number, number]> = {
   ms: [5, 5000],
   '%': [0, 100],
   'mm²': [1, 30000],
+  'W/kg': [0.5, 400],
+  '/min': [10, 400],
+  s: [0.05, 600],
+  // Pas de borne pour les unités vides : RSI, mRSI et l'indice de fatigue sont des
+  // rapports sans échelle fixe, et une borne inventée écarterait des lectures justes.
 };
 
 const plausible = (v: number, unit: string | null) => {
@@ -95,14 +100,28 @@ const LIGNES_A_IGNORER = /asym|moyenne de la population|uniformite|uniformité|m
  * parce qu'un même test change d'unité selon la mesure : l'équilibre bipodal se lit en
  * mm² quand c'est une surface d'ellipse et en % quand c'est une répartition de poids.
  */
+// Du plus long au plus court à l'intérieur d'une même famille : « hauteur moyenne »
+// doit être reconnu avant « hauteur », et « puissance moyenne » avant « puissance »,
+// sinon le terme court avale le long et la mesure sort sous le mauvais nom.
 const METRIQUES: { cle: string; nom: string; unit: string }[] = [
-  { cle: 'force max', nom: 'Force max', unit: 'kg' },
   { cle: 'force maximale', nom: 'Force max', unit: 'kg' },
+  { cle: 'force moyenne', nom: 'Force moyenne', unit: 'kg' },
+  { cle: 'force max', nom: 'Force max', unit: 'kg' },
   { cle: 'ellipse de confiance', nom: "Surface d'ellipse", unit: 'mm²' },
   { cle: "surface d'ellipse", nom: "Surface d'ellipse", unit: 'mm²' },
+  { cle: 'hauteur moyenne', nom: 'Hauteur moyenne', unit: 'cm' },
+  { cle: 'hauteur maximale', nom: 'Hauteur maximale', unit: 'cm' },
   { cle: 'hauteur', nom: 'Hauteur', unit: 'cm' },
+  { cle: 'temps de contact le plus court', nom: 'Temps de contact le plus court', unit: 'ms' },
   { cle: 'temps de contact moyen', nom: 'Temps de contact moyen', unit: 'ms' },
   { cle: 'temps de contact', nom: 'Temps de contact', unit: 'ms' },
+  { cle: "temps en l'air", nom: "Temps en l'air", unit: 's' },
+  { cle: 'puissance moyenne', nom: 'Puissance moyenne', unit: 'W/kg' },
+  { cle: 'puissance', nom: 'Puissance', unit: 'W/kg' },
+  { cle: 'indice de fatigue', nom: 'Indice de fatigue', unit: '' },
+  { cle: 'cadence', nom: 'Cadence', unit: '/min' },
+  { cle: 'nombre de skips', nom: 'Nombre de skips', unit: '' },
+  { cle: 'nombre de sauts', nom: 'Nombre de sauts', unit: '' },
   { cle: 'repartition du poids', nom: 'Répartition du poids', unit: '%' },
   { cle: 'distribution du poids', nom: 'Répartition du poids', unit: '%' },
   { cle: 'poids de corps', nom: 'Poids de corps', unit: 'kg' },
@@ -160,6 +179,104 @@ function pairePaires(lignes: string[]): { gauche: ValeurLue; droite: ValeurLue; 
   return { gauche: vide, droite: vide, ligne: -1 };
 }
 
+// ---------------------------------------------------------------------------
+// Les deux dispositions que les encadrés Gauche/Droite ne couvrent pas
+// ---------------------------------------------------------------------------
+
+/** Les mesures d'un test, de la plus longue à la plus courte. */
+function mesuresParLongueur(metrics: Mesure[]): { m: Mesure; cle: string }[] {
+  return metrics
+    .map((m) => ({ m, cle: pliage(m.metric) }))
+    .sort((a, b) => b.cle.length - a.cle.length);
+}
+
+/** Enlève ce que la reconnaissance met devant un libellé : puces, tirets, points. */
+const nettoyerDebut = (l: string) => pliage(l).replace(/^[^a-z0-9]+/, '');
+
+/** Tous les nombres d'une ligne, dans l'ordre, une fois le libellé retiré. */
+function nombresApres(ligne: string, cle: string): ValeurLue[] {
+  const l = nettoyerDebut(ligne);
+  const reste = l.startsWith(cle) ? l.slice(cle.length) : l;
+  return reste
+    .split(/\s+/)
+    .filter((x) => /\d/.test(x))
+    .map(lireNombre);
+}
+
+/**
+ * Tableau « Paramètres | Gauche | Droite | Asymétrie ».
+ *
+ * C'est la disposition de « Sauts multiples sur une jambe », et la seule du catalogue
+ * où un test livre quatorze mesures bilatérales d'un coup. Rien dans le reste du
+ * fichier ne sait la lire : il n'y a pas d'en-tête « Gauche » au-dessus des valeurs,
+ * le mot est en haut d'une COLONNE, et chaque ligne porte sa propre mesure.
+ *
+ * On ancre sur le libellé en DÉBUT de ligne, pas n'importe où dedans. « MRSI » et
+ * « Pic mRSI » contiennent tous deux « RSI » : chercher au milieu de la ligne ferait
+ * sortir trois mesures différentes sous le même nom.
+ */
+function lireTableau(bloc: string[], metrics: Mesure[]): { m: Mesure; gauche: ValeurLue; droite: ValeurLue; asym: number | null }[] {
+  const ordre = mesuresParLongueur(metrics);
+  const vues = new Set<string>();
+  const sortie: { m: Mesure; gauche: ValeurLue; droite: ValeurLue; asym: number | null }[] = [];
+
+  for (const ligne of bloc) {
+    const l = nettoyerDebut(ligne);
+    if (!l) continue;
+    const hit = ordre.find((o) => o.cle && l.startsWith(o.cle));
+    if (!hit || vues.has(hit.m.metric)) continue;
+
+    const nombres = nombresApres(ligne, hit.cle);
+    // Trois colonnes de chiffres : gauche, droite, asymétrie. Deux suffisent — une
+    // ligne dont l'asymétrie est illisible reste une ligne utilisable.
+    if (nombres.length < 2) continue;
+    const [g, d, a] = nombres;
+    if (g.valeur == null && d.valeur == null && !g.doute && !d.doute) continue;
+    if (g.valeur != null && !plausible(g.valeur, hit.m.unit)) continue;
+    if (d.valeur != null && !plausible(d.valeur, hit.m.unit)) continue;
+
+    vues.add(hit.m.metric);
+    sortie.push({ m: hit.m, gauche: g, droite: d, asym: a?.valeur ?? null });
+  }
+  return sortie;
+}
+
+/**
+ * Carte à valeur unique portant plusieurs mesures (Skipping, Sauts multiples).
+ *
+ * Kinvent y pose le chiffre et son libellé l'un sous l'autre, en deux colonnes. Selon
+ * la façon dont la reconnaissance recompose les lignes, le nombre peut atterrir sur la
+ * même ligne que son libellé, sur celle d'avant, ou sur celle d'après. On regarde les
+ * trois, dans cet ordre, et on retient la première lecture vraisemblable.
+ *
+ * Cette tolérance n'est pas du luxe : c'est la seule chose qui distingue une carte lue
+ * d'une carte vide, et je n'ai pas pu la confronter à une vraie sortie de reconnaissance.
+ */
+function lireCarte(bloc: string[], metrics: Mesure[]): { m: Mesure; seule: ValeurLue }[] {
+  const ordre = mesuresParLongueur(metrics);
+  const sortie: { m: Mesure; seule: ValeurLue }[] = [];
+
+  for (const { m, cle } of ordre) {
+    if (!cle) continue;
+    const i = bloc.findIndex((l) => pliage(l).includes(cle));
+    if (i < 0) continue;
+
+    const candidats: ValeurLue[] = [];
+    const surLaLigne = nombresApres(bloc[i], cle);
+    candidats.push(...surLaLigne);
+    if (i > 0) candidats.push(...nombresApres(bloc[i - 1], ''));
+    if (i + 1 < bloc.length) candidats.push(...nombresApres(bloc[i + 1], ''));
+
+    const bon = candidats.find((c) => c.valeur != null && plausible(c.valeur, m.unit));
+    if (bon) sortie.push({ m, seule: bon });
+    else {
+      const doute = candidats.find((c) => c.doute);
+      if (doute) sortie.push({ m, seule: doute });
+    }
+  }
+  return sortie;
+}
+
 /**
  * Analyse une page reconnue et en tire les tests qu'elle contient.
  *
@@ -210,6 +327,47 @@ export function analyserPage(texte: string, page: number): TestLu[] {
 
     const mDate = bloc.join(' ').match(/(\d{1,2})\s*[/.]\s*(\d{1,2})\s*[/.]\s*(\d{4})/);
     const mAsym = bloc.join(' ').match(/(-?[\d.,]+)\s*%\s*asym/i);
+    const dateDuTest = (mDate ? dateIso(mDate[1], mDate[2], mDate[3]) : null) ?? datePage;
+
+    // Les tests à plusieurs mesures passent par leur propre lecteur, et seulement par
+    // lui : une carte Skipping qui tomberait ensuite dans la lecture à valeur unique
+    // ressortirait une seconde fois sous un nom de mesure pris au hasard de la page.
+    if (def.metrics && def.metrics.length) {
+      const lignes2 = def.bilateral
+        ? lireTableau(bloc, def.metrics).map((r) => ({
+            metric: r.m.metric, unit: r.m.unit,
+            gauche: r.gauche, droite: r.droite, seule: vide, asym: r.asym,
+          }))
+        : lireCarte(bloc, def.metrics).map((r) => ({
+            metric: r.m.metric, unit: r.m.unit,
+            gauche: vide, droite: vide, seule: r.seule, asym: null,
+          }));
+      for (const r of lignes2) {
+        sortie.push({
+          key: d.key,
+          test_type: d.label,
+          metric: r.metric,
+          unit: r.unit,
+          gauche: r.gauche,
+          droite: r.droite,
+          seule: r.seule,
+          bilateral: def.bilateral,
+          tested_on: dateDuTest,
+          asym_lue: r.asym ?? lireNombre(mAsym?.[1] ?? '').valeur,
+          page,
+          source: 'ecran',
+        });
+      }
+      for (const m of lireSynthese(synthese(blocEntier))) {
+        sortie.push({
+          key: d.key, test_type: d.label, metric: m.nom, unit: m.unit,
+          gauche: m.gauche, droite: m.droite, seule: m.seule, bilateral: m.bilateral,
+          tested_on: dateDuTest, asym_lue: m.asym, page, source: 'texte', nomDeduit: m.nomDeduit,
+        });
+      }
+      return;
+    }
+
     let gauche = vide, droite = vide, seule = vide;
     let ligneValeurs = -1;
     if (def.bilateral) {
@@ -233,7 +391,7 @@ export function analyserPage(texte: string, page: number): TestLu[] {
     const rien = gauche.valeur == null && droite.valeur == null && seule.valeur == null
       && !gauche.doute && !droite.doute && !seule.doute;
 
-    const tested_on = (mDate ? dateIso(mDate[1], mDate[2], mDate[3]) : null) ?? datePage;
+    const tested_on = dateDuTest;
 
     if (!rien) {
       sortie.push({
