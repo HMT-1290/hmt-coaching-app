@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Text, dl, t } from '../../lib/i18n';
 import Chat from '../../components/Chat';
-import { Avatar, Badge, Card, EmptyState, Screen, Section, Skeleton, Title } from '../../components/ui';
+import { Avatar, Badge, Card, EmptyState, Screen, SearchBox, Section, SectionHead, Skeleton, Title } from '../../components/ui';
 import { CallButtons } from '../../components/WhatsAppButton';
 import { useAuth } from '../../lib/auth';
 import { signerAvatar, signerAvatars } from '../../lib/avatars';
@@ -64,6 +64,7 @@ function Conversations() {
   const router = useRouter();
   const { session } = useAuth();
   const [list, setList] = useState<Conv[] | null>(null);
+  const [recherche, setRecherche] = useState('');
   const [photos, setPhotos] = useState<Map<string, string>>(new Map());
 
   const load = useCallback(async () => {
@@ -119,6 +120,10 @@ function Conversations() {
           // et changeait de dessin d'un téléphone à l'autre : le mot suffit.
           { image: 'Photo', video: 'Vidéo', audio: 'Message vocal', pdf: 'PDF' }[c.last.kind] ?? 'Pièce jointe';
 
+  const q = recherche.trim().toLowerCase();
+  const visibles = (list ?? []).filter((c) => !q || (c.full_name ?? '').toLowerCase().includes(q) || (c.email ?? '').toLowerCase().includes(q));
+  const nonLus = (list ?? []).reduce((n, c) => n + (c.unread ?? 0), 0);
+
   return (
     <Screen wide>
       <Title accent="Clients.">Messages.</Title>
@@ -134,9 +139,16 @@ function Conversations() {
           />
         </Card>
       ) : (
-        <Section title="Conversations">
+        <Section>
+          {/* Le compte des non-lus monte dans l'en-tete : avant, il fallait descendre
+              toute la liste pour savoir s'il restait quelqu'un a qui repondre. */}
+          <SectionHead title="Conversations" count={nonLus ? `${nonLus} ${nonLus > 1 ? t('messages non lus') : t('message non lu')}` : t('tout est lu')} />
+          {list.length >= 5 ? <SearchBox value={recherche} onChangeText={setRecherche} placeholder="Rechercher un client" /> : null}
           <Card style={{ gap: 0 }}>
-            {list.map((c, idx) => (
+            {visibles.length === 0 ? (
+              <EmptyState title="Personne ici" text="Aucun client ne correspond. Enlève le filtre ou change ta recherche." />
+            ) : null}
+            {visibles.map((c, idx) => (
               <Pressable
                 key={c.id}
                 accessibilityRole="link"

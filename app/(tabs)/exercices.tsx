@@ -1,8 +1,8 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
-import { Text , exName} from '../../lib/i18n';
-import { Badge, Body, Button, Card, Field, Label, Notice, Row, Screen, Skeleton, Title } from '../../components/ui';
+import { exName, t, Text } from '../../lib/i18n';
+import { Badge, Body, Button, Card, Field, Label, Notice, Row, Screen, SearchBox, SectionHead, Skeleton, Title } from '../../components/ui';
 import { YouTube } from '../../components/YouTube';
 import { youtubeId, type Exercise } from '../../lib/data';
 import { supabase } from '../../lib/supabase';
@@ -18,6 +18,7 @@ export default function Exercices() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [link, setLink] = useState('');
   const [credit, setCredit] = useState('');
+  const [ajout, setAjout] = useState(false);
   const [newName, setNewName] = useState('');
   const [newCat, setNewCat] = useState('');
   const [newEq, setNewEq] = useState('');
@@ -66,7 +67,32 @@ export default function Exercices() {
   return (
     <Screen wide>
       <Title accent={list ? `${withVideo}/${list.length} avec vidéo.` : undefined}>Exercices.</Title>
-      <Field label="Rechercher" value={search} onChangeText={setSearch} placeholder="squat, gainage, cardio…" />
+      {/* Le champ de recherche passe en `SearchBox` : meme role, une ligne de moins
+          (le libelle « Rechercher » au-dessus disait ce que l'espace reserve dit deja),
+          et la loupe le rend reconnaissable sans le lire. */}
+      <SearchBox value={search} onChangeText={setSearch} placeholder="squat, gainage, cardio…" />
+
+      {/* Le formulaire « Nouvel exercice » restait deploye en permanence en bas de
+          l'ecran, sous toute la bibliotheque. Il se replie derriere l'action d'en-tete :
+          on ajoute un exercice de temps en temps, on parcourt la liste tous les jours. */}
+      <SectionHead
+        title="Bibliothèque"
+        count={list ? `${filtered.length} ${filtered.length > 1 ? t('exercices') : t('exercice')}` : undefined}
+        actionLabel={ajout ? 'Fermer' : 'Ajouter'}
+        actionIcon={ajout ? undefined : 'plus'}
+        onAction={() => setAjout(!ajout)}
+      />
+      {ajout ? (
+        <Card>
+          <Label>Nouvel exercice</Label>
+          <Row style={{ alignItems: 'flex-end' }}>
+            <Field label="Nom" value={newName} onChangeText={setNewName} placeholder="Clean kettlebell" />
+            <Field label="Catégorie" value={newCat} onChangeText={setNewCat} placeholder="Puissance" />
+            <Field label="Matériel" value={newEq} onChangeText={setNewEq} placeholder="Kettlebell" />
+          </Row>
+          <Button title="Ajouter à la bibliothèque" onPress={addExercise} disabled={!newName.trim()} />
+        </Card>
+      ) : null}
 
       {list === null ? (
         <Skeleton lines={6} />
@@ -117,15 +143,6 @@ export default function Exercices() {
         </Card>
       )}
 
-      <Card>
-        <Label>Nouvel exercice</Label>
-        <Row style={{ alignItems: 'flex-end' }}>
-          <Field label="Nom" value={newName} onChangeText={setNewName} placeholder="Clean kettlebell" />
-          <Field label="Catégorie" value={newCat} onChangeText={setNewCat} placeholder="Puissance" />
-          <Field label="Matériel" value={newEq} onChangeText={setNewEq} placeholder="Kettlebell" />
-        </Row>
-        <Button title="Ajouter à la bibliothèque" onPress={addExercise} disabled={!newName.trim()} />
-      </Card>
     </Screen>
   );
 }

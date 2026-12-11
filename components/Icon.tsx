@@ -23,6 +23,7 @@ export const ICONS: Record<string, string> = {
   /** Coaching à distance : un téléphone. */
   mobile: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',
 
+
   // --- Ajoutées pour remplacer les emoji restés dans les boutons et les libellés.
   // Mêmes contraintes que les précédentes : grille 24, trait 1,8, bouts arrondis,
   // rien de plein. Un emoji change de dessin d'un téléphone à l'autre, ne prend pas
@@ -68,10 +69,17 @@ export const ICONS: Record<string, string> = {
   /** Combiné : un appel. */
   telephone:
     'M7 3h3l1.5 4-2 1.5a12 12 0 0 0 6 6L17 12.5 21 14v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 5 5.2 2 2 0 0 1 7 3z',
+
+  // --- Ajoutees le 11.12 avec l'en-tete de section et le champ de recherche.
+  /** Loupe. Le tracé n'est que le manche : le cercle vient de CIRCLES. */
+  recherche: 'M16.6 16.6L21 21',
+  plus: 'M12 5v14M5 12h14',
 };
 
 /** Cercles complémentaires, pour les icônes que le seul tracé ne suffit pas à dessiner. */
+
 const CIRCLES: Record<string, { cx: number; cy: number; r: number }[]> = {
+  recherche: [{ cx: 11, cy: 11, r: 7 }],
   groupe: [
     { cx: 8, cy: 8, r: 2.4 },
     { cx: 16, cy: 8, r: 2.4 },

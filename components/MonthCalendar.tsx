@@ -1,8 +1,9 @@
+import { Sheen } from './Relief';
 import { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import { activityOf, dayKey, type Slot } from '../lib/agenda';
 import { dl, Text, t } from '../lib/i18n';
-import { colors, fonts, radius, relief, space, typo } from '../lib/theme';
+import { colors, fonts, radius, relief, shadow, space, typo } from '../lib/theme';
 
 /** Premier jour du mois (heure locale). */
 export const monthStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
@@ -118,8 +119,14 @@ export default function MonthCalendar({
                   borderWidth: d === today && !isSel ? 1 : 0,
                   borderColor: colors.muted,
                   opacity: past && !isSel ? 0.4 : 1,
+                  overflow: 'hidden',
+                  // La lueur est la petite : une case de calendrier fait 54 px de haut, la
+                  // grande version debordait sur les cases voisines et les teintait.
+                  ...(isSel ? shadow.glowSmall : null),
                 }}
               >
+                {/* Le voile passe sous le chiffre et sous les points d'activite. */}
+                {isSel ? <Sheen radius={8} /> : null}
                 <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: isSel ? colors.onAccent : enabled ? colors.text : colors.muted }}>
                   {Number(d.slice(8))}
                 </Text>

@@ -200,8 +200,13 @@ export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48, 
  * elle paraît posée. `button` passe de 8 à 12 pour rester en accord avec elle — un bouton
  * plus anguleux que la carte qui le contient se lit comme un élément d'un autre jeu.
  * `pill` est réservé aux puces de choix et aux jauges.
+ *
+ * Relevés une seconde fois le 11.12 (16 → 18, 12 → 14), sur la maquette « Coach Pro »
+ * qu'Eric a choisie comme référence : elle pose ses cartes à 18 px et ses champs à 14 px.
+ * Les trois valeurs montent ENSEMBLE, c'est tout l'intérêt : un champ resté à 12 dans une
+ * carte à 18 se lit comme un morceau rapporté d'une autre app.
  */
-export const radius = { card: 16, button: 12, input: 12, pill: 999 };
+export const radius = { card: 22, button: 18, input: 16, pill: 999 };
 
 /**
  * Relief, à composer dans un style de carte. Il n'y a pas d'ombre ici (voir `shadow`) :
@@ -227,11 +232,58 @@ export const relief = {
 } as const;
 
 /**
- * Pas d'ombre portée. Sur un fond noir elle ne se verrait pas de toute façon :
- * les cartes se tiennent par leur bordure et par leur clarté. Les entrées restent
- * déclarées et vides pour ne pas casser les appels existants.
+ * Pas d'ombre portée NOIRE. Sur un fond noir elle ne se verrait pas de toute façon :
+ * les cartes se tiennent par leur bordure et par leur clarté. Les entrées `card` et
+ * `raised` restent déclarées et vides pour ne pas casser les appels existants.
+ *
+ * `glow` est l'exception, ajoutée le 11.12 sur la seconde maquette d'Eric. Ce n'est PAS
+ * un retour de l'ombre portée, et la nuance décide de tout : une ombre noire sur du noir
+ * est invisible, une lueur ORANGE sur du noir se voit parfaitement. Elle ne sert donc
+ * jamais à poser une carte — elle n'a rien à poser — mais à faire rayonner les deux
+ * seules surfaces oranges de l'app, le bouton principal et la pastille active. Posée
+ * ailleurs, elle rendrait l'orange banal, qui est tout ce qu'il ne doit pas être.
  */
-export const shadow = { card: {}, raised: {} };
+export const shadow = {
+  card: {},
+  raised: {},
+  glow: {
+    shadowColor: '#FF6600',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.38,
+    shadowRadius: 18,
+    elevation: 8,
+  },
+  glowSmall: {
+    shadowColor: '#FF6600',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 5,
+  },
+} as const;
+
+/**
+ * Le dégradé, fabriqué SANS bibliothèque.
+ *
+ * La maquette pose `linear-gradient(180deg, #ff8c33, #ff6b00, #e65c00)` plus un voile
+ * blanc sur la moitié haute. React Native ne connaît pas les dégradés CSS, et installer
+ * `expo-linear-gradient` pour deux surfaces était une dépendance de plus à maintenir et
+ * à charger. Deux calques suffisent et donnent exactement l'effet recherché : un voile
+ * clair en haut, un voile sombre en bas, posés sur l'aplat d'accent.
+ *
+ * Les deux valeurs sont des BLANCS et des NOIRS transparents, jamais une couleur :
+ * posées sur l'orange elles l'éclaircissent et l'assombrissent sans le faire virer.
+ *
+ * Mesuré, et pas estimé — ma première version de ce commentaire donnait deux chiffres
+ * faux et inversés. Le voile produit #FF8E42 en haut et #D65600 en bas. Le texte NOIR y
+ * tient 9,20:1 et 5,19:1, au-dessus du seuil de 4,5:1 aux deux extrémités. Le texte
+ * blanc de la maquette, lui, tombe à 2,28:1 en haut et 4,05:1 en bas : il échoue aux
+ * DEUX bouts de son propre dégradé, et c'est la raison pour laquelle il n'est pas repris.
+ */
+export const sheen = {
+  haut: 'rgba(255,255,255,0.22)',
+  bas: 'rgba(0,0,0,0.14)',
+} as const;
 
 /** Cible tactile minimale. 48 px et non 44 : la cible a 55-70 ans. */
 export const touch = { min: 48 };

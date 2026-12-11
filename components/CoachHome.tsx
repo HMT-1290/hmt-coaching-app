@@ -8,17 +8,106 @@ import { Text, t } from '../lib/i18n';
 import PhoneSetup from './PhoneSetup';
 import { AvatarPicker } from './AvatarPicker';
 import { useAuth } from '../lib/auth';
-import type { ClientRow } from '../lib/data';
+import { currentWeek, type ClientRow } from '../lib/data';
 import { signerAvatars } from '../lib/avatars';
 import { supabase } from '../lib/supabase';
-import { colors, fonts, space, typo } from '../lib/theme';
-import { Avatar, Badge, Body, Button, Card, Chip, Divider, EmptyState, Field, Label, Notice, Row, Screen, Section, Skeleton, Title } from './ui';
+import { colors, fonts, space, touch, typo } from '../lib/theme';
+import { Avatar, Badge, Body, Button, Card, Chip, Divider, EmptyState, Field, Label, Notice, Row, Screen, SearchBox, Section, SectionHead, Skeleton, StatusDot, Title } from './ui';
+
+/**
+ * Ce que la liste dit d'un client, rendu par la RPC `clients_overview` en un seul appel.
+ * Lu client par client, c'etait 48 allers-retours pour douze clients.
+ */
+/** Les quatre chiffres de l'encart du haut, plus l'heure de la prochaine seance. */
+type Compteurs = { seances: number; prochaine: string | null; aValider: number; messages: number };
+
+type Apercu = {
+  client_id: string;
+  program_title: string | null;
+  program_start: string | null;
+  program_weeks: number | null;
+  last_activity: string | null;
+};
+
+/**
+ * « Vu aujourd'hui », « hier », « il y a 3 jours », ou rien du tout. Le point vert ne
+ * s'allume que pour aujourd'hui et hier : au-dela, l'oeil doit pouvoir reperer d'un coup
+ * les clients qui ont decroche, et un point vert a trois jours d'inactivite mentirait.
+ */
+function joursDepuis(iso: string | null): number | null {
+  if (!iso) return null;
+  const jour = new Date(iso + 'T00:00:00');
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((today.getTime() - jour.getTime()) / 86400000);
+}
+
+/**
+ * A relancer : trois jours sans rien, ou jamais venu. Le seuil est a TROIS et non a deux
+ * parce qu'un client qui s'entraine trois fois par semaine a des trous de deux jours par
+ * construction — a deux jours, la liste des « decroches » aurait contenu tout le monde
+ * tous les lundis, et n'aurait plus rien signale.
+ */
+const estDecroche = (iso: string | null) => {
+  const j = joursDepuis(iso);
+  return j === null || j >= 3;
+};
+
+/**
+ * Une ligne de l'encart du haut : un chiffre, ce qu'il compte, ou ca mene.
+ *
+ * Le chiffre est orange au sens litteral de la regle du theme — « il porte le chiffre
+ * qui compte » — parce que c'est la seule chose de cette ligne qui se lit a un metre.
+ *
+ * Une ligne a ZERO ne s'affiche pas, et c'est le coeur de l'encart : un tableau de bord
+ * qui aligne cinq zeros n'apprend rien et repousse vers le bas les lignes qui, elles,
+ * demandent quelque chose. L'encart entier disparait quand il n'y a rien a faire.
+ */
+function LigneDirecte({ n, label, detail, onPress }: { n: number; label: string; detail?: string | null; onPress: () => void }) {
+  if (n === 0) return null;
+  return (
+    <Pressable
+      accessibilityRole="link"
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight: touch.min,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.lg,
+        paddingVertical: space.sm,
+        paddingHorizontal: space.sm,
+        marginHorizontal: -space.sm,
+        borderRadius: 10,
+        backgroundColor: pressed ? colors.hover : 'transparent',
+      })}
+    >
+      <Text style={{ fontFamily: fonts.head, color: colors.accent, ...typo.h2, minWidth: 36, textAlign: 'right' }}>{String(n)}</Text>
+      <Text style={{ flex: 1, fontFamily: fonts.body, color: colors.text, ...typo.caption }}>{t(label)}</Text>
+      {detail ? <Text style={{ fontFamily: fonts.bodyBold, color: colors.muted, ...typo.caption }}>{detail}</Text> : null}
+      <Text style={{ color: colors.muted, fontSize: 20 }}>›</Text>
+    </Pressable>
+  );
+}
+
+function vuQuand(iso: string | null): { texte: string; recent: boolean } {
+  if (!iso) return { texte: t('Jamais venu sur l’app'), recent: false };
+  const j = joursDepuis(iso)!;
+  if (j <= 0) return { texte: t('Vu aujourd’hui'), recent: true };
+  if (j === 1) return { texte: t('Vu hier'), recent: true };
+  // La phrase ENTIERE passe par t(), via EN_PATTERNS : traduite en morceaux,
+  // « Vu il y a 3 jours » devenait « Seen 3 days », sans le « ago ».
+  return { texte: t(`Vu il y a ${j} jours`), recent: false };
+}
 
 export default function CoachHome() {
   const { profile, signOut, session } = useAuth();
   const router = useRouter();
   const [clients, setClients] = useState<ClientRow[] | null>(null);
   const [photos, setPhotos] = useState<Map<string, string>>(new Map());
+  const [apercu, setApercu] = useState<Map<string, Apercu>>(new Map());
+  const [compteurs, setCompteurs] = useState<Compteurs | null>(null);
+  const [recherche, setRecherche] = useState('');
+  const [filtre, setFiltre] = useState<'anamnese' | 'decroches' | null>(null);
   const [showInvite, setShowInvite] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -38,7 +127,41 @@ export default function CoachHome() {
     setClients(rows);
     // Une seule requete de signature pour toute la liste, pas une par client.
     setPhotos(await signerAvatars(rows.map((c) => c.avatar_path)));
-  }, []);
+    const { data: ap } = await supabase.rpc('clients_overview');
+    const carte = new Map(((ap as Apercu[]) ?? []).map((a) => [a.client_id, a]));
+    setApercu(carte);
+    // Les quatre chiffres de l'encart. Quatre requetes en PARALLELE, dont trois ne
+    // ramenent qu'un compte (`head: true`) : rien ne traverse le reseau a part le total.
+    const me = session?.user.id;
+    const d0 = new Date();
+    d0.setHours(0, 0, 0, 0);
+    const d1 = new Date(d0);
+    d1.setDate(d1.getDate() + 1);
+    const [sl, pp, bk, ms] = await Promise.all([
+      supabase.from('slots').select('starts_at').gte('starts_at', d0.toISOString()).lt('starts_at', d1.toISOString()).order('starts_at'),
+      supabase.from('passes').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+      supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+      // Non lu POUR LE COACH : jamais marque lu, et pas ecrit par lui. Meme regle que
+      // l'onglet Messages, qui compte de la meme facon.
+      me
+        ? supabase.from('messages').select('id', { count: 'exact', head: true }).is('read_at', null).neq('sender_id', me)
+        : Promise.resolve({ count: 0 }),
+    ]);
+    // On ne compte que les seances A VENIR, pas toutes celles du jour. Compter tout le
+    // jour faisait dire a l'accueil « 6 seances aujourd'hui » pendant que l'agenda
+    // affichait « Aucun creneau ce jour-la » : l'agenda, lui, ne charge que le futur.
+    // Deux chiffres justes chacun dans son coin, et un coach qui ne sait plus lequel
+    // croire. Vu a l'ecran le 11.12.
+    const futures = ((sl.data as { starts_at: string }[]) ?? []).filter((x) => new Date(x.starts_at) >= new Date());
+    setCompteurs({
+      seances: futures.length,
+      prochaine: futures[0]
+        ? new Date(futures[0].starts_at).toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit' })
+        : null,
+      aValider: (pp.count ?? 0) + (bk.count ?? 0),
+      messages: (ms as { count: number | null }).count ?? 0,
+    });
+  }, [session?.user.id]);
 
   useFocusEffect(
     useCallback(() => {
@@ -76,6 +199,27 @@ export default function CoachHome() {
     await load();
     if (data?.id) router.push(`/client/${data.id}`);
   }
+
+  const aValiderAnamnese = (clients ?? []).filter((c) => c.anamnese === 'submitted' && c.approved === false);
+  /**
+   * Tant que la RPC `clients_overview` n'est pas en base, elle ne rend rien, et SANS cette
+   * garde l'ecran affichait « 13 clients a relancer » sur 13 clients, tous marques « jamais
+   * venu sur l'app » : une absence de donnees se lisait comme une catastrophe. Vu en vrai
+   * a l'ecran le 11.12, pas dans le code. Tant qu'elle est vide, la liste retombe sur
+   * l'email, comme avant.
+   */
+  const apercuPret = apercu.size > 0;
+  const aRelancer = apercuPret ? (clients ?? []).filter((c) => estDecroche(apercu.get(c.id)?.last_activity ?? null)) : [];
+  const q = recherche.trim().toLowerCase();
+  const visibles = (clients ?? []).filter((c) => {
+    if (filtre === 'anamnese' && !aValiderAnamnese.includes(c)) return false;
+    if (filtre === 'decroches' && !aRelancer.includes(c)) return false;
+    // La recherche continue de regarder l'EMAIL, qui ne s'affiche plus dans la liste :
+    // c'est la seule chose qu'on tape quand on ne se rappelle plus d'un nom de famille.
+    if (!q) return true;
+    return (c.full_name ?? '').toLowerCase().includes(q) || (c.email ?? '').toLowerCase().includes(q);
+  });
+  const rien = compteurs !== null && !compteurs.seances && !compteurs.aValider && !compteurs.messages && !aValiderAnamnese.length && !aRelancer.length;
 
   return (
     <Screen wide>
@@ -122,12 +266,67 @@ export default function CoachHome() {
             <Button title="Annuler" variant="ghost" onPress={() => setShowInvite(false)} />
           </Row>
         </Card>
-      ) : (
-        <Button title="+ Inviter un client" onPress={() => setShowInvite(true)} />
-      )}
+      ) : null}
       <Notice text={msg?.text ?? null} kind={msg?.kind} />
 
-      <Section title="Mes clients">
+      {/* Les cinq acces directs demandes par Eric le 11.12. Ils remplacent une tournee :
+          avant, savoir ce qui l'attendait voulait dire ouvrir l'agenda, la messagerie,
+          puis descendre la liste des clients fiche par fiche.
+          Deux lignes NAVIGUENT, trois FILTRENT la liste qui est juste en dessous. Un
+          filtre coute un rendu et garde le contexte ; une navigation vers un ecran qui
+          aurait reaffiche la meme liste aurait coute un aller-retour pour rien. */}
+      {compteurs === null ? (
+        <Card>
+          <Skeleton lines={3} />
+        </Card>
+      ) : rien ? null : (
+        <Card>
+          <Label>Ce qui t'attend</Label>
+          <LigneDirecte
+            n={compteurs.seances}
+            label="séances encore à venir aujourd’hui"
+            detail={compteurs.prochaine ? `${t('prochaine')} ${compteurs.prochaine}` : null}
+            onPress={() => router.push('/(tabs)/reserver')}
+          />
+          <LigneDirecte
+            n={aValiderAnamnese.length}
+            label="anamnèses à valider"
+            onPress={() => {
+              setRecherche('');
+              setFiltre('anamnese');
+            }}
+          />
+          <LigneDirecte n={compteurs.aValider} label="cartes et demandes de réservation à valider" onPress={() => router.push('/(tabs)/reserver')} />
+          <LigneDirecte n={compteurs.messages} label="messages sans réponse" onPress={() => router.push('/(tabs)/messages')} />
+          <LigneDirecte
+            n={aRelancer.length}
+            label="clients à relancer"
+            detail={t('3 jours ou plus')}
+            onPress={() => {
+              setRecherche('');
+              setFiltre('decroches');
+            }}
+          />
+        </Card>
+      )}
+
+      <Section>
+      <SectionHead
+        title="Mes clients"
+        count={clients ? `${clients.length} ${clients.length > 1 ? t('clients') : t('client')}` : undefined}
+        actionLabel="Inviter"
+        actionIcon="plus"
+        onAction={() => setShowInvite(true)}
+      />
+      {/* La recherche n'apparait qu'a partir de cinq clients : en dessous, l'oeil va plus
+          vite que la main et le champ ne ferait qu'occuper une ligne. */}
+      {clients && clients.length >= 5 ? <SearchBox value={recherche} onChangeText={setRecherche} placeholder="Rechercher un client" /> : null}
+      {filtre ? (
+        <Row style={{ gap: space.md }}>
+          <Chip label={filtre === 'anamnese' ? 'Anamnèses à valider' : 'À relancer'} active onPress={() => setFiltre(null)} />
+          <Body muted>Appuie dessus pour revoir tout le monde.</Body>
+        </Row>
+      ) : null}
       <Card style={{ gap: 0 }}>
         {clients === null ? (
           <Skeleton lines={5} />
@@ -136,8 +335,14 @@ export default function CoachHome() {
             title="Aucun client pour l'instant"
             text="Invite ton premier client : il reçoit un email avec son accès, et son espace s'ouvre ici."
           />
+        ) : visibles.length === 0 ? (
+          <EmptyState title="Personne ici" text="Aucun client ne correspond. Enlève le filtre ou change ta recherche." />
         ) : (
-          clients.map((c, idx) => (
+          visibles.map((c, idx) => {
+            const a = apercu.get(c.id);
+            const vu = vuQuand(a?.last_activity ?? null);
+            const semaine = a?.program_start && a?.program_weeks ? currentWeek({ start_date: a.program_start, weeks: a.program_weeks }) : null;
+            return (
             <Pressable
               key={c.id}
               accessibilityRole="link"
@@ -159,10 +364,31 @@ export default function CoachHome() {
             >
               <Avatar name={c.full_name ?? c.email} url={c.avatar_path ? photos.get(c.avatar_path) : null} />
               <View style={{ flex: 1, gap: space.xs }}>
-                {/* Le nom porte la ligne, l'email la complète. Avant les deux faisaient
-                    presque la même taille et la liste ne se parcourait pas du regard. */}
+                {/* Le nom porte la ligne, le programme la complète. L'EMAIL a quitté cette
+                    liste le 11.12 : sur douze personnes qu'Eric connaît toutes, il ne lui
+                    apprenait rien et occupait la seule ligne qui pouvait dire où en est le
+                    client. Il reste sur la fiche du client, où il sert vraiment. */}
                 <Text style={{ fontFamily: fonts.head, color: colors.text, ...typo.h3 }}>{c.full_name ?? c.email}</Text>
-                <Text style={{ fontFamily: fonts.body, color: colors.muted, ...typo.caption }}>{c.email}</Text>
+                {!apercuPret ? (
+                  <Text style={{ fontFamily: fonts.body, color: colors.muted, ...typo.caption }}>{c.email}</Text>
+                ) : (
+                  <>
+                    {/* « Pas de programme actif » etait en ORANGE, au motif qu'il attend un
+                        geste du coach. Vu a l'ecran sur treize lignes, c'etait treize
+                        lignes oranges : exactement ce contre quoi le theme previent, « un
+                        ecran ou tout est orange n'a plus rien en avant ». L'accent est
+                        remonte dans les chiffres de l'encart du haut, ou il est seul. */}
+                    <Text style={{ fontFamily: fonts.body, color: colors.muted, ...typo.caption }}>
+                      {a?.program_title
+                        ? `${t(a.program_title)}${semaine && a.program_weeks ? ` · ${t('semaine')} ${semaine}/${a.program_weeks}` : ''}`
+                        : t('Pas de programme actif')}
+                    </Text>
+                    <Row style={{ gap: space.sm }}>
+                      <StatusDot on={vu.recent} />
+                      <Text style={{ fontFamily: fonts.body, color: colors.muted, ...typo.caption }}>{vu.texte}</Text>
+                    </Row>
+                  </>
+                )}
                 {c.approved === false || c.coaching_modes?.length ? (
                   <Row style={{ gap: space.sm, marginTop: space.xs }}>
                     {/* Deux états, deux poids. « À valider » attend un geste DU COACH :
@@ -183,7 +409,8 @@ export default function CoachHome() {
               </View>
               <Text style={{ color: colors.muted, fontSize: 20 }}>›</Text>
             </Pressable>
-          ))
+            );
+          })
         )}
       </Card>
       </Section>

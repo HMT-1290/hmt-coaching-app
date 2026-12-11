@@ -3,8 +3,9 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { ResourceEditor } from '../../components/ResourceEditor';
-import { Badge, Body, Button, Card, Chip, Label, Row, Screen, Skeleton, Title } from '../../components/ui';
+import { Badge, Body, Button, Card, Chip, Label, Row, Screen, SearchBox, SectionHead, Skeleton, Title } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
+import { HexBadge } from '../../components/Relief';
 import { Text, t, useLang } from '../../lib/i18n';
 import { isPaid, RESOURCE_COLS, type Resource } from '../../lib/resources';
 import { supabase } from '../../lib/supabase';
@@ -17,6 +18,7 @@ function RessourcesInner() {
   const coach = profile?.role === 'coach';
   const [list, setList] = useState<Resource[] | null>(null);
   const [cat, setCat] = useState<string | null>(null);
+  const [recherche, setRecherche] = useState('');
   const [editing, setEditing] = useState<Resource | 'new' | null>(null);
 
   const [access, setAccess] = useState<Map<string, string>>(new Map());
@@ -73,13 +75,17 @@ function RessourcesInner() {
 
   const visible = list.filter((r) => coach || r.lang === 'all' || r.lang === lang);
   const cats = [...new Set(visible.map((r) => r.category))];
-  const shown = visible.filter((r) => !cat || r.category === cat);
+  const q = recherche.trim().toLowerCase();
+  // La recherche regarde le titre ET le resume : on cherche « magnesium » ou « sommeil »,
+  // rarement le titre exact d'une fiche qu'on n'a pas ouverte depuis six mois.
+  const shown = visible
+    .filter((r) => !cat || r.category === cat)
+    .filter((r) => !q || `${r.title} ${r.summary ?? ''} ${r.category ?? ''}`.toLowerCase().includes(q));
 
   return (
     <Screen>
       <Title accent="Pour aller plus loin.">Fiches</Title>
       <Body muted>Des dossiers préparés par ton coach : nutrition, plantes, récupération, hygiène de vie.</Body>
-      {coach ? <Button title="+ Nouvelle fiche" onPress={() => setEditing('new')} /> : null}
       {coach && requests.length > 0 ? (
         <Card style={{ borderColor: colors.accent }}>
           <Label>{`${t('Paiements à vérifier')} (${requests.length})`}</Label>
@@ -96,6 +102,18 @@ function RessourcesInner() {
           ))}
         </Card>
       ) : null}
+
+      {/* « + Nouvelle fiche » occupait un bouton orange pleine largeur en haut de l'ecran,
+          pour un geste que le coach fait quelques fois par mois, et que le client ne fait
+          jamais. Il est passe en action d'en-tete, ou il tient sur la ligne du titre. */}
+      <SectionHead
+        title="Toutes les fiches"
+        count={`${shown.length} ${shown.length > 1 ? t('fiches') : t('fiche')}`}
+        actionLabel={coach ? 'Nouvelle' : undefined}
+        actionIcon={coach ? 'plus' : undefined}
+        onAction={coach ? () => setEditing('new') : undefined}
+      />
+      {list.length >= 8 ? <SearchBox value={recherche} onChangeText={setRecherche} placeholder="Rechercher une fiche" /> : null}
 
       {cats.length > 1 ? (
         <Row style={{ gap: 6 }}>
@@ -128,20 +146,22 @@ function RessourcesInner() {
                   <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 20 }}>{r.title}</Text>
                   {r.summary ? <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, lineHeight: 20 }}>{r.summary}</Text> : null}
                   <Row style={{ gap: space.sm }}>
-                    {isPaid(r) ? (
-                      !coach && access.get(r.id) === 'granted' ? (
-                        <Badge label="Débloqué" kind="ok" />
-                      ) : !coach && access.get(r.id) === 'requested' ? (
-                        <Badge label="Paiement en vérification" kind="warn" />
-                      ) : (
-                        <Badge label={r.price_chf != null ? `CHF ${r.price_chf}` : t('Payant')} kind="accent" />
-                      )
-                    ) : null}
+                    {/* Le PRIX a quitte cette rangee : il est devenu l'hexagone a droite
+                        de la carte. Les deux autres etats d'une fiche payante restent des
+                        badges, parce qu'ils disent ou en est le CLIENT, pas ce que coute
+                        la fiche — et parce qu'un hexagone « Debloque » perdrait son sens :
+                        l'hexagone, ici, veut dire « ca se paie ». */}
+                    {isPaid(r) && !coach && access.get(r.id) === 'granted' ? <Badge label="Débloqué" kind="ok" /> : null}
+                    {isPaid(r) && !coach && access.get(r.id) === 'requested' ? <Badge label="Paiement en vérification" kind="warn" /> : null}
                     {coach && !r.published ? <Badge label="Brouillon" /> : null}
                     {coach && r.lang !== 'all' ? <Badge label={r.lang.toUpperCase()} /> : null}
                   </Row>
                 </View>
-                <Text style={{ color: colors.muted, fontSize: 22 }}>›</Text>
+                {isPaid(r) && (coach || !access.get(r.id)) ? (
+                  <HexBadge label={r.price_chf != null ? `CHF ${r.price_chf}` : t('Payant')} />
+                ) : (
+                  <Text style={{ color: colors.muted, fontSize: 22 }}>›</Text>
+                )}
               </Row>
               {coach ? <Button title="Modifier" variant="ghost" small onPress={() => setEditing(r)} /> : null}
             </Card>

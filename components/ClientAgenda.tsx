@@ -136,7 +136,10 @@ export default function ClientAgenda() {
   return (
     <Screen>
       <Title accent="Ton agenda.">Réserver</Title>
-      <Body muted>Réserve tes cours de yoga, pilates, functional training et tes séances de personal training : une séance est débitée de ta carte à chaque réservation.</Body>
+      {/* Trois lignes d'explication sont devenues une. Les activites sont listees juste
+          en dessous dans les creneaux eux-memes : les renommer ici ne disait rien de plus
+          et repoussait les cartes du client sous la ligne de flottaison. */}
+      <Body muted>Une séance est débitée de ta carte à chaque réservation.</Body>
       <Notice text={msg?.text ?? null} kind={msg?.kind} />
 
       {!unlocked ? (
@@ -168,7 +171,12 @@ export default function ClientAgenda() {
             {passes.length === 0 ? <Body muted>Tu n’as pas encore de carte. Choisis une formule ci-dessous.</Body> : null}
           </Card>
 
-          <OffersSection />
+          {/* Les formules passent APRES les reservations des qu'il reste des seances.
+              Un client qui a une carte valable venait chercher son prochain cours, et
+              devait faire defiler toute la liste des prix pour l'atteindre. Sans credit,
+              en revanche, les formules sont exactement ce qu'il vient voir : elles
+              remontent juste sous ses cartes. */}
+          {credits('group') + credits('pt') === 0 ? <OffersSection /> : null}
 
           {mine.length ? (
             <Card>
@@ -307,6 +315,8 @@ export default function ClientAgenda() {
               })}
             </>
           )}
+
+          {credits('group') + credits('pt') > 0 ? <OffersSection /> : null}
         </>
       )}
     </Screen>

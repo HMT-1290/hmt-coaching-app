@@ -3,6 +3,7 @@ import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, 
 import { Text, TextInput, t } from '../lib/i18n';
 import { Icon } from './Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Sheen } from './Relief';
 import { colors, fonts, radius, relief, shadow, space, touch, typo } from '../lib/theme';
 
 /**
@@ -211,12 +212,116 @@ export function Badge({ label, kind = 'neutral' }: { label: string; kind?: 'neut
   } as const;
   const [fg, bg] = map[kind];
   return (
-    <View style={[styles.badge, { backgroundColor: bg }]}>
+    <View style={[styles.badge, { backgroundColor: bg, borderColor: fg }]}>
+      {/* Le point n'est pas un ornement : il donne au badge une SECONDE lecture, en
+          forme et pas seulement en couleur. Un daltonien distingue « plein » de « vide »
+          là où il ne distingue pas le rouge du vert. Le neutre n'en a pas : il ne dit
+          aucun état, et un point gris ferait croire le contraire. */}
+      {kind === 'neutral' ? null : <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: fg }} />}
       <Text style={[styles.badgeText, { color: fg }]} numberOfLines={1}>
         {t(label)}
       </Text>
     </View>
   );
+}
+
+/**
+ * En-tête de bloc : ce que c'est, combien il y en a, et l'action qui va avec, posée à
+ * droite sur la même ligne.
+ *
+ * Reprise de la maquette « Coach Pro » du 11.12, et c'est sa meilleure idée. Le compte
+ * (« 12 clients actifs ») répond à une question qu'on se pose AVANT de lire la liste, et
+ * l'action cesse d'occuper un bouton pleine largeur sous le bloc — ce qui est, mis bout
+ * à bout sur 21 écrans, une bonne partie du défilement dont Eric veut se débarrasser.
+ *
+ * L'action reste un vrai bouton de 48 px de haut même si elle n'a l'air que d'un mot :
+ * la cible tactile ne se négocie pas contre la légèreté visuelle.
+ */
+export function SectionHead({
+  title,
+  count,
+  actionLabel,
+  actionIcon,
+  onAction,
+}: {
+  title: string;
+  count?: string;
+  actionLabel?: string;
+  actionIcon?: string;
+  onAction?: () => void;
+}) {
+  const { hovered, hoverProps } = useHover();
+  return (
+    <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text accessibilityRole="header" style={{ fontFamily: fonts.head, color: colors.text, ...typo.h3 }}>
+          {t(title)}
+        </Text>
+        {count ? <Text style={{ fontFamily: fonts.body, color: colors.muted, ...typo.caption }}>{t(count)}</Text> : null}
+      </View>
+      {actionLabel && onAction ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={onAction}
+          {...hoverProps}
+          style={{ minHeight: touch.min, flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.sm }}
+        >
+          {actionIcon ? <Icon name={actionIcon} color={hovered ? colors.accentHover : colors.accent} size={18} /> : null}
+          <Text style={{ fontFamily: fonts.bodyBold, color: hovered ? colors.accentHover : colors.accent, ...typo.caption }}>{t(actionLabel)}</Text>
+        </Pressable>
+      ) : null}
+    </Row>
+  );
+}
+
+/**
+ * Champ de recherche : la loupe dedans, pas de libellé au-dessus.
+ *
+ * C'est le seul champ de l'app sans libellé, et c'est assumé : le mot « Rechercher » est
+ * déjà dans le champ, un libellé au-dessus le répéterait et coûterait une ligne. Tous les
+ * autres champs gardent le leur, parce qu'un espace réservé disparaît dès qu'on tape.
+ */
+export function SearchBox({ value, onChangeText, placeholder = 'Rechercher' }: { value: string; onChangeText: (v: string) => void; placeholder?: string }) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <View
+      style={{
+        minHeight: touch.min,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.md,
+        paddingHorizontal: space.lg,
+        borderRadius: radius.input,
+        borderWidth: 1,
+        borderColor: focused ? colors.focus : colors.lineSoft,
+        backgroundColor: colors.surface2,
+      }}
+    >
+      <Icon name="recherche" color={colors.muted} size={20} />
+      <TextInput
+        accessibilityLabel={t(placeholder)}
+        placeholder={t(placeholder)}
+        placeholderTextColor={colors.muted}
+        value={value}
+        onChangeText={onChangeText}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        style={{ flex: 1, color: colors.text, fontFamily: fonts.body, ...typo.body, paddingVertical: space.md }}
+      />
+    </View>
+  );
+}
+
+/**
+ * Point d'état : allumé ou éteint. Vert quand c'est récent, gris sinon.
+ *
+ * 7 px, comme dans la maquette. C'est un élément graphique et non du texte, donc le seuil
+ * est 3:1 : le vert tient 8,28:1 et le gris 5,42:1 au pire cas. Il ne voyage JAMAIS seul,
+ * le texte à côté dit la même chose en mots — sans quoi l'information ne serait portée
+ * que par une couleur.
+ */
+export function StatusDot({ on }: { on: boolean }) {
+  return <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: on ? colors.success : colors.muted }} />;
 }
 
 export function Button({
@@ -296,9 +401,16 @@ export function Button({
         !inactive && hovered && !pressed && variant === 'orange' && { backgroundColor: colors.accentHover },
         !inactive && hovered && !pressed && variant === 'danger' && { backgroundColor: colors.dangerHover },
         inactive && plein && { borderWidth: 1, borderColor: colors.lineSoft },
+        // La lueur orange ne va QUE sur le bouton plein et actif. Sur un bouton gris
+        // elle n'aurait rien a eclairer, et sur un bouton desactive elle promettrait
+        // une action qui n'est pas la.
+        !inactive && plein && (small ? shadow.glowSmall : shadow.glow),
         { opacity: inactive && !plein ? 0.45 : pressed ? 0.86 : 1 },
       ]}
     >
+      {/* Le voile passe SOUS le libelle : pose au-dessus, il assombrirait le texte noir
+          d'un bouton deja limite en contraste. */}
+      {!inactive && plein ? <Sheen radius={small ? radius.button - 4 : radius.button} /> : null}
       {loading ? (
         <ActivityIndicator color={fg} />
       ) : (
@@ -409,8 +521,15 @@ export function Chip({ label, active, onPress }: { label: string; active?: boole
       // `flexShrink` + `maxWidth` : un nom d'offre long (« Personal training
       // subscription… ») sortait de l'écran à 375 px, coupé net par le bord de la carte.
       // La pastille se rétrécit, le texte s'abrège, la pastille reste entière.
-      style={[styles.chip, { flexShrink: 1, maxWidth: '100%' }, active ? styles.chipOn : styles.chipOff, !active && hovered && { backgroundColor: colors.hover }]}
+      style={[
+        styles.chip,
+        { flexShrink: 1, maxWidth: '100%', overflow: 'hidden' },
+        active ? styles.chipOn : styles.chipOff,
+        active && shadow.glowSmall,
+        !active && hovered && { backgroundColor: colors.hover },
+      ]}
     >
+      {active ? <Sheen radius={radius.pill} /> : null}
       <Text numberOfLines={1} style={[styles.chipText, { color: active ? colors.onAccent : colors.text }]}>{label}</Text>
     </Pressable>
   );
@@ -424,7 +543,13 @@ export function ProgressBar({ pct, color = colors.accent }: { pct: number; color
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped) }}
     >
-      <View style={[styles.barFill, { width: `${clamped}%`, backgroundColor: color }]} />
+      {/* Le remplissage porte le meme voile que les boutons : c'est une surface pleine
+          d'accent, elle appartient a la meme famille. Le voile n'est pose que si la barre
+          garde la couleur d'accent — une jauge coloree autrement (rouge de depassement
+          de calories, par exemple) n'a rien a voir avec la famille orange. */}
+      <View style={[styles.barFill, { width: `${clamped}%`, backgroundColor: color, overflow: 'hidden' }]}>
+        {color === colors.accent ? <Sheen radius={radius.pill} /> : null}
+      </View>
     </View>
   );
 }
@@ -511,12 +636,22 @@ const styles = StyleSheet.create({
     // `flexShrink` est ce qui l'empêche de pousser le chevron hors de la ligne quand
     // son libellé est long : à 375 px, « En attente de son anamnèse » débordait.
     flexShrink: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
     paddingHorizontal: space.md,
     paddingVertical: space.xs,
     borderRadius: radius.pill,
+    // La bordure est posée dans la couleur du texte du badge, pas dans un gris : c'est
+    // elle qui donne l'allure instrumentée de la maquette. Toutes ces couleurs passent
+    // 6:1 au pire cas, donc très au-dessus du seuil de 3:1 d'un élément graphique.
+    borderWidth: 1,
   },
   badgeText: { fontFamily: fonts.bodyBold, ...typo.caption },
   button: {
+    // `overflow: hidden` existe pour le voile de `Sheen` : sans lui, le degre deborde
+    // les coins arrondis et le bouton retrouve des angles droits.
+    overflow: 'hidden',
     minHeight: 56,
     borderRadius: radius.button,
     alignItems: 'center',

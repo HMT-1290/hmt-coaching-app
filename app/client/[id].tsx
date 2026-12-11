@@ -17,7 +17,7 @@ import BiodyCard from '../../components/BiodyCard';
 import KinventCard from '../../components/KinventCard';
 import NutritionSummary from '../../components/NutritionSummary';
 import { AvatarPicker } from '../../components/AvatarPicker';
-import { Avatar, BackLink, Body, Button, Card, Chip, DateField, Field, Label, Notice, Row, Screen, Section, Skeleton, Title } from '../../components/ui';
+import { Avatar, BackLink, Body, Button, Card, Chip, DateField, Field, Label, Notice, Row, Screen, Section, SectionHead, Skeleton, Title } from '../../components/ui';
 import { currentWeek, DAYS, phaseFor, todayISO, type Program, type Workout } from '../../lib/data';
 import { signerAvatar } from '../../lib/avatars';
 import { supabase } from '../../lib/supabase';
@@ -248,8 +248,11 @@ export default function ClientDetail() {
           suit maintenant l'ordre dans lequel on travaille un client : qui il est, son
           programme, ses bilans, son quotidien, ses cibles, puis l'administratif. */}
 
-      <Section title="Contact et format" first>
-      <Button title="Envoyer un message" variant="ghost" small onPress={() => router.push(`/chat/${client.id}`)} />
+      {/* « Envoyer un message » etait un bouton seul sous le titre. C'est l'action la
+          plus frequente de cette fiche : elle monte dans l'en-tete, a cote du titre, et
+          rend sa ligne a l'ecran. */}
+      <Section first>
+      <SectionHead title="Contact et format" actionLabel="Message" actionIcon="messages" onAction={() => router.push(`/chat/${client.id}`)} />
       {/* Eric peut poser la photo depuis la fiche : certains clients ne le feront
           jamais eux-mêmes. Le client garde la main sur la sienne depuis son espace. */}
       <AvatarPicker profilId={client.id} nom={client.full_name ?? client.email} pour="client" onChange={load} />
@@ -265,18 +268,28 @@ export default function ClientDetail() {
       <Notice text={msg?.text ?? null} kind={msg?.kind} />
       </Section>
 
-      <Section title="Son programme">
+      <Section>
 
       {/* Programme. Le panneau « Assigner un programme type » a été retiré le 04.12 à la
           demande d'Eric. Les tables program_templates, template_sessions et template_items
           et leurs 842 lignes restent en base, inertes : la RPC assign_template n'est plus
           appelée par personne. Pour revenir en arrière, remettre ce composant ici — il est
           toujours dans components/AssignTemplateCard.tsx. */}
+      {/* Le titre de section est repete dans les TROIS branches, et ce n'est pas une
+          maladresse : il vit maintenant dans l'en-tete, qui porte aussi le nom du
+          programme. Pose une seule fois au-dessus du ternaire, il aurait fallu le laisser
+          sans son sous-titre. Oublie dans les deux premieres branches, la section perdait
+          purement et simplement son titre pour un client sans programme — vu a l'ecran. */}
       {program === undefined ? (
-        <Card>
-          <Skeleton lines={3} />
-        </Card>
+        <>
+          <SectionHead title="Son programme" />
+          <Card>
+            <Skeleton lines={3} />
+          </Card>
+        </>
       ) : program === null ? (
+        <>
+        <SectionHead title="Son programme" count="Aucun programme actif" />
         <Card>
           <Label>Créer un programme à la main</Label>
           <Body muted>Pour un programme sur mesure plutôt qu'un modèle. Crée d'abord le programme : le panneau pour ajouter les séances apparaîtra juste après.</Body>
@@ -287,14 +300,14 @@ export default function ClientDetail() {
           </Row>
           <Button title="Créer le programme" onPress={createProgram} loading={busy} />
         </Card>
+        </>
       ) : (
+        <>
+        {/* Meme deplacement que dans l'espace client : le nom du programme et la semaine
+            en cours sont ce qu'on vient lire, ils appartiennent a l'en-tete et pas a une
+            ligne de plus dans la carte. */}
+        <SectionHead title="Son programme" count={`${t(program.title)} · ${t('semaine')} ${currentWeek(program)}/${program.weeks}`} />
         <Card>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <Label>{program.title}</Label>
-            <Text style={{ fontFamily: fonts.bodyBold, color: colors.accent }}>
-              En cours : semaine {currentWeek(program)} / {program.weeks}
-            </Text>
-          </Row>
           <Body muted>Début le {new Date(program.start_date + 'T00:00:00').toLocaleDateString(dl())}</Body>
           <Label>Semaine</Label>
           <Row style={{ gap: 6 }}>
@@ -355,6 +368,7 @@ export default function ClientDetail() {
             ) : null}
           </View>
         </Card>
+        </>
       )}
 
       {/* Les séances faites appartiennent au programme : elles étaient reléguées en

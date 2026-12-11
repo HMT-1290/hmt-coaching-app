@@ -1,3 +1,4 @@
+import { Sheen } from './Relief';
 import { CallButtons } from './WhatsAppButton';
 import { SocialCard } from './SocialLinks';
 import { DailyTracker } from './DailyTracker';
@@ -15,8 +16,8 @@ import { AvatarPicker } from './AvatarPicker';
 import { useAuth } from '../lib/auth';
 import { DAYS, phaseFor } from '../lib/data';
 import { useCurrentWeek } from '../lib/useProgram';
-import { colors, fonts, radius, space, typo } from '../lib/theme';
-import { Body, Button, Card, EmptyState, Label, ProgressBar, Row, Screen, Section, Skeleton, Title } from './ui';
+import { colors, fonts, radius, shadow, space, typo } from '../lib/theme';
+import { Body, Button, Card, EmptyState, Label, ProgressBar, Row, Screen, Section, SectionHead, Skeleton, Title } from './ui';
 
 import { COACH_WHATSAPP } from '../lib/config';
 
@@ -77,24 +78,28 @@ export default function ClientHome() {
       ) : null}
 
       {!unlocked ? null : (
-        <Section title="Ta semaine" first>
+        <Section first>
           {loading ? (
-            <Card>
-              <Skeleton lines={4} />
-            </Card>
+            <>
+              <SectionHead title="Ta semaine" />
+              <Card>
+                <Skeleton lines={4} />
+              </Card>
+            </>
           ) : !program ? (
-            <Card>
-              <EmptyState title="Ton programme arrive" text="Ton coach le prépare. Il apparaîtra ici dès qu'il sera prêt." />
-            </Card>
+            <>
+              <SectionHead title="Ta semaine" />
+              <Card>
+                <EmptyState title="Ton programme arrive" text="Ton coach le prépare. Il apparaîtra ici dès qu'il sera prêt." />
+              </Card>
+            </>
           ) : (
             <>
+              {/* Le nom du programme et la semaine sont remontes dans l'en-tete de section.
+                  Ils etaient une ligne DE PLUS a l'interieur de la carte, sous un titre
+                  « Ta semaine » qui ne disait rien de plus qu'eux. */}
+              <SectionHead title="Ta semaine" count={`${t(program.title)} · ${t('semaine')} ${week}/${program.weeks}`} />
               <Card>
-                <Row style={{ justifyContent: 'space-between' }}>
-                  <Label>{program.title}</Label>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.accent }}>
-                    Semaine {week} / {program.weeks}
-                  </Text>
-                </Row>
                 <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 24 }}>Phase · <Text style={{ fontFamily: fonts.headItalic, color: colors.accent }}>{phase}</Text></Text>
                 <ProgressBar pct={(week / program.weeks) * 100} />
                 <Body muted>
@@ -111,7 +116,11 @@ export default function ClientHome() {
                   <EmptyState title="Pas de séance cette semaine" text="Aucune séance n'est prévue au programme pour cette semaine. Tu peux réserver un cours ou écrire à ton coach." />
                 </Card>
               ) : (
-                <View style={{ backgroundColor: colors.accent, borderRadius: radius.card, padding: space.xl, gap: space.md }}>
+                /* Le plus grand aplat orange de l'app, et celui que le client vient
+                   chercher : il recoit le degrade et la lueur en entier. `overflow` est
+                   ce qui empeche le voile de deborder les coins arrondis. */
+                <View style={{ backgroundColor: colors.accent, borderRadius: radius.card, padding: space.xl, gap: space.md, overflow: 'hidden', ...shadow.glow }}>
+                  <Sheen radius={radius.card} />
                   <Text style={{ fontFamily: fonts.label, color: 'rgba(0,0,0,0.75)', ...typo.label, fontSize: 14 }}>
                     {next ? `${t('PROCHAINE SÉANCE')} · ${t(DAYS[next.day - 1]).toUpperCase()}` : t('SEMAINE TERMINÉE')}
                   </Text>
@@ -152,11 +161,12 @@ export default function ClientHome() {
         </Row>
       </Section>
 
-      <Section title="Ton coach">
-        <Card>
-          <Body muted>Une question, un doute ? Appelle Eric directement sur WhatsApp.</Body>
-          <CallButtons phone={COACH_WHATSAPP} />
-        </Card>
+      {/* La carte a disparu : elle ne contenait qu'une phrase et deux boutons, et la
+          phrase tient dans le sous-titre de l'en-tete. Trois lignes de defilement en
+          moins, sans rien perdre — le client sait toujours que ca part sur WhatsApp. */}
+      <Section>
+        <SectionHead title="Ton coach" count="Une question ? Appelle Eric sur WhatsApp." />
+        <CallButtons phone={COACH_WHATSAPP} />
       </Section>
 
       <Section title="Ton compte">

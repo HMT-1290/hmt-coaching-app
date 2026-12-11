@@ -1,3 +1,4 @@
+import { Sheen } from '../components/Relief';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
@@ -7,7 +8,7 @@ import { markWelcomed } from '../lib/welcome';
 import { useAuth } from '../lib/auth';
 import { Text, t } from '../lib/i18n';
 import { Icon } from '../components/Icon';
-import { colors, fonts, radius } from '../lib/theme';
+import { colors, fonts, radius, shadow } from '../lib/theme';
 
 // Page d'accueil affichée à chaque lancement : logo, offre HMT, et un grand bouton pour réserver.
 const OFFERS = [
@@ -151,8 +152,17 @@ export default function Bienvenue() {
           <Pressable
             accessibilityRole="button"
             onPress={go}
-            style={({ pressed }) => ({ backgroundColor: colors.accent, borderRadius: radius.button, paddingVertical: 18, alignItems: 'center', opacity: pressed ? 0.85 : 1 })}
+            style={({ pressed }) => ({
+              backgroundColor: colors.accent,
+              borderRadius: radius.button,
+              paddingVertical: 18,
+              alignItems: 'center',
+              overflow: 'hidden',
+              opacity: pressed ? 0.85 : 1,
+              ...shadow.glow,
+            })}
           >
+            <Sheen radius={radius.button} />
             {/* Plus de fusée : un emoji dans le bouton principal d'une app de coaching sportif
                 sonne « application gratuite ». Ce bouton est déjà le seul aplat orange de
                 l'écran, il n'a besoin de rien de plus pour être vu. */}

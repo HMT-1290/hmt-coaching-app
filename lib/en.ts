@@ -1427,6 +1427,46 @@ export const EN: Record<string, string> = {
   'séance à venir a été réservée avec cette carte : elle est conservée et le client garde sa place.': 'upcoming session was booked with this pass: it is kept and the client keeps their place.',
   'Aucune séance à venir n’a été réservée avec cette carte. Les séances non utilisées sont perdues.': 'No upcoming session was booked with this pass. Unused sessions are lost.',
   'Carte supprimée. Les séances déjà réservées avec elle sont conservées.': 'Pass deleted. Sessions already booked with it are kept.',
+
+  // Ligne client : programme, semaine, derniere activite (11.12)
+  semaine: 'week',
+  'Pas de programme actif': 'No active programme',
+  'Vu aujourd’hui': 'Seen today',
+  'Vu hier': 'Seen yesterday',
+  'Jamais venu sur l’app': 'Never opened the app',
+
+  // Encart des acces directs et en-tete de la liste client (11.12)
+  "Ce qui t'attend": 'What needs you',
+  'séances encore à venir aujourd’hui': 'sessions still to come today',
+  prochaine: 'next',
+  'anamnèses à valider': 'health forms to approve',
+  'cartes et demandes de réservation à valider': 'passes and booking requests to approve',
+  'messages sans réponse': 'messages with no reply',
+  'clients à relancer': 'clients to chase',
+  '3 jours ou plus': '3 days or more',
+  Inviter: 'Invite',
+  'Rechercher un client': 'Search a client',
+  clients: 'clients',
+  client: 'client',
+  'Anamnèses à valider': 'Health forms to approve',
+  'À relancer': 'To chase',
+  'Appuie dessus pour revoir tout le monde.': 'Tap it to see everyone again.',
+  'Personne ici': 'Nobody here',
+  'Aucun client ne correspond. Enlève le filtre ou change ta recherche.': 'No client matches. Remove the filter or change your search.',
+
+  // En-tetes de section repris ecran par ecran (11.12)
+  'messages non lus': 'unread messages',
+  'message non lu': 'unread message',
+  'tout est lu': 'all read',
+  'Une question ? Appelle Eric sur WhatsApp.': 'A question? Call Eric on WhatsApp.',
+  'Toutes les fiches': 'All sheets',
+  fiches: 'sheets',
+  fiche: 'sheet',
+  Nouvelle: 'New',
+  'Rechercher une fiche': 'Search a sheet',
+  Bibliothèque: 'Library',
+  exercices: 'exercises',
+  'Aucun programme actif': 'No active programme',
 };
 
 /** Chaînes dynamiques : motif français → remplacement anglais. */
@@ -1491,4 +1531,5 @@ export const EN_PATTERNS: [RegExp, string][] = [
   [/^(.+) Et c’était la dernière semaine du programme : félicitations, tu es allé·e au bout !$/, '$1 And that was the last week of the programme: congratulations, you made it to the end!'],
   [/^(.+) Tu termines la phase (\w+), la suite s’annonce encore plus forte\.$/, '$1 You are finishing the $2 phase, what comes next looks even stronger.'],
   [/^reste (.+)$/, '$1 left'],
+  [/^Vu il y a (\d+) jours$/, 'Seen $1 days ago'],
 ];
