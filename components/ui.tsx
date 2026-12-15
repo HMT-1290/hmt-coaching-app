@@ -204,13 +204,13 @@ export function BackLink({ label, onPress }: { label: string; onPress: () => voi
  */
 export function Badge({ label, kind = 'neutral' }: { label: string; kind?: 'neutral' | 'ok' | 'warn' | 'error' | 'accent' }) {
   const map = {
-    neutral: [colors.muted, colors.tintNeutral],
-    ok: [colors.success, colors.successTint],
-    warn: [colors.warning, colors.warningTint],
-    error: [colors.danger, colors.dangerTint],
-    accent: [colors.accent, colors.accentTint],
+    neutral: [colors.muted, colors.tintNeutral, colors.lineSoft],
+    ok: [colors.success, colors.successTint, colors.successLine],
+    warn: [colors.warning, colors.warningTint, colors.warningLine],
+    error: [colors.danger, colors.dangerTint, colors.dangerLine],
+    accent: [colors.accent, colors.accentTint, colors.accentLine],
   } as const;
-  const [fg, bg] = map[kind];
+  const [fg, bg, bord] = map[kind];
   // Un badge d'etat devient un APLAT PLEIN de sa couleur, a texte noir. Trois raisons,
   // dans l'ordre ou elles comptent :
   //
@@ -229,7 +229,17 @@ export function Badge({ label, kind = 'neutral' }: { label: string; kind?: 'neut
   // Le NEUTRE ne suit pas : il ne dit aucun etat, et un aplat plein gris crierait aussi
   // fort qu'une alerte. Il garde son fond sourd et son texte blanc, et c'est ce contraste
   // de TRAITEMENT, pas seulement de couleur, qui separe « information » de « etat ».
-  const plein = kind !== 'neutral';
+  // Les maquettes du 15.12 dessinent leurs badges en PILULES CERCLEES : fond teinte a
+  // 12 %, bordure a 38 %, texte dans la couleur vive. Sur le bleu nuit, les quatre etats
+  // y tiennent largement — success 7,32:1, warning 6,70:1, danger 6,24:1, info 6,46:1.
+  //
+  // L'ORANGE GARDE SON APLAT PLEIN. C'est la seule exception, et elle est decidee, pas
+  // subie : sur l'ANCIENNE carte grise #2C2C2E la pilule orange tombait a 3,84:1, ce qui
+  // a motive l'aplat du 12.12. Sur la nouvelle carte #121B2A, plus sombre, la meme pilule
+  // remonte a 5,13:1 et passerait. L'exception ne tient donc plus a la lisibilite mais au
+  // choix d'Eric du 15.12 : l'orange reste le seul badge qui pese.
+  const plein = kind === 'accent';
+  const cercle = kind !== 'neutral' && kind !== 'accent';
   return (
     <View
       style={[
@@ -247,7 +257,7 @@ export function Badge({ label, kind = 'neutral' }: { label: string; kind?: 'neut
               shadowRadius: 7,
               elevation: 3,
             }
-          : { backgroundColor: bg, borderColor: colors.lineSoft },
+          : { backgroundColor: bg, borderColor: cercle ? bord : colors.lineSoft },
       ]}
     >
       <Sheen radius={radius.pill} />
@@ -258,8 +268,8 @@ export function Badge({ label, kind = 'neutral' }: { label: string; kind?: 'neut
           forme et pas seulement en couleur. Un daltonien distingue « plein » de « vide »
           là où il ne distingue pas le rouge du vert. Le neutre n'en a pas : il ne dit
           aucun état, et un point gris ferait croire le contraire. */}
-      {plein ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: 'rgba(0,0,0,0.45)' }} /> : null}
-      <Text style={[styles.badgeText, { color: plein ? colors.onAccent : colors.text }]} numberOfLines={1}>
+      {plein || cercle ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: plein ? 'rgba(0,0,0,0.45)' : fg }} /> : null}
+      <Text style={[styles.badgeText, { color: plein ? colors.onAccent : cercle ? fg : colors.text }]} numberOfLines={1}>
         {t(label)}
       </Text>
     </View>

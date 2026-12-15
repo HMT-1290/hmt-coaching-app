@@ -27,8 +27,8 @@
 
 export const colors = {
   // --- Surfaces : noir, puis deux crans de gris très sombre
-  bg: '#000000', // fond de page
-  surface: '#1C1C1E', // cartes, encarts, tableaux — 1,23:1 sur le fond, la bordure fait le reste
+  bg: '#040B17', // fond de page — bleu nuit des maquettes du 15.12, releve par decodage des PNG
+  surface: '#0A1420', // cartes, encarts, tableaux — 1,14:1 sur le fond : ici la BORDURE fait tout le travail
   /**
    * Un cran au-dessus de la carte. Deux rôles, une seule valeur, et c'est volontaire :
    * les champs de saisie et la carte qui porte l'action du jour sont tous deux « posés
@@ -39,10 +39,10 @@ export const colors = {
    * carte disparaît — il n'y a plus rien en dessous. Testé à #141416, 1,08:1 contre la
    * carte, le contour était le seul indice qu'un champ existait.
    */
-  surface2: '#2C2C2E',
-  surfaceRaised: '#2C2C2E',
+  surface2: '#121B2A',
+  surfaceRaised: '#121B2A',
   /** Survol d'une carte ou d'une ligne cliquable. Web seulement, le tactile n'a pas de survol. */
-  hover: '#262628',
+  hover: '#182236',
 
   // --- Texte
   text: '#FFFFFF', // 21:1 sur le fond, 13,9:1 au pire cas
@@ -51,15 +51,15 @@ export const colors = {
    * utilisait #8E8E93, qui tombait à 4,27:1 dans ce dernier cas : sous le seuil, donc
    * écarté. L'écart avec le blanc reste franc, le rôle secondaire se lit toujours.
    */
-  muted: '#A1A1A6',
-  line: '#38383A', // séparateur franc : filets de tableau, pied de carte, divisions
+  muted: '#8A94A6', // gris BLEUTE des maquettes — 5,65:1 sur la carte relevee, 6,45:1 sur le fond
+  line: '#2A3545', // séparateur franc : filets de tableau, pied de carte, divisions
   /**
    * Bordure de carte au repos. Ne pas descendre plus bas : à ce niveau le bord est déjà
    * discret, et la cible 55-70 ans perd un contour avant un œil de 30 ans. La discrétion
    * se prend sur le filet de crête et la hiérarchie des surfaces, pas sur la visibilité
    * du contour.
    */
-  lineSoft: '#303032',
+  lineSoft: '#1E2938',
   /**
    * Filet de crête, posé sur le bord HAUT d'une carte uniquement. Un pixel plus clair en
    * haut et l'œil lit un volume éclairé par le dessus — c'est tout le relief, et il ne
@@ -90,26 +90,47 @@ export const colors = {
   onAccent: '#000000',
   accentTint: 'rgba(255,102,0,0.16)',
   accentTintSoft: 'rgba(255,102,0,0.10)',
+  /** Bordure de la pilule orange, pour la symetrie avec les autres etats. */
+  accentLine: 'rgba(255,102,0,0.38)',
   /**
    * Teinte neutre : fond d'un avatar à initiales, d'un encart d'information, d'une
    * pastille sans état. Elle remplace les teintes bleues, qui n'avaient pas d'équivalent
    * orange sans que tout l'écran se mette à crier.
    */
-  tintNeutral: 'rgba(255,255,255,0.08)',
+  tintNeutral: 'rgba(255,255,255,0.06)',
+
+  /**
+   * Bordures des pastilles d'etat, posees le 15.12 avec le passage au bleu nuit.
+   * La maquette dessine ses badges en PILULES CERCLEES : fond teinte a 12 %, bordure
+   * a 38 %, texte dans la couleur vive. Mesure sur la nouvelle carte #121B2A :
+   * success 7,32:1 · warning 6,70:1 · danger 6,24:1 · info 6,46:1.
+   *
+   * success et info ne sont PAS les verts et bleus releves sur les maquettes : mesures,
+   * ils tombaient a 16,2 du vert Pilates et 14,7 du bleu Personal training en deltaE,
+   * sous le seuil de 20 que lib/agenda.ts impose. Une pastille d'activite se serait lue
+   * comme un etat. Ils ont ete ecartes a 32,2 et 23,9.
+   */
+  successLine: 'rgba(52,211,153,0.38)',
+  warningLine: 'rgba(240,163,60,0.38)',
+  dangerLine: 'rgba(255,138,122,0.38)',
+  infoLine: 'rgba(138,182,232,0.38)',
+  /** Le bleu d'information des maquettes : lieux, prix, reperes neutres. 6,40:1. */
+  info: '#8AB6E8',
+  infoTint: 'rgba(138,182,232,0.12)',
 
   // --- États
-  danger: '#FF8A7A', // 9,17:1 sur le fond, 6,08:1 au pire cas
-  success: '#7DDB9B', // 12,48:1 / 8,28:1
-  warning: '#F2B705', // 11,55:1 / 7,67:1
+  danger: '#FF8A7A', // 8,61:1 sur le fond, 7,54:1 au pire cas
+  success: '#34D399', // 8,98:1 au pire cas — ECARTE du vert Pilates des maquettes, voir lib/agenda.ts
+  warning: '#F0A33C', // 9,39:1 / 8,23:1 — l ambre des maquettes
   dangerHover: '#FFA294', // survol du bouton destructeur
   /**
    * Aplats d'état pour les pastilles de statut : « payé », « en attente », « annulé ».
    * Le texte posé dessus reste la couleur pleine ci-dessus, qui garde son contraste
    * puisque la teinte ne change le fond que de quelques pour cent.
    */
-  dangerTint: 'rgba(255,138,122,0.14)',
-  successTint: 'rgba(125,219,155,0.14)',
-  warningTint: 'rgba(242,183,5,0.14)',
+  dangerTint: 'rgba(255,138,122,0.12)',
+  successTint: 'rgba(52,211,153,0.12)',
+  warningTint: 'rgba(240,163,60,0.12)',
 };
 
 

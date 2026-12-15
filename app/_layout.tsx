@@ -34,7 +34,7 @@ function Gate() {
 
   useEffect(() => {
     if (loading) return;
-    const onWelcome = segments[0] === 'bienvenue';
+    const onWelcome = segments[0] === 'bienvenue' || segments[0] === 'design';
     // Accueil à chaque lancement pour les clients et les visiteurs (pas pour le coach).
     if (!isWelcomed() && !onWelcome && !(session && !profile) && profile?.role !== 'coach') {
       router.replace('/bienvenue');

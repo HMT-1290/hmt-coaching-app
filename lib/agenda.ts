@@ -38,11 +38,17 @@ export async function loadActivityMonth(month: Date): Promise<ActivityMonth[]> {
  * Avant de toucher à l'une d'elles, remesurer les trois.
  */
 export const ACTIVITIES: { key: Activity; label: string; color: string; textColor: string; capacity: number; duration: number }[] = [
-  // framboise · ambre · olive · sable. Voir le commentaire ci-dessus avant de modifier.
-  { key: 'yoga', label: 'Yoga', color: '#D8577E', textColor: '#FFA3BD', capacity: 6, duration: 45 },
-  { key: 'pilates', label: 'Pilates', color: '#C9941F', textColor: '#F0C063', capacity: 6, duration: 45 },
-  { key: 'functional', label: 'Functional training', color: '#8A9A3F', textColor: '#C9DC7E', capacity: 6, duration: 45 },
-  { key: 'pt', label: 'Personal training', color: '#A39A8C', textColor: '#DED5C8', capacity: 1, duration: 45 },
+  // violet · vert · cyan · bleu, releves sur les maquettes du 15.12 par decodage des PNG.
+  // Remplacent framboise/ambre/olive/sable. Les trois criteres ci-dessus ont ete remesures :
+  //   1. lisibilite sur la carte relevee #121B2A : 4,73 · 10,04 · 9,63 · 5,25:1
+  //   2. ecart entre elles : minimum 51,0 en deltaE (yoga/pt), contre 34,9 avant
+  //   3. ecart avec les etats : il a fallu DEPLACER deux etats, pas les activites. Le vert
+  //      des maquettes tombait a 16,2 du vert Pilates et leur bleu a 14,7 du bleu PT, sous
+  //      le seuil de 20. `success` et `info` de lib/theme.ts ont ete ecartes a 32,2 et 23,9.
+  { key: 'yoga', label: 'Yoga', color: '#A166F6', textColor: '#C3A0FA', capacity: 6, duration: 45 },
+  { key: 'pilates', label: 'Pilates', color: '#77DC64', textColor: '#9FE892', capacity: 6, duration: 45 },
+  { key: 'functional', label: 'Functional training', color: '#39D5DA', textColor: '#7BE4E8', capacity: 6, duration: 45 },
+  { key: 'pt', label: 'Personal training', color: '#4A90E2', textColor: '#8AB6E8', capacity: 1, duration: 45 },
 ];
 export const activityOf = (a?: string | null) => ACTIVITIES.find((x) => x.key === a) ?? ACTIVITIES[3];
 
