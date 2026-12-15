@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { Text } from '../lib/i18n';
 import { enablePush, isIOS, isStandalone, isWeb, pushLieAuCompte, pushStatus } from '../lib/push';
 import { colors, fonts } from '../lib/theme';
+import { PackBand } from './Relief';
 import { Body, Button, Card, Label, Notice } from './ui';
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
@@ -95,8 +96,17 @@ export default function PhoneSetup() {
 
       {status !== 'needs-install' ? (
         <View style={{ gap: 10 }}>
-          <Label>Active tes rappels</Label>
-          <Body muted>Séance du jour, messages de ton coach et petits encouragements, directement sur ton téléphone.</Body>
+          {/* Le bandeau degrade des maquettes du 15.12, pose sur le seul endroit de l'app
+              qui le demandait vraiment : une invitation, pas une information. Le titre
+              « Active tes rappels » etait deja celui de la maquette, au mot pres.
+
+              La teinte est le BLEU D'INFORMATION, pas l'orange. Un bandeau orange pleine
+              largeur aurait crie plus fort que le bouton orange qu'il contient, et c'est
+              le bouton qu'on doit toucher. L'accent reste a l'action. */}
+          <PackBand color={colors.info} style={{ borderRadius: 12, marginHorizontal: -4, paddingHorizontal: 14, paddingVertical: 12, gap: 4 }}>
+            <Label>Active tes rappels</Label>
+            <Body muted>Séance du jour, messages de ton coach et petits encouragements, directement sur ton téléphone.</Body>
+          </PackBand>
           {status === 'denied' ? (
             <Body style={{ color: colors.warning }}>Les notifications sont bloquées pour HMT. Réactive-les dans les réglages de ton téléphone (Notifications › HMT).</Body>
           ) : (

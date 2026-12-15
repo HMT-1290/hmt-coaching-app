@@ -92,7 +92,18 @@ export function HexBadge({ label }: { label: string }) {
  * 18 % en bas a droite. Le blanc y tient a 7,89:1 au pire des quatre packs. La couleur reste
  * parfaitement identifiable, et elle ne se dispute plus la lisibilite avec le texte.
  */
-const FOND_CARTE = [0x1c, 0x1c, 0x1e];
+/**
+ * Le fond vers lequel on melange est LU DANS LE THEME, il n'est pas recopie ici.
+ *
+ * Il l'etait, et il est reste a `#1C1C1E` — la carte grise — pendant tout le passage au
+ * bleu nuit du 15.12. Les bandeaux continuaient donc a se construire depuis une couleur
+ * que l'app n'affiche plus nulle part. Mesure apres coup : le blanc y tenait quand meme,
+ * il passe meme de 7,89:1 a 8,62:1 au pire des quatre packs sur le nouveau fond. Rien
+ * n'etait illisible, mais rien ne le garantissait non plus — c'est exactement le genre
+ * de derive que la charte signale, « le fond vit a quatre endroits et ils doivent rester
+ * d'accord ». Lu depuis `colors.surface`, il en vit un de moins.
+ */
+const FOND_CARTE = [1, 3, 5].map((i) => parseInt(colors.surface.slice(i, i + 2), 16));
 const melange = (couleur: string, f: number) => {
   const c = [1, 3, 5].map((i) => parseInt(couleur.slice(i, i + 2), 16));
   return '#' + c.map((v, i) => Math.round(f * v + (1 - f) * FOND_CARTE[i]).toString(16).padStart(2, '0')).join('');
