@@ -1,3 +1,4 @@
+import { activityOf, fmtSlot, type Slot } from '../lib/agenda';
 import { MODES } from '../lib/modes';
 import { VideoClassCard } from './VideoClassCard';
 import { LangSwitch } from './LangSwitch';
@@ -114,6 +115,9 @@ export default function CoachHome() {
   const [photos, setPhotos] = useState<Map<string, string>>(new Map());
   const [apercu, setApercu] = useState<Map<string, Apercu>>(new Map());
   const [compteurs, setCompteurs] = useState<Compteurs | null>(null);
+  const [prochaine, setProchaine] = useState<(Slot & { taken: number }) | null>(null);
+  /** La liste complete est REPLIEE par defaut : voir le commentaire a l'endroit du bouton. */
+  const [toutLeMonde, setToutLeMonde] = useState(false);
   const [recherche, setRecherche] = useState('');
   const [filtre, setFiltre] = useState<'anamnese' | 'decroches' | null>(null);
   const [showInvite, setShowInvite] = useState(false);
@@ -146,7 +150,7 @@ export default function CoachHome() {
     const d1 = new Date(d0);
     d1.setDate(d1.getDate() + 1);
     const [sl, pp, bk, ms] = await Promise.all([
-      supabase.from('slots').select('starts_at').gte('starts_at', d0.toISOString()).lt('starts_at', d1.toISOString()).order('starts_at'),
+      supabase.from('slots').select('*').gte('starts_at', d0.toISOString()).lt('starts_at', d1.toISOString()).order('starts_at'),
       supabase.from('passes').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
       supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
       // Non lu POUR LE COACH : jamais marque lu, et pas ecrit par lui. Meme regle que
@@ -160,7 +164,17 @@ export default function CoachHome() {
     // affichait « Aucun creneau ce jour-la » : l'agenda, lui, ne charge que le futur.
     // Deux chiffres justes chacun dans son coin, et un coach qui ne sait plus lequel
     // croire. Vu a l'ecran le 11.12.
-    const futures = ((sl.data as { starts_at: string }[]) ?? []).filter((x) => new Date(x.starts_at) >= new Date());
+    const futures = ((sl.data as Slot[]) ?? []).filter((x) => new Date(x.starts_at) >= new Date());
+    // L'heure seule ne disait pas grand-chose : « prochaine 16:00 » laissait ouvertes les
+    // deux questions qui suivent toujours, QUOI et AVEC QUI. On charge donc le creneau
+    // entier, et le nombre d'inscrits en une requete pour tous les creneaux du jour
+    // plutot qu'une par creneau.
+    const { data: bj } = futures.length
+      ? await supabase.from('bookings').select('slot_id').in('status', ['pending', 'confirmed']).in('slot_id', futures.map((f) => f.id))
+      : { data: [] };
+    const pris = new Map<string, number>();
+    for (const b of ((bj as { slot_id: string }[]) ?? [])) pris.set(b.slot_id, (pris.get(b.slot_id) ?? 0) + 1);
+    setProchaine(futures[0] ? { ...futures[0], taken: pris.get(futures[0].id) ?? 0 } : null);
     setCompteurs({
       seances: futures.length,
       prochaine: futures[0]
@@ -219,7 +233,21 @@ export default function CoachHome() {
   const apercuPret = apercu.size > 0;
   const aRelancer = apercuPret ? (clients ?? []).filter((c) => estDecroche(apercu.get(c.id)?.last_activity ?? null)) : [];
   const q = recherche.trim().toLowerCase();
+  /**
+   * La liste est REPLIEE par defaut sur les seuls clients qui attendent quelque chose :
+   * une anamnese a valider, ou un decrochage a relancer. Treize fiches identiques
+   * poussaient tout le reste de l'ecran hors de vue, et douze d'entre elles ne
+   * demandaient rien.
+   *
+   * Le repli ne s'applique QUE au repos. Des que le coach cherche un nom ou clique un
+   * filtre, il veut explicitement voir des gens : replier sa recherche sur « ceux qui
+   * attendent » lui rendrait une liste vide en reponse a un nom qu'il vient de taper.
+   */
+  const attendent = [...new Set([...aValiderAnamnese, ...aRelancer])];
+  const auRepos = !filtre && !recherche.trim();
+  const replie = auRepos && !toutLeMonde && attendent.length > 0;
   const visibles = (clients ?? []).filter((c) => {
+    if (replie && !attendent.includes(c)) return false;
     if (filtre === 'anamnese' && !aValiderAnamnese.includes(c)) return false;
     if (filtre === 'decroches' && !aRelancer.includes(c)) return false;
     // La recherche continue de regarder l'EMAIL, qui ne s'affiche plus dans la liste :
@@ -292,6 +320,38 @@ export default function CoachHome() {
         />
       )}
 
+      {/* La prochaine seance en entier, et pas seulement son heure. « prochaine 16:00 »
+          laissait ouvertes les deux questions qui suivent toujours : quoi, et avec qui.
+          Elle prend la couleur de SON activite plutot que l'orange : l'orange de cet
+          ecran porte deja les chiffres de l'encart juste au-dessus, et deux surfaces
+          oranges l'une sur l'autre ne se hierarchisent plus. */}
+      {prochaine ? (
+        <Card style={{ borderColor: `${activityOf(prochaine.activity).color}66` }}>
+          <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Row style={{ gap: space.sm }}>
+                <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: activityOf(prochaine.activity).color }} />
+                <Text style={{ fontFamily: fonts.label, color: colors.muted, ...typo.label, fontSize: 13 }}>TA PROCHAINE SÉANCE</Text>
+              </Row>
+              <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 26, lineHeight: 32 }}>
+                {new Date(prochaine.starts_at).toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit' })}
+                {'  '}
+                <Text style={{ fontFamily: fonts.head, color: activityOf(prochaine.activity).textColor, fontSize: 20 }}>
+                  {t(activityOf(prochaine.activity).label)}
+                </Text>
+              </Text>
+              <Text style={{ fontFamily: fonts.body, color: colors.muted, ...typo.caption }}>{fmtSlot(prochaine)}</Text>
+            </View>
+            <View style={{ alignItems: 'flex-end', gap: 2 }}>
+              <Text style={{ fontFamily: fonts.head, color: prochaine.taken ? colors.text : colors.muted, fontSize: 22 }}>
+                {prochaine.taken}/{prochaine.capacity}
+              </Text>
+              <Text style={{ fontFamily: fonts.label, color: colors.muted, ...typo.label, fontSize: 13 }}>INSCRITS</Text>
+            </View>
+          </Row>
+        </Card>
+      ) : null}
+
       {/* Les cinq acces directs demandes par Eric le 11.12. Ils remplacent une tournee :
           avant, savoir ce qui l'attendait voulait dire ouvrir l'agenda, la messagerie,
           puis descendre la liste des clients fiche par fiche.
@@ -346,6 +406,16 @@ export default function CoachHome() {
       {/* La recherche n'apparait qu'a partir de cinq clients : en dessous, l'oeil va plus
           vite que la main et le champ ne ferait qu'occuper une ligne. */}
       {clients && clients.length >= 5 ? <SearchBox value={recherche} onChangeText={setRecherche} placeholder="Rechercher un client" /> : null}
+      {/* Le bouton dit COMBIEN il deplie, pas « voir plus » : « Voir mes 13 clients »
+          repond a la question avant qu'on ait a appuyer pour la poser. */}
+      {auRepos && clients && attendent.length > 0 ? (
+        <Button
+          title={toutLeMonde ? 'Replier la liste' : `Voir mes ${clients.length} clients`}
+          variant="ghost"
+          small
+          onPress={() => setToutLeMonde(!toutLeMonde)}
+        />
+      ) : null}
       {filtre ? (
         <Row style={{ gap: space.md }}>
           <Chip label={filtre === 'anamnese' ? 'Anamnèses à valider' : 'À relancer'} active onPress={() => setFiltre(null)} />

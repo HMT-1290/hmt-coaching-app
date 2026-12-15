@@ -11,6 +11,7 @@ import { useCallback, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { Image, View } from 'react-native';
 import { Text, dl, t } from '../lib/i18n';
+import { ClientSummary } from './ClientSummary';
 import PhoneSetup from './PhoneSetup';
 import { AvatarPicker } from './AvatarPicker';
 import { useAuth } from '../lib/auth';
@@ -78,6 +79,12 @@ export default function ClientHome() {
       ) : null}
 
       {!unlocked ? null : (
+        <>
+        {/* Les trois chiffres que le client cherche avant tout le reste : ce qu'il lui
+            reste, jusqu'a quand, et quand il revient. Ils etaient lisibles, mais seulement
+            en ouvrant l'agenda puis en descendant. */}
+        {session?.user.id ? <ClientSummary me={session.user.id} /> : null}
+
         <Section first>
           {loading ? (
             <>
@@ -142,6 +149,7 @@ export default function ClientHome() {
             </>
           )}
         </Section>
+        </>
       )}
 
       {unlocked && session ? (
