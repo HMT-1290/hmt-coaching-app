@@ -579,7 +579,10 @@ export default function CoachAgenda() {
                   </Text>
                 ) : null}
                 <Row style={{ gap: space.xs, paddingTop: space.sm, borderTopWidth: 1, borderTopColor: colors.line }}>
-                  <Button title={editing === s.id ? 'En cours' : 'Modifier'} variant="secondary" small icon="editer" disabled={editing === s.id} onPress={() => startEdit(s)} />
+                  {/* Le crayon a saute : avec lui les trois actions demandaient encore
+                      320 px pour une rangee de 311. Un bouton nomme « Modifier » n'a
+                      pas besoin d'une icone pour dire ce qu'il fait. */}
+                  <Button title={editing === s.id ? 'En cours' : 'Modifier'} variant="secondary" small disabled={editing === s.id} onPress={() => startEdit(s)} />
                   <Button
                     title={openSlot === s.id ? 'Fermer' : 'Inscrits'}
                     variant="ghost"

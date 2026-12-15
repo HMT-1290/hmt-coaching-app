@@ -789,7 +789,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: space.xl,
   },
-  buttonSmall: { minHeight: touch.min },
+  // `small` ne changeait que la HAUTEUR : un petit bouton gardait les 24 px de
+  // rembourrage lateral du grand. Sur la carte de creneau de l'agenda, les trois
+  // actions demandaient 320 px pour une rangee qui en fait 311, et « Supprimer »
+  // tombait a la ligne — ce qui donnait a chaque creneau 230 px de haut dont les
+  // trois quarts etaient des boutons. A 12 px elles en demandent 296 et tiennent
+  // ensemble. La hauteur, elle, ne bouge pas : la cible tactile reste a 48 px.
+  buttonSmall: { minHeight: touch.min, paddingHorizontal: space.md },
   buttonGhost: { borderWidth: 1, borderColor: colors.lineSoft },
   buttonSecondary: { borderWidth: 1, borderColor: colors.line },
   buttonText: { fontFamily: fonts.label, ...typo.button },
