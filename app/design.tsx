@@ -9,7 +9,7 @@ import { ScrollView, View } from 'react-native';
 import { Text } from '../lib/i18n';
 import { BandeauDegrade, BoutonPlein, Carte, CelluleJour, EtiquetteSection, Fond, IconeRonde, LigneActivite, LigneListe, PastilleEtat, RangeeStats } from '../components/Maquette';
 import { activitesMaquette as A, colors, fonts, space, typo } from '../lib/theme-maquette';
-import { Badge, Button, Card as CarteVraie, Chip, ProgressBar } from '../components/ui';
+import { Avatar, Badge, Button, Card as CarteVraie, Chip, ProgressBar, StatRow } from '../components/ui';
 import { ACTIVITIES } from '../lib/agenda';
 import { colors as vrai } from '../lib/theme';
 
@@ -117,6 +117,11 @@ export default function Design() {
             <Chip label="Inactif" onPress={() => {}} />
           </View>
           <ProgressBar pct={62} />
+          <View style={{ flexDirection: 'row', gap: space.md, flexWrap: 'wrap' }}>
+            {['Marie Dupont', 'Jean Perrin', 'Sophie Blanc', 'Luc Favre', 'Anne Roux', 'Paul Vidal'].map((nm, i) => (
+              <Avatar key={nm} name={nm} size={48} index={i} />
+            ))}
+          </View>
           <Button title="Bouton plein" onPress={() => {}} />
           <Button title="Bouton secondaire" variant="secondary" onPress={() => {}} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
@@ -131,6 +136,13 @@ export default function Design() {
             fond {vrai.bg} · carte {vrai.surface} · relevee {vrai.surfaceRaised}
           </Text>
         </CarteVraie>
+        <StatRow
+          items={[
+            { valeur: 13, libelle: 'clients', teinte: vrai.muted },
+            { valeur: 6, libelle: 'validés', teinte: vrai.success },
+            { valeur: 0, libelle: 'à valider', teinte: vrai.warning },
+          ]}
+        />
       </ScrollView>
     </Fond>
   );

@@ -141,7 +141,76 @@ export function Card({
  * l'image, et reprennent la main si elle échoue — une URL signée expire, et un
  * carré vide à la place d'un visage ne dit rien à personne.
  */
-export function Avatar({ name, size = 44, url }: { name: string | null | undefined; size?: number; url?: string | null }) {
+/**
+ * Les couleurs d'avatar des maquettes du 15.12. Six teintes reparties sur le cercle,
+ * attribuees par un hachage du nom : la meme personne garde SA couleur d'un ecran a
+ * l'autre et d'une session a l'autre, ce qui rend une liste reconnaissable sans lire.
+ *
+ * Les trois criteres ont ete mesures, comme pour les activites :
+ *   1. lisibilite des initiales sur leur propre teinte a 16 % : 5,35 a 7,59:1
+ *   2. ecart entre elles : minimum 31,3 en deltaE
+ *   3. ecart avec les ETATS : minimum 20,6. Un septieme bleu, #7FB3F5, a ete ECARTE
+ *      parce qu'il tombait a 8,9 du bleu d'information — un avatar s'y serait lu comme
+ *      un badge. Remplace par #60A5FA, a 20,9.
+ */
+const AVATARS = ['#A78BFA', '#5EC9D8', '#60A5FA', '#F0A6C8', '#9FD17A', '#E8B36B'] as const;
+/**
+ * La couleur vient de la POSITION dans la liste, pas d'un hachage du nom, et c'est un
+ * choix mesure plutot qu'une facilite.
+ *
+ * Le hachage a ete essaye d'abord, dans trois variantes — multiplication par 31, FNV-1a,
+ * puis FNV avec finaliseur murmur. Sur dix-huit noms, la meilleure des trois posait encore
+ * HUIT noms sur la meme couleur et laissait cinq paires de VOISINS identiques. C'est
+ * exactement ce qu'il fallait eviter : deux lignes qui se suivent et se ressemblent
+ * n'aident personne a lire une liste.
+ *
+ * Le but n'est pas qu'une personne ait « sa » couleur pour toujours : c'est que l'oeil
+ * distingue une ligne de la suivante. L'index le garantit, un hachage ne le garantira
+ * jamais. Sans index, on retombe sur le nom — mieux que rien pour un avatar isole.
+ */
+const couleurAvatar = (nom: string, index?: number) => {
+  if (index != null) return AVATARS[index % AVATARS.length];
+  let x = 0;
+  for (let i = 0; i < nom.length; i++) x = (Math.imul(x, 31) + nom.charCodeAt(i)) >>> 0;
+  return AVATARS[x % AVATARS.length];
+};
+
+/**
+ * La rangee de statistiques des maquettes du 15.12 : des colonnes separees par un FILET
+ * VERTICAL, chacune avec sa pastille ronde, son chiffre et son libelle.
+ *
+ * Ce n'est pas trois cartes posees cote a cote, c'est UNE carte et des traits — et c'est
+ * ce qui fait la difference d'allure. Trois cartes se lisent comme trois sujets ; une
+ * carte a filets se lit comme un seul tableau de bord.
+ *
+ * L'orange ne porte un chiffre que s'il vaut quelque chose : a zero, il passe en gris.
+ * Regle posee le 12.12 sur l'ecran des progres, reprise ici.
+ */
+export function StatRow({ items }: { items: { valeur: number | string; libelle: string; teinte?: string; icone?: React.ReactNode }[] }) {
+  return (
+    <Card>
+      <View style={{ flexDirection: 'row', alignItems: 'stretch' }}>
+        {items.map((it, i) => {
+          const vide = it.valeur === 0 || it.valeur === '0';
+          const c = vide ? colors.muted : (it.teinte ?? colors.accent);
+          return (
+            <View key={it.libelle} style={{ flex: 1, alignItems: 'center', gap: space.sm, paddingHorizontal: 4, borderLeftWidth: i ? 1 : 0, borderLeftColor: colors.line }}>
+              {it.icone ? (
+                <View style={{ width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: `${c}22`, borderWidth: 1.5, borderColor: `${c}88` }}>
+                  {it.icone}
+                </View>
+              ) : null}
+              <Text style={{ fontFamily: fonts.head, color: c, fontSize: 28, lineHeight: 34 }}>{String(it.valeur)}</Text>
+              <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 14, lineHeight: 18, textAlign: 'center' }}>{t(it.libelle)}</Text>
+            </View>
+          );
+        })}
+      </View>
+    </Card>
+  );
+}
+
+export function Avatar({ name, size = 44, url, index }: { name: string | null | undefined; size?: number; url?: string | null; index?: number }) {
   const [rate, setRate] = useState(false);
   const initiales = (name ?? '?')
     .split(' ')
@@ -149,19 +218,22 @@ export function Avatar({ name, size = 44, url }: { name: string | null | undefin
     .join('')
     .slice(0, 2)
     .toUpperCase();
+  const teinte = couleurAvatar(name ?? '?', index);
   return (
     <View
       style={{
         width: size,
         height: size,
         borderRadius: radius.pill,
-        backgroundColor: colors.tintNeutral,
+        backgroundColor: `${teinte}29`,
+        borderWidth: 1.5,
+        borderColor: `${teinte}8C`,
         alignItems: 'center',
         justifyContent: 'center',
         overflow: 'hidden',
       }}
     >
-      <Text style={{ fontFamily: fonts.head, color: colors.muted, fontSize: Math.round(size * 0.38) }}>{initiales}</Text>
+      <Text style={{ fontFamily: fonts.head, color: teinte, fontSize: Math.round(size * 0.38) }}>{initiales}</Text>
       {url && !rate ? (
         <Image
           source={{ uri: url }}

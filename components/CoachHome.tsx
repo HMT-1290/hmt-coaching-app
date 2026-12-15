@@ -6,13 +6,14 @@ import { useCallback, useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { Text, t } from '../lib/i18n';
 import PhoneSetup from './PhoneSetup';
+import { Icon } from './Icon';
 import { AvatarPicker } from './AvatarPicker';
 import { useAuth } from '../lib/auth';
 import { currentWeek, type ClientRow } from '../lib/data';
 import { signerAvatars } from '../lib/avatars';
 import { supabase } from '../lib/supabase';
 import { colors, fonts, space, touch, typo } from '../lib/theme';
-import { Avatar, Badge, Body, Button, Card, Chip, Divider, EmptyState, Field, Label, Notice, Row, Screen, SearchBox, Section, SectionHead, Skeleton, StatusDot, Title } from './ui';
+import { Avatar, Badge, Body, Button, Card, Chip, Divider, EmptyState, Field, Label, Notice, Row, Screen, SearchBox, Section, SectionHead, Skeleton, StatRow, StatusDot, Title } from './ui';
 
 /**
  * Ce que la liste dit d'un client, rendu par la RPC `clients_overview` en un seul appel.
@@ -269,6 +270,21 @@ export default function CoachHome() {
       ) : null}
       <Notice text={msg?.text ?? null} kind={msg?.kind} />
 
+      {/* Le tableau de bord des maquettes du 15.12 : trois chiffres dans UNE carte,
+          separes par des filets. Il repond a la question « ou j'en suis » avant la
+          question « qu'est-ce qui m'attend » juste en dessous, et il reste visible
+          meme quand il n'y a rien a faire — contrairement a l'encart suivant, qui
+          disparait quand il est vide. */}
+      {clients === null ? null : (
+        <StatRow
+          items={[
+            { valeur: clients.length, libelle: 'clients', teinte: colors.muted, icone: <Icon name="groupe" size={19} color={colors.muted} /> },
+            { valeur: clients.filter((c) => c.approved).length, libelle: 'validés', teinte: colors.success, icone: <Icon name="valide" size={19} color={colors.success} /> },
+            { valeur: aValiderAnamnese.length, libelle: 'à valider', teinte: colors.warning, icone: <Icon name="attente" size={19} color={colors.warning} /> },
+          ]}
+        />
+      )}
+
       {/* Les cinq acces directs demandes par Eric le 11.12. Ils remplacent une tournee :
           avant, savoir ce qui l'attendait voulait dire ouvrir l'agenda, la messagerie,
           puis descendre la liste des clients fiche par fiche.
@@ -314,10 +330,12 @@ export default function CoachHome() {
       <SectionHead
         title="Mes clients"
         count={clients ? `${clients.length} ${clients.length > 1 ? t('clients') : t('client')}` : undefined}
-        actionLabel="Inviter"
-        actionIcon="plus"
-        onAction={() => setShowInvite(true)}
       />
+      {/* L'invitation etait un lien discret au bout du titre de section. Les maquettes
+          du 15.12 en font un BOUTON PLEIN pleine largeur, et elles ont raison : faire
+          entrer un client est l'action qui fait vivre l'app, elle ne se range pas au
+          bout d'une ligne a cote d'un compteur. */}
+      {showInvite ? null : <Button title="Inviter un client" icon="plus" onPress={() => setShowInvite(true)} />}
       {/* La recherche n'apparait qu'a partir de cinq clients : en dessous, l'oeil va plus
           vite que la main et le champ ne ferait qu'occuper une ligne. */}
       {clients && clients.length >= 5 ? <SearchBox value={recherche} onChangeText={setRecherche} placeholder="Rechercher un client" /> : null}
@@ -362,7 +380,7 @@ export default function CoachHome() {
                 backgroundColor: pressed ? colors.hover : 'transparent',
               })}
             >
-              <Avatar name={c.full_name ?? c.email} url={c.avatar_path ? photos.get(c.avatar_path) : null} />
+              <Avatar name={c.full_name ?? c.email} url={c.avatar_path ? photos.get(c.avatar_path) : null} index={idx} />
               <View style={{ flex: 1, gap: space.xs }}>
                 {/* Le nom porte la ligne, le programme la complète. L'EMAIL a quitté cette
                     liste le 11.12 : sur douze personnes qu'Eric connaît toutes, il ne lui
