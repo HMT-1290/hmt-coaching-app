@@ -1511,6 +1511,11 @@ export const EN: Record<string, string> = {
   "Aucun client pour l'instant.": "No clients yet.",
   'Rien ne demande ton attention. Le bouton au-dessus ouvre la liste complète.': 'Nothing needs you right now. The button above opens the full list.',
   'Un jour sans saisie compte comme zéro litre, d’où la colonne « jours saisis ». Le sommeil ne compte que les nuits notées : vert à partir de 7 h, la consigne donnée aux clients.': 'A day with no entry counts as zero litres, hence the “days logged” column. Sleep only counts the nights that were logged: green from 7 h, the target given to clients.',
+  'tu y es': "you're there",
+  'au-dessus': 'above',
+  'en dessous': 'below',
+  'Un seul bilan pour l’instant : la variation apparaîtra au prochain.': 'Only one assessment so far: the change will show at the next one.',
+  'Chaque barre montre ce qui a changé depuis le bilan précédent.': 'Each bar shows what changed since the previous assessment.',
 };
 
 /** Chaînes dynamiques : motif français → remplacement anglais. */

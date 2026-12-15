@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { dl, t, Text } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
 import { colors, fonts, typo } from '../lib/theme';
-import { LineChart } from './LineChart';
+import { DeltaChart } from './DeltaChart';
 import { Body, Card, Label, ProgressBar } from './ui';
 
 export type Metric = {
@@ -118,7 +118,9 @@ export function BiodyProgress({
 
       <Card>
         <Label>Poids</Label>
-        <LineChart points={weight} unit="kg" label="Poids" reference={target} />
+        {/* Le poids n'a PAS de sens « bon » : perdre est un progres pour un client,
+            une regression pour un autre. Les barres restent donc oranges, neutres. */}
+        <DeltaChart points={weight} unit="kg" label="Poids" reference={target} />
         {pct != null ? (
           <View style={{ gap: 6 }}>
             <ProgressBar pct={pct} />
@@ -128,12 +130,12 @@ export function BiodyProgress({
       </Card>
       <Card>
         <Label>Composition corporelle · Bilan Biody</Label>
-        <LineChart points={series(rows, 'muscle_kg')} unit="kg" label="Masse musculaire" reference={last.muscle_ref_kg} />
-        <LineChart points={series(rows, 'fat_pct')} unit="%" label="Masse grasse" reference={last.fat_ref_pct} />
-        <LineChart points={series(rows, 'fat_kg')} unit="kg" label="Masse grasse (kg)" />
-        <LineChart points={series(rows, 'fat_free_kg')} unit="kg" label="Masse maigre" />
-        <LineChart points={series(rows, 'water_l')} unit="L" label="Hydratation (eau totale)" />
-        <Body muted>{`${t('Dernier bilan le')} ${d(last.measured_on)}. ${t('La ligne pointillée indique la valeur de référence saine.')}`}</Body>
+        <DeltaChart points={series(rows, 'muscle_kg')} unit="kg" label="Masse musculaire" reference={last.muscle_ref_kg} bon="up" />
+        <DeltaChart points={series(rows, 'fat_pct')} unit="%" label="Masse grasse" reference={last.fat_ref_pct} bon="down" />
+        <DeltaChart points={series(rows, 'fat_kg')} unit="kg" label="Masse grasse (kg)" bon="down" />
+        <DeltaChart points={series(rows, 'fat_free_kg')} unit="kg" label="Masse maigre" bon="up" />
+        <DeltaChart points={series(rows, 'water_l')} unit="L" label="Hydratation (eau totale)" bon="up" />
+        <Body muted>{`${t('Dernier bilan le')} ${d(last.measured_on)}. ${t('Chaque barre montre ce qui a changé depuis le bilan précédent.')}`}</Body>
       </Card>
     </>
   );
