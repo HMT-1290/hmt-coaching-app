@@ -245,7 +245,15 @@ export default function CoachHome() {
    */
   const attendent = [...new Set([...aValiderAnamnese, ...aRelancer])];
   const auRepos = !filtre && !recherche.trim();
-  const replie = auRepos && !toutLeMonde && attendent.length > 0;
+  /**
+   * Le repli ne depend PAS de la presence de gens en attente, et c'est une correction.
+   * Conditionne a `attendent.length > 0`, il ne se declenchait jamais chez Eric : aucune
+   * anamnese en attente, et `clients_overview` pas encore creee en base, donc personne
+   * dans « a relancer ». La liste restait entiere et le bouton n'apparaissait pas. Vu a
+   * l'ecran le 15.12 avec sa vraie session. Il demandait une liste reduite, pas une
+   * liste reduite seulement les jours charges.
+   */
+  const replie = auRepos && !toutLeMonde;
   const visibles = (clients ?? []).filter((c) => {
     if (replie && !attendent.includes(c)) return false;
     if (filtre === 'anamnese' && !aValiderAnamnese.includes(c)) return false;
@@ -333,14 +341,20 @@ export default function CoachHome() {
                 <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: activityOf(prochaine.activity).color }} />
                 <Text style={{ fontFamily: fonts.label, color: colors.muted, ...typo.label, fontSize: 13 }}>TA PROCHAINE SÉANCE</Text>
               </Row>
+              {/* L'heure et l'activite etaient sur UNE ligne : a 375 px « Personal
+                  training » cassait en deux et le mot « training » se retrouvait seul
+                  sous l'heure. Elles sont maintenant sur deux lignes assumees. */}
               <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 26, lineHeight: 32 }}>
                 {new Date(prochaine.starts_at).toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit' })}
-                {'  '}
-                <Text style={{ fontFamily: fonts.head, color: activityOf(prochaine.activity).textColor, fontSize: 20 }}>
-                  {t(activityOf(prochaine.activity).label)}
-                </Text>
               </Text>
-              <Text style={{ fontFamily: fonts.body, color: colors.muted, ...typo.caption }}>{fmtSlot(prochaine)}</Text>
+              <Text style={{ fontFamily: fonts.head, color: activityOf(prochaine.activity).textColor, fontSize: 20, lineHeight: 26 }}>
+                {t(activityOf(prochaine.activity).label)}
+              </Text>
+              {/* La ligne grise ne repete plus l'heure, qui est en 26 px juste au-dessus :
+                  elle garde ce que la hierarchie ne porte pas, la duree et le lieu. */}
+              <Text style={{ fontFamily: fonts.body, color: colors.muted, ...typo.caption }}>
+                {prochaine.duration_min} min · {t(prochaine.location)}
+              </Text>
             </View>
             <View style={{ alignItems: 'flex-end', gap: 2 }}>
               <Text style={{ fontFamily: fonts.head, color: prochaine.taken ? colors.text : colors.muted, fontSize: 22 }}>
@@ -368,7 +382,9 @@ export default function CoachHome() {
           <LigneDirecte
             n={compteurs.seances}
             label="séances encore à venir aujourd’hui"
-            detail={compteurs.prochaine ? `${t('prochaine')} ${compteurs.prochaine}` : null}
+            // Le detail « prochaine 19:30 » a saute : la carte juste au-dessus donne
+            // la meme heure en gros, avec l'activite et le lieu en plus.
+            detail={null}
             onPress={() => router.push('/(tabs)/reserver')}
           />
           <LigneDirecte
@@ -408,7 +424,7 @@ export default function CoachHome() {
       {clients && clients.length >= 5 ? <SearchBox value={recherche} onChangeText={setRecherche} placeholder="Rechercher un client" /> : null}
       {/* Le bouton dit COMBIEN il deplie, pas « voir plus » : « Voir mes 13 clients »
           repond a la question avant qu'on ait a appuyer pour la poser. */}
-      {auRepos && clients && attendent.length > 0 ? (
+      {auRepos && clients && clients.length > 0 ? (
         <Button
           title={toutLeMonde ? 'Replier la liste' : `Voir mes ${clients.length} clients`}
           variant="ghost"
@@ -430,6 +446,15 @@ export default function CoachHome() {
             title="Aucun client pour l'instant"
             text="Invite ton premier client : il reçoit un email avec son accès, et son espace s'ouvre ici."
           />
+        ) : visibles.length === 0 && replie ? (
+          // La liste REPLIEE et vide n'est pas une recherche infructueuse : elle veut
+          // dire que personne n'attend rien. Le message « enleve le filtre ou change ta
+          // recherche » s'affichait la, alors qu'il n'y avait ni filtre ni recherche —
+          // il donnait a un ecran parfaitement normal l'air d'etre casse. Vu a l'ecran
+          // le 15.12.
+          <Card>
+            <Body muted>Rien ne demande ton attention. Le bouton au-dessus ouvre la liste complète.</Body>
+          </Card>
         ) : visibles.length === 0 ? (
           <EmptyState title="Personne ici" text="Aucun client ne correspond. Enlève le filtre ou change ta recherche." />
         ) : (
