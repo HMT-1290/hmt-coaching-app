@@ -5,16 +5,27 @@ Ce fichier n'est **pas** du code déployable. C'est un morceau à coller dans la
 contient des ajustements absents de `supabase/functions/push/index.ts`. Déployer le fichier
 local par-dessus la version en ligne les effacerait sans que rien ne le signale.
 
-## L'ordre à respecter
+## La route la plus sûre : le tableau de bord, sans CLI
+
+Le CLI demande un `supabase login` qui a résisté à trois tentatives le 15.12. Il n'est de
+toute façon pas le meilleur chemin ici : le tableau de bord ouvre **la version réellement
+déployée**, celle qui fait autorité. Il n'y a donc aucun risque d'écraser quoi que ce soit.
+
+1. https://supabase.com/dashboard/project/mspohtleqhhgfscosobf/functions
+2. Ouvrir `push`, puis l'éditeur de code.
+3. Coller les deux morceaux ci-dessous aux endroits indiqués.
+4. Déployer depuis la même page.
+
+## Ou par le CLI, si le login finit par passer
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
-supabase login                      # Eric, dans son propre terminal
+npx supabase login                  # Eric, dans son propre terminal
 npx supabase functions download push --project-ref mspohtleqhhgfscosobf
 ```
 
-Puis coller les deux morceaux ci-dessous **dans le fichier téléchargé**, et seulement
-ensuite redéployer.
+Puis coller les deux morceaux **dans le fichier téléchargé**, et seulement ensuite
+redéployer. Jamais déployer `supabase/functions/push/index.ts` du dépôt tel quel.
 
 ## Pourquoi ces deux types
 
