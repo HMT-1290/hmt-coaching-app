@@ -1514,8 +1514,16 @@ export const EN: Record<string, string> = {
   'tu y es': "you're there",
   'au-dessus': 'above',
   'en dessous': 'below',
-  'Un seul bilan pour l’instant : la variation apparaîtra au prochain.': 'Only one assessment so far: the change will show at the next one.',
-  'Chaque barre montre ce qui a changé depuis le bilan précédent.': 'Each bar shows what changed since the previous assessment.',
+  'Un seul bilan pour l’instant : la courbe apparaîtra au prochain.': 'Only one assessment so far: the curve will show at the next one.',
+  'Chaque aplat montre toute la période ; le chiffre en haut à droite, le dernier bilan.': 'Each shaded area covers the whole period; the figure top right is the latest assessment.',
+  'Depuis le dernier bilan': 'Since the last assessment',
+  // Les quatre libelles de la bande d'ecarts, en minuscules : ce sont des legendes sous
+  // des barres, pas des titres. Volontairement courts, ils doivent tenir dans un quart
+  // de 375 px.
+  poids: 'weight',
+  muscle: 'muscle',
+  graisse: 'fat',
+  eau: 'water',
 };
 
 /** Chaînes dynamiques : motif français → remplacement anglais. */

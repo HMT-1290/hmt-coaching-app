@@ -198,7 +198,7 @@ async function onBooking(bookingId: string, event: string) {
     const name = prof?.full_name ?? prof?.email ?? "Un client";
     const { data: coaches } = await admin.from("profiles").select("id").eq("role", "coach");
     return await sendTo((coaches ?? []).map((c) => c.id), {
-      title: event === "new" ? "Nouvelle demande de réservation" : "Réservation annulée",
+      title: event === "new" ? (b.status === "confirmed" ? "Nouvelle réservation ✅" : "Nouvelle demande de réservation") : "Réservation annulée",
       body: name + " · " + slotText(slot.starts_at, slot.location, false),
       url: "/reserver",
       tag: "booking-" + bookingId,
@@ -289,6 +289,105 @@ async function onWaitlist(bookingId: string) {
   });
 }
 
+/**
+ * Rappel du soir : « note ce que tu as bu ». Part avant 20:00 heure de Geneve.
+ *
+ * N'ECRIT QU'A CEUX QUI N'ONT RIEN NOTE. Un rappel envoye a quelqu'un qui a deja saisi
+ * ses 2,5 L n'est pas neutre : c'est ce qui apprend aux gens a ignorer les notifications
+ * de l'app, et apres ca les vraies passent aussi a la trappe.
+ */
+async function water() {
+  const { iso } = zurichToday();
+  const { data: clients } = await admin.from("profiles").select("id").eq("role", "client");
+  const { data: logs } = await admin.from("daily_logs").select("client_id, water_ml").eq("day", iso);
+  const faits = new Set((logs ?? []).filter((l) => (l.water_ml ?? 0) > 0).map((l) => l.client_id));
+  let sent = 0;
+  for (const c of clients ?? []) {
+    if (faits.has(c.id)) continue;
+    const en = (await langOf(c.id)) === "en";
+    sent += await sendTo([c.id], {
+      // Le message ENCOURAGE et rappelle la cible, il ne reclame pas une saisie : Eric
+      // veut que ses clients boivent, pas qu'ils remplissent un formulaire.
+      title: en ? "Your water today 💧" : "Ton eau aujourd'hui 💧",
+      body: en
+        ? "Aiming for 2.5 L — where are you at? Log today's water."
+        : "Objectif 2,5 L : tu en es où ? Note ce que tu as bu aujourd'hui.",
+      url: "/",
+      tag: "eau-" + iso,
+    });
+  }
+  return { sent, cibles: (clients?.length ?? 0) - faits.size };
+}
+
+/**
+ * Rappel du matin : « note ta nuit ». Part avant midi heure de Geneve.
+ *
+ * Le jour vise est AUJOURD'HUI, pas hier : DailyTracker ecrit la nuit dans la ligne du
+ * jour ou l'on se reveille. Viser la veille enverrait le rappel pour une nuit deja
+ * notee, et laisserait celle de cette nuit sans rappel.
+ */
+async function sleep() {
+  const { iso } = zurichToday();
+  const { data: clients } = await admin.from("profiles").select("id").eq("role", "client");
+  const { data: logs } = await admin.from("daily_logs").select("client_id, sleep_hours").eq("day", iso);
+  const faits = new Set((logs ?? []).filter((l) => l.sleep_hours != null).map((l) => l.client_id));
+  let sent = 0;
+  for (const c of clients ?? []) {
+    if (faits.has(c.id)) continue;
+    const en = (await langOf(c.id)) === "en";
+    sent += await sendTo([c.id], {
+      // 7 h minimum : la consigne d'Eric. Elle est DANS le message, parce qu'un rappel
+      // qui dit seulement « note ta nuit » ne change aucune nuit. Le meme seuil est
+      // mesure dans sa vue coach (components/Habitudes.tsx).
+      title: en ? "How did you sleep? 😴" : "Ta nuit, c'était comment ? 😴",
+      body: en
+        ? "Aim for 7 hours minimum. Log your hours and how you slept."
+        : "Vise 7 h minimum. Note tes heures et la qualité de ta nuit.",
+      url: "/",
+      tag: "sommeil-" + iso,
+    });
+  }
+  return { sent, cibles: (clients?.length ?? 0) - faits.size };
+}
+
+/**
+ * Un cours collectif annule faute d'inscrits. Le client est prevenu dans SA langue, et le
+ * message dit explicitement que la seance lui est rendue : sans cette phrase, le premier
+ * reflexe est de croire qu'on a perdu une seance, et le second d'ecrire a Eric.
+ */
+async function onSlotCancelled(bookingId: string) {
+  const { data: b } = await admin
+    .from("bookings")
+    .select("client_id, slots(starts_at, location)")
+    .eq("id", bookingId)
+    .single();
+  if (!b) return 0;
+  const slot = (b as unknown as { slots: { starts_at: string; location: string } }).slots;
+  const en = (await langOf(b.client_id)) === "en";
+  return await sendTo([b.client_id], {
+    title: en ? "Class cancelled" : "Cours annulé",
+    body:
+      slotText(slot.starts_at, slot.location, en) +
+      (en
+        ? " — not enough people. Your session has been credited back."
+        : " — pas assez d'inscrits. Ta séance t'est rendue."),
+    url: "/reserver",
+    tag: "slot-cancelled-" + bookingId,
+  });
+}
+
+/** Le recapitulatif pour Eric : combien de cours la regle vient d'annuler. */
+async function onAutoCancelReport(count: number) {
+  if (!count) return 0;
+  const { data: coaches } = await admin.from("profiles").select("id").eq("role", "coach");
+  return await sendTo((coaches ?? []).map((c) => c.id), {
+    title: count > 1 ? `${count} cours annulés` : "1 cours annulé",
+    body: "Moins de 4 inscrits à 12 h du début. Les clients sont prévenus et remboursés.",
+    url: "/reserver",
+    tag: "auto-cancel",
+  });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const body = await req.json().catch(() => ({}));
@@ -300,13 +399,20 @@ Deno.serve(async (req) => {
   }
 
   // Appels internes (déclencheur base de données / planification)
-  if (type === "message" || type === "daily" || type === "booking" || type === "eve" || type === "waitlist") {
+  if (
+    type === "message" || type === "daily" || type === "booking" || type === "eve" || type === "waitlist" ||
+    type === "water" || type === "sleep" || type === "slot_cancelled" || type === "auto_cancel_report"
+  ) {
     const k = await secret("internal_key");
     if (!k || req.headers.get("x-hmt-secret") !== k) return json({ error: "forbidden" }, 403);
     if (type === "message") return json({ sent: await onMessage(String(body.message_id)) });
     if (type === "booking") return json({ sent: await onBooking(String(body.booking_id), String(body.event)) });
     if (type === "eve") return json(await eve());
     if (type === "waitlist") return json({ sent: await onWaitlist(String(body.booking_id)) });
+    if (type === "water") return json(await water());
+    if (type === "sleep") return json(await sleep());
+    if (type === "slot_cancelled") return json({ sent: await onSlotCancelled(String(body.booking_id)) });
+    if (type === "auto_cancel_report") return json({ sent: await onAutoCancelReport(Number(body.count)) });
     return json(await daily());
   }
 

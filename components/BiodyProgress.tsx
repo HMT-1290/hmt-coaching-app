@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { dl, t, Text } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
 import { colors, fonts, typo } from '../lib/theme';
-import { DeltaChart } from './DeltaChart';
+import { AreaChart, DeltaStrip } from './AreaChart';
 import { Body, Card, Label, ProgressBar } from './ui';
 
 export type Metric = {
@@ -80,6 +80,18 @@ export function BiodyProgress({
   const pct = start != null && target != null && current != null && start !== target ? ((start - current) / (start - target)) * 100 : null;
   const d = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString(dl());
 
+  /** L'ecart du dernier bilan pour les quatre mesures de tete. `avant` n'existe pas tant
+   *  qu'il n'y a qu'un seul bilan : la bande ne s'affiche alors pas du tout. */
+  const avant = rows.length > 1 ? rows[rows.length - 2] : null;
+  const delta = (k: keyof Metric) =>
+    avant != null && last[k] != null && avant[k] != null ? Number(last[k]) - Number(avant[k]) : null;
+  const ecartsRecents: { label: string; delta: number | null; unit: string; bon?: 'up' | 'down' }[] = [
+    { label: 'poids', delta: delta('weight_kg'), unit: 'kg' },
+    { label: 'muscle', delta: delta('muscle_kg'), unit: 'kg', bon: 'up' },
+    { label: 'graisse', delta: delta('fat_pct'), unit: '%', bon: 'down' },
+    { label: 'eau', delta: delta('water_l'), unit: 'L', bon: 'up' },
+  ];
+
   return (
     <>
       <Card>
@@ -120,7 +132,7 @@ export function BiodyProgress({
         <Label>Poids</Label>
         {/* Le poids n'a PAS de sens « bon » : perdre est un progres pour un client,
             une regression pour un autre. Les barres restent donc oranges, neutres. */}
-        <DeltaChart points={weight} unit="kg" label="Poids" reference={target} />
+        <AreaChart points={weight} unit="kg" label="Poids" reference={target} />
         {pct != null ? (
           <View style={{ gap: 6 }}>
             <ProgressBar pct={pct} />
@@ -130,13 +142,31 @@ export function BiodyProgress({
       </Card>
       <Card>
         <Label>Composition corporelle · Bilan Biody</Label>
-        <DeltaChart points={series(rows, 'muscle_kg')} unit="kg" label="Masse musculaire" reference={last.muscle_ref_kg} bon="up" />
-        <DeltaChart points={series(rows, 'fat_pct')} unit="%" label="Masse grasse" reference={last.fat_ref_pct} bon="down" />
-        <DeltaChart points={series(rows, 'fat_kg')} unit="kg" label="Masse grasse (kg)" bon="down" />
-        <DeltaChart points={series(rows, 'fat_free_kg')} unit="kg" label="Masse maigre" bon="up" />
-        <DeltaChart points={series(rows, 'water_l')} unit="L" label="Hydratation (eau totale)" bon="up" />
-        <Body muted>{`${t('Dernier bilan le')} ${d(last.measured_on)}. ${t('Chaque barre montre ce qui a changé depuis le bilan précédent.')}`}</Body>
+        <AreaChart points={series(rows, 'muscle_kg')} unit="kg" label="Masse musculaire" reference={last.muscle_ref_kg} bon="up" />
+        <AreaChart points={series(rows, 'fat_pct')} unit="%" label="Masse grasse" reference={last.fat_ref_pct} bon="down" />
+        <AreaChart points={series(rows, 'fat_kg')} unit="kg" label="Masse grasse (kg)" bon="down" />
+        <AreaChart points={series(rows, 'fat_free_kg')} unit="kg" label="Masse maigre" bon="up" />
+        <AreaChart points={series(rows, 'water_l')} unit="L" label="Hydratation (eau totale)" bon="up" />
+        {/* L'IMC et le metabolisme de base etaient deja dans le tableau premier/dernier,
+            mais n'avaient aucune courbe. Ajoutes le 15.12 a la demande d'Eric : « toutes
+            les donnees Body Manager ». L'ossature et l'impedancemetrie que montre son
+            logiciel n'existent PAS dans `body_metrics`, elles ne peuvent pas etre tracees. */}
+        <AreaChart points={series(rows, 'bmi')} unit="" label="IMC" />
+        {/* Le metabolisme reste NEUTRE, comme le poids et l'IMC. Vu a l'ecran le 15.12 :
+            marque bon="up", il passait en ambre chez Celine parce qu'il etait descendu de
+            1522 a 1499 kcal. Or il suit la masse : chez quelqu'un qui perd du gras il
+            baisse mecaniquement, et ce n'est pas une mauvaise nouvelle. L'app ne connait
+            pas l'objectif, elle n'a donc pas a juger ce chiffre. */}
+        <AreaChart points={series(rows, 'bmr_kcal')} unit="kcal" label="Métabolisme de base" decimales={0} />
+        <Body muted>{`${t('Dernier bilan le')} ${d(last.measured_on)}. ${t('Chaque aplat montre toute la période ; le chiffre en haut à droite, le dernier bilan.')}`}</Body>
       </Card>
+
+      {rows.length > 1 ? (
+        <Card>
+          <Label>Depuis le dernier bilan</Label>
+          <DeltaStrip items={ecartsRecents} />
+        </Card>
+      ) : null}
     </>
   );
 }
