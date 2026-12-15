@@ -1500,10 +1500,22 @@ export const EN: Record<string, string> = {
   Bibliothèque: 'Library',
   exercices: 'exercises',
   'Aucun programme actif': 'No active programme',
+  'Cette action n’est pas encore installée dans la base. Exécute supabase/coach_inscriptions.sql dans l’éditeur SQL Supabase.': 'This action isn’t installed in the database yet. Run supabase/coach_inscriptions.sql in the Supabase SQL editor.',
+  'Habitudes quotidiennes': 'Daily habits',
+  'Cette semaine': 'This week',
+  'Ce mois': 'This month',
+  'jours saisis': 'days logged',
+  'eau / jour': 'water / day',
+  'à 2,5 L': 'at 2.5 L',
+  'sommeil': 'sleep',
+  "Aucun client pour l'instant.": "No clients yet.",
+  'Rien ne demande ton attention. Le bouton au-dessus ouvre la liste complète.': 'Nothing needs you right now. The button above opens the full list.',
+  'Un jour sans saisie compte comme zéro litre, d’où la colonne « jours saisis ». Le sommeil ne compte que les nuits notées : vert à partir de 7 h, la consigne donnée aux clients.': 'A day with no entry counts as zero litres, hence the “days logged” column. Sleep only counts the nights that were logged: green from 7 h, the target given to clients.',
 };
 
 /** Chaînes dynamiques : motif français → remplacement anglais. */
 export const EN_PATTERNS: [RegExp, string][] = [
+  [/^qualit\u00e9 ([\d.]+)\/5$/, 'quality $1/5'],
   [/^Dupliquer vers (.+)$/, 'Duplicate to $1'],
   [/^(\d+) mesures? lues? — relis avant d’enregistrer$/, '$1 measure(s) read — review before saving'],
   [/^Enregistrer (\d+) mesures?$/, 'Save $1 measure(s)'],

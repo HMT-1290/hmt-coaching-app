@@ -124,6 +124,23 @@ export default function CoachAgenda() {
   }
 
   /**
+   * Traduit une erreur de RPC en phrase utile.
+   *
+   * POURQUOI CE CAS A PART. Le 15.12 Eric a signale qu'inscrire un client « ne marchait
+   * pas ». Le bouton etait parfait : il appelait `coach_book_slot`, qui N'EXISTAIT PAS en
+   * base — le fichier `supabase/coach_inscriptions.sql` n'avait jamais ete execute.
+   * PostgREST repond PGRST202, le code ne reconnaissait pas ce cas, et affichait
+   * « Action impossible. Réessaie. » — c'est-a-dire : reessaie ce qui ne pourra jamais
+   * marcher. Ca lui a coute un rapport de bug pour une cause qui tenait en une ligne.
+   * Une fonction manquante n'est pas un echec passager, et le message doit le dire.
+   */
+  function erreurRpc(error: { code?: string; message?: string } | null, defaut?: string) {
+    if (error?.code === 'PGRST202' || /schema cache|does not exist/i.test(error?.message ?? ''))
+      return t('Cette action n’est pas encore installée dans la base. Exécute supabase/coach_inscriptions.sql dans l’éditeur SQL Supabase.');
+    return defaut ?? t('Action impossible. Réessaie.');
+  }
+
+  /**
    * Inscrit un client a sa place. La RPC `coach_book_slot` refuse si sa carte ne couvre
    * pas cette activite : Eric a choisi de debiter comme une reservation normale, donc une
    * inscription sans credit n'existe pas.
@@ -143,7 +160,7 @@ export default function CoachAgenda() {
     const code = Object.keys(raisons).find((k) => error?.message?.includes(k));
     setMsg(
       error
-        ? { kind: 'error', text: code ? raisons[code] : t('Action impossible. Réessaie.') }
+        ? { kind: 'error', text: code ? raisons[code] : erreurRpc(error) }
         : { kind: 'ok', text: t('Client inscrit. Une séance a été décomptée de sa carte et il est prévenu.') },
     );
     load();
@@ -155,9 +172,11 @@ export default function CoachAgenda() {
     const { error } = await supabase.rpc('coach_cancel_booking', { p_booking: b.id, p_refund: rendre, p_notify: prevenir });
     setBusy(null);
     setConfirmOut(null);
+    // Meme fichier SQL manquant que `coach_book_slot` : ce bouton-la est casse pour
+    // exactement la meme raison, Eric ne l'avait simplement pas encore essaye.
     setMsg(
       error
-        ? { kind: 'error', text: t('Action impossible. Réessaie.') }
+        ? { kind: 'error', text: erreurRpc(error) }
         : { kind: 'ok', text: rendre ? t('Client retiré, sa séance lui est rendue.') : t('Client retiré, sa séance n’est pas rendue.') },
     );
     load();
