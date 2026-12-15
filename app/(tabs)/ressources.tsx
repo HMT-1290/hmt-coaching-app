@@ -3,7 +3,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { ResourceEditor } from '../../components/ResourceEditor';
-import { Badge, Body, Button, Card, Chip, Label, Row, Screen, SearchBox, SectionHead, Skeleton, Title } from '../../components/ui';
+import { Badge, Body, Button, Card, Chip, Label, Row, Screen, SearchBox, SectionHead, Skeleton, Title, couleurIndex } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { HexBadge } from '../../components/Relief';
 import { Text, t, useLang } from '../../lib/i18n';
@@ -119,7 +119,7 @@ function RessourcesInner() {
         <Row style={{ gap: 6 }}>
           <Chip label="Tout" active={!cat} onPress={() => setCat(null)} />
           {cats.map((c) => (
-            <Chip key={c} label={c} active={cat === c} onPress={() => setCat(c)} />
+            <Chip key={c} label={c} active={cat === c} teinte={couleurIndex(cats.indexOf(c))} onPress={() => setCat(c)} />
           ))}
         </Row>
       ) : null}
@@ -135,9 +135,17 @@ function RessourcesInner() {
           {/* La catégorie regroupe des cartes : c'est un titre de section, pas le petit
               libellé en capitales qui nomme un bloc à l'intérieur d'une carte. */}
           {!cat && (i === 0 || shown[i - 1].category !== r.category) ? (
-            <Text accessibilityRole="header" style={{ fontFamily: fonts.head, color: colors.text, ...typo.h3, paddingTop: i === 0 ? 0 : space.lg }}>
-              {r.category}
-            </Text>
+            // Le point reprend la teinte de la pastille de la meme categorie, en haut
+            // de l'ecran. Sans lui, colorer les pastilles n'aurait servi qu'a les
+            // distinguer entre elles ; avec lui, la pastille dit aussi OU on atterrit.
+            // Le titre reste blanc : six titres de couleur auraient fait une page
+            // d'arc-en-ciel la ou on veut juste savoir ou commence chaque section.
+            <Row style={{ gap: space.sm, paddingTop: i === 0 ? 0 : space.lg }}>
+              <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: couleurIndex(cats.indexOf(r.category)) }} />
+              <Text accessibilityRole="header" style={{ flex: 1, fontFamily: fonts.head, color: colors.text, ...typo.h3 }}>
+                {r.category}
+              </Text>
+            </Row>
           ) : null}
           <Pressable accessibilityRole="link" onPress={() => router.push(`/ressource/${r.id}`)} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
             <Card>
@@ -153,8 +161,12 @@ function RessourcesInner() {
                         l'hexagone, ici, veut dire « ca se paie ». */}
                     {isPaid(r) && !coach && access.get(r.id) === 'granted' ? <Badge label="Débloqué" kind="ok" /> : null}
                     {isPaid(r) && !coach && access.get(r.id) === 'requested' ? <Badge label="Paiement en vérification" kind="warn" /> : null}
-                    {coach && !r.published ? <Badge label="Brouillon" /> : null}
-                    {coach && r.lang !== 'all' ? <Badge label={r.lang.toUpperCase()} /> : null}
+                    {/* Meme regle que sur la liste des clients : ambre quand quelque
+                        chose attend un geste DE TA part — une fiche en brouillon n'est
+                        vue par personne tant que tu ne l'as pas publiee — et bleu quand
+                        c'est une information dont il n'y a rien a faire. */}
+                    {coach && !r.published ? <Badge label="Brouillon" kind="warn" /> : null}
+                    {coach && r.lang !== 'all' ? <Badge label={r.lang.toUpperCase()} kind="info" /> : null}
                   </Row>
                 </View>
                 {isPaid(r) && (coach || !access.get(r.id)) ? (

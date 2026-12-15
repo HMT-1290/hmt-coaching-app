@@ -153,7 +153,32 @@ export function Card({
  *      parce qu'il tombait a 8,9 du bleu d'information — un avatar s'y serait lu comme
  *      un badge. Remplace par #60A5FA, a 20,9.
  */
-const AVATARS = ['#A78BFA', '#5EC9D8', '#60A5FA', '#F0A6C8', '#9FD17A', '#E8B36B'] as const;
+/**
+ * Les six teintes d'identite de l'app. Elles ne disent AUCUN etat : elles distinguent des
+ * choses qui sont toutes au meme niveau — un client d'un autre client, une categorie de
+ * fiches d'une autre. C'est pour ca qu'elles vivent a part des couleurs d'etat, et c'est
+ * pour ca qu'elles ont ete mesurees CONTRE elles : ecart minimum de 20,6 en deltaE, pour
+ * qu'une pastille d'identite ne se lise jamais comme un badge d'etat.
+ *
+ * Mesures (le detail est dans `couleurAvatar` juste en dessous) :
+ *   sur le fond de pastille #0A1420       6,81:1 au pire
+ *   sur la carte relevee #121B2A           6,35:1 au pire — le pire cas de la charte
+ *   sur leur propre teinte a 14 %          5,52:1 au pire
+ */
+/**
+ * L'ORDRE compte autant que les couleurs, parce que les teintes sont distribuees par
+ * position : deux elements qui se suivent prennent deux entrees qui se suivent. L'ordre
+ * est donc celui qui MAXIMISE l'ecart entre voisines, en tournant en rond (avec six
+ * teintes et sept elements, le septieme revient sur la premiere). Les 720 ordres
+ * possibles ont ete compares : celui-ci donne 59,6 d'ecart minimum entre voisines,
+ * contre 43,0 pour l'ordre par hasard d'ou il est parti. Ne pas reordonner a la main.
+ */
+export const PALETTE = ['#A78BFA', '#5EC9D8', '#F0A6C8', '#9FD17A', '#60A5FA', '#E8B36B'] as const;
+
+/** La teinte d'un element d'apres sa POSITION dans sa liste. Voir `couleurAvatar`. */
+export const couleurIndex = (i: number) => PALETTE[((i % PALETTE.length) + PALETTE.length) % PALETTE.length];
+
+const AVATARS = PALETTE;
 /**
  * La couleur vient de la POSITION dans la liste, pas d'un hachage du nom, et c'est un
  * choix mesure plutot qu'une facilite.
@@ -641,7 +666,7 @@ export function DateField({ label, value, onChange, mode = 'date', min, max }: {
   );
 }
 
-export function Chip({ label, active, onPress }: { label: string; active?: boolean; onPress: () => void }) {
+export function Chip({ label, active, onPress, teinte }: { label: string; active?: boolean; onPress: () => void; teinte?: string }) {
   const { hovered, hoverProps } = useHover();
   return (
     <Pressable
@@ -656,12 +681,18 @@ export function Chip({ label, active, onPress }: { label: string; active?: boole
         styles.chip,
         { flexShrink: 1, maxWidth: '100%', overflow: 'hidden' },
         active ? styles.chipOn : styles.chipOff,
+        // Une pastille INACTIVE peut porter sa propre teinte : c'est ce qui distingue
+        // les categories de fiches les unes des autres, la ou elles etaient six gris
+        // identiques. L'ACTIVE reste orange quoi qu'il arrive — dans toute l'app
+        // l'orange veut dire « c'est celui-ci qui est choisi », et une pastille active
+        // violette casserait cette lecture partout ailleurs.
+        !active && teinte ? { backgroundColor: `${teinte}24`, borderColor: `${teinte}8C` } : null,
         active && shadow.glowSmall,
         !active && hovered && { backgroundColor: colors.hover },
       ]}
     >
       {active ? <Sheen radius={radius.pill} /> : null}
-      <Text numberOfLines={1} style={[styles.chipText, { color: active ? colors.onAccent : colors.text }]}>{label}</Text>
+      <Text numberOfLines={1} style={[styles.chipText, { color: active ? colors.onAccent : teinte ?? colors.text }]}>{label}</Text>
     </Pressable>
   );
 }
