@@ -274,13 +274,14 @@ export function BackLink({ label, onPress }: { label: string; onPress: () => voi
  * sur une teinte à 14 % — assez pour que l'état se repère sans lecture, assez peu pour que
  * le contraste du texte tienne (5,7:1 au plus serré).
  */
-export function Badge({ label, kind = 'neutral' }: { label: string; kind?: 'neutral' | 'ok' | 'warn' | 'error' | 'accent' }) {
+export function Badge({ label, kind = 'neutral' }: { label: string; kind?: 'neutral' | 'ok' | 'warn' | 'error' | 'accent' | 'info' }) {
   const map = {
     neutral: [colors.muted, colors.tintNeutral, colors.lineSoft],
     ok: [colors.success, colors.successTint, colors.successLine],
     warn: [colors.warning, colors.warningTint, colors.warningLine],
     error: [colors.danger, colors.dangerTint, colors.dangerLine],
     accent: [colors.accent, colors.accentTint, colors.accentLine],
+    info: [colors.info, colors.infoTint, colors.infoLine],
   } as const;
   const [fg, bg, bord] = map[kind];
   // Un badge d'etat devient un APLAT PLEIN de sa couleur, a texte noir. Trois raisons,
@@ -312,6 +313,13 @@ export function Badge({ label, kind = 'neutral' }: { label: string; kind?: 'neut
   // choix d'Eric du 15.12 : l'orange reste le seul badge qui pese.
   const plein = kind === 'accent';
   const cercle = kind !== 'neutral' && kind !== 'accent';
+  // Le point marque un ETAT, pas une couleur. « info » sert a porter un LIEU ou un mode
+  // de coaching : rien n'y est en attente, personne n'a rien a y faire, donc pas de point.
+  // Ce n'est pas qu'une question de sens : les quinze pixels du point et de son ecart
+  // sont exactement ce qui manquait pour que deux pastilles de lieu tiennent sur la
+  // meme ligne d'une fiche client a 375 px. La rangee y fait 193 px ; avec le point,
+  // deux pastilles en demandaient 211 et la seconde tombait a la ligne.
+  const pointEtat = plein || (cercle && kind !== 'info');
   return (
     <View
       style={[
@@ -340,7 +348,7 @@ export function Badge({ label, kind = 'neutral' }: { label: string; kind?: 'neut
           forme et pas seulement en couleur. Un daltonien distingue « plein » de « vide »
           là où il ne distingue pas le rouge du vert. Le neutre n'en a pas : il ne dit
           aucun état, et un point gris ferait croire le contraire. */}
-      {plein || cercle ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: plein ? 'rgba(0,0,0,0.45)' : fg }} /> : null}
+      {pointEtat ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: plein ? 'rgba(0,0,0,0.45)' : fg }} /> : null}
       <Text style={[styles.badgeText, { color: plein ? colors.onAccent : cercle ? fg : colors.text }]} numberOfLines={1}>
         {t(label)}
       </Text>

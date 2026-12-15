@@ -82,9 +82,16 @@ function LigneDirecte({ n, label, detail, onPress }: { n: number; label: string;
         backgroundColor: pressed ? colors.hover : 'transparent',
       })}
     >
+      {/* Le chiffre, le libelle ET le detail se partageaient UNE rangee. A 375 px il
+          restait une colonne d'environ 150 px au libelle, et « seances encore a venir
+          aujourd'hui » s'y repliait sur quatre lignes pendant que « prochaine 16:00 »
+          tenait au large a cote. Meme faute que sur la carte de creneau de l'agenda,
+          meme correction : le detail descend SOUS le libelle, qui reprend la largeur. */}
       <Text style={{ fontFamily: fonts.head, color: colors.accent, ...typo.h2, minWidth: 36, textAlign: 'right' }}>{String(n)}</Text>
-      <Text style={{ flex: 1, fontFamily: fonts.body, color: colors.text, ...typo.caption }}>{t(label)}</Text>
-      {detail ? <Text style={{ fontFamily: fonts.bodyBold, color: colors.muted, ...typo.caption }}>{detail}</Text> : null}
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ fontFamily: fonts.body, color: colors.text, ...typo.caption }}>{t(label)}</Text>
+        {detail ? <Text style={{ fontFamily: fonts.bodyBold, color: colors.muted, ...typo.caption }}>{detail}</Text> : null}
+      </View>
       <Text style={{ color: colors.muted, fontSize: 20 }}>›</Text>
     </Pressable>
   );
@@ -388,7 +395,11 @@ export default function CoachHome() {
                     client. Il reste sur la fiche du client, où il sert vraiment. */}
                 <Text style={{ fontFamily: fonts.head, color: colors.text, ...typo.h3 }}>{c.full_name ?? c.email}</Text>
                 {!apercuPret ? (
-                  <Text style={{ fontFamily: fonts.body, color: colors.muted, ...typo.caption }}>{c.email}</Text>
+                  // Cette ligne de repli ne devrait pas exister : elle n'est la que tant
+                  // que la vue clients_overview n'est pas creee en base. Une adresse
+                  // longue se coupait en plein milieu d'un mot et mangeait deux lignes,
+                  // d'ou la troncature a une seule ligne.
+                  <Text numberOfLines={1} style={{ fontFamily: fonts.body, color: colors.muted, ...typo.caption }}>{c.email}</Text>
                 ) : (
                   <>
                     {/* « Pas de programme actif » etait en ORANGE, au motif qu'il attend un
@@ -419,8 +430,12 @@ export default function CoachHome() {
                         <Badge label="Anamnèse en attente" />
                       )
                     ) : null}
+                    {/* Le lieu et le mode ne sont pas un etat : personne n'a rien a y
+                        faire. Ils prennent donc le bleu d'INFORMATION des maquettes du
+                        15.12, qui les separe des deux badges au-dessus sans leur donner
+                        le poids d'une action en attente. */}
                     {MODES.filter((m) => (c.coaching_modes ?? []).includes(m.key)).map((m) => (
-                      <Badge key={m.key} label={m.short} />
+                      <Badge key={m.key} label={m.short} kind="info" />
                     ))}
                   </Row>
                 ) : null}
