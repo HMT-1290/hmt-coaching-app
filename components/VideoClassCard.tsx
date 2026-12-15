@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Linking, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 import { Text, t } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
-import { colors, fonts } from '../lib/theme';
+import { colors, fonts, space, touch, typo } from '../lib/theme';
 import { Body, Button, Card, Chip, Field, Label, Notice, Row } from './ui';
+import { Icon } from './Icon';
 import { isWaCallLink } from './WhatsAppButton';
 
 type C = { id: string; full_name: string | null; email: string | null };
@@ -14,6 +15,7 @@ export function VideoClassCard({ clients, me, onlyClientId }: { clients: C[]; me
   const [note, setNote] = useState('');
   const [sel, setSel] = useState<Set<string>>(new Set(onlyClientId ? [onlyClientId] : []));
   const [busy, setBusy] = useState(false);
+  const [ouvert, setOuvert] = useState(false);
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
   function toggle(id: string) {
@@ -38,9 +40,32 @@ export function VideoClassCard({ clients, me, onlyClientId }: { clients: C[]; me
     setNote('');
   }
 
+  /**
+   * La carte est REPLIEE par defaut. Deplie, c'est un formulaire complet — explication,
+   * bouton WhatsApp, deux champs, parfois la liste des participants — et sur une fiche
+   * client il poussait le programme et les mesures hors de l'ecran alors qu'un appel
+   * video est l'exception, pas la routine. Replie, il tient en une ligne qui dit ce
+   * qu'il fait et ne coute rien a qui ne s'en sert pas aujourd'hui.
+   */
+  if (!ouvert)
+    return (
+      <Card>
+        <Pressable accessibilityRole="button" onPress={() => setOuvert(true)} style={{ minHeight: touch.min, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <Icon name="video" size={20} color={colors.muted} />
+          <Text style={{ flex: 1, fontFamily: fonts.bodyBold, color: colors.text, ...typo.caption }}>
+            {onlyClientId ? 'Appel vidéo' : 'Cours vidéo de groupe'}
+          </Text>
+          <Text style={{ color: colors.muted, fontSize: 20 }}>›</Text>
+        </Pressable>
+      </Card>
+    );
+
   return (
     <Card>
-      <Label>{onlyClientId ? 'Appel vidéo' : 'Cours vidéo de groupe'}</Label>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Label>{onlyClientId ? 'Appel vidéo' : 'Cours vidéo de groupe'}</Label>
+        <Button title="Fermer" variant="ghost" small onPress={() => setOuvert(false)} />
+      </Row>
       <Body muted>
         Dans WhatsApp : onglet Appels › « Créer un lien d’appel » › Vidéo, puis copie le lien. Colle-le ici : chaque client reçoit un bouton « Rejoindre le cours vidéo ».
       </Body>
