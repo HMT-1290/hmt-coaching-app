@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Score Mobilité — Health &amp; Mobility Training</title>
+<meta name="description" content="12 questions, 90 secondes, un score sur 100. Où en est vraiment votre mobilité ? Test gratuit, résultat immédiat, sans inscription.">
+<meta name="theme-color" content="#040B17">
+<link rel="icon" href="/favicon.ico">
+
+<!-- Partage : ce qui s'affiche quand le lien est collé en story ou en message -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Score Mobilité — où en est vraiment votre corps ?">
+<meta property="og:description" content="12 questions, 90 secondes, un score sur 100. Résultat immédiat, sans inscription.">
+<meta property="og:image" content="https://hmt-coaching.pages.dev/score/logo.png">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================================
+   Jetons repris de lib/theme.ts — l'app et cette page doivent se ressembler.
+   Fond bleu nuit, encre blanche, accent orange. Le logo reste bleu : c'est la
+   marque, elle ne se redessine pas depuis une feuille de style.
+
+   LA RÈGLE À NE JAMAIS ENFREINDRE : pas de texte blanc sur l'orange (2,94:1).
+   Le texte posé sur un aplat orange est NOIR (--on-accent), 7,15:1.
+   ========================================================================= */
+:root{
+  --bg:#040B17;
+  --surface:#0A1420;
+  --surface-raised:#121B2A;
+  --hover:#182236;
+  --text:#FFFFFF;
+  --muted:#8A94A6;
+  --line:#2A3545;
+  --line-soft:#1E2938;
+  --line-hi:rgba(255,255,255,.10);
+  --accent:#FF6600;
+  --accent-hover:#FF8124;
+  --on-accent:#000000;
+  --accent-tint:rgba(255,102,0,.16);
+  --accent-line:rgba(255,102,0,.38);
+  --success:#34D399;
+  --warning:#F0A33C;
+  --danger:#FF8A7A;
+  --info:#8AB6E8;
+  --r-card:22px;
+  --r-btn:18px;
+  --r-pill:999px;
+  --touch:48px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+html{-webkit-text-size-adjust:100%}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  /* Corps 18 px, interlignage 1,6, plancher 16 px. La cible a 55-70 ans. */
+  font-size:18px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  min-height:100dvh;
+  overflow-x:hidden;
+}
+
+/* Fleur de vie du logo, reprise en filigrane. Très basse opacité : c'est une
+   texture de fond, pas un motif. Elle ancre la page à la marque sans rien crier. */
+.veil{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='208' viewBox='0 0 240 208'><g fill='none' stroke='%23FF6600' stroke-width='1' opacity='0.5'><circle cx='120' cy='104' r='40'/><circle cx='80' cy='104' r='40'/><circle cx='160' cy='104' r='40'/><circle cx='100' cy='69' r='40'/><circle cx='140' cy='69' r='40'/><circle cx='100' cy='139' r='40'/><circle cx='140' cy='139' r='40'/><circle cx='60' cy='139' r='40'/><circle cx='180' cy='139' r='40'/><circle cx='60' cy='69' r='40'/><circle cx='180' cy='69' r='40'/><circle cx='20' cy='104' r='40'/><circle cx='220' cy='104' r='40'/><circle cx='120' cy='34' r='40'/><circle cx='120' cy='174' r='40'/></g></svg>");
+  background-size:360px 312px;
+  opacity:.055;
+  mask-image:radial-gradient(ellipse 120% 80% at 50% 0%,#000 0%,transparent 72%);
+  -webkit-mask-image:radial-gradient(ellipse 120% 80% at 50% 0%,#000 0%,transparent 72%);
+}
+
+.wrap{
+  position:relative;z-index:1;
+  max-width:620px;margin:0 auto;
+  padding:28px 20px calc(40px + env(safe-area-inset-bottom));
+  min-height:100vh;min-height:100dvh;
+  display:flex;flex-direction:column;
+}
+
+/* --- En-tête ------------------------------------------------------------ */
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.brand img{width:44px;height:44px;border-radius:50%;flex:none}
+.brand b{font-weight:600;font-size:16px;letter-spacing:.3px;line-height:1.25;display:block}
+.brand span{font-size:13px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;display:block}
+
+/* --- Carte -------------------------------------------------------------- */
+.card{
+  background:var(--surface);
+  border:1px solid var(--line-soft);
+  /* Filet de crête sur le bord HAUT uniquement : l'œil lit un volume éclairé
+     par le dessus. Jamais sur les quatre côtés, ce serait un contour. */
+  border-top-color:var(--line-hi);
+  border-radius:var(--r-card);
+  padding:26px 22px;
+}
+.card.raised{background:var(--surface-raised);border-color:var(--line)}
+
+/* --- Boutons ------------------------------------------------------------ */
+.btn{
+  display:flex;white-space:nowrap;align-items:center;justify-content:center;gap:10px;
+  width:100%;min-height:56px;padding:15px 22px;
+  border:none;border-radius:var(--r-btn);
+  font-family:inherit;font-size:17px;font-weight:600;letter-spacing:.2px;
+  cursor:pointer;text-decoration:none;text-align:center;
+  transition:background .15s ease,transform .08s ease,border-color .15s ease;
+}
+.btn:active{transform:scale(.985)}
+.btn-primary{
+  background:var(--accent);
+  color:var(--on-accent);   /* NOIR. Jamais blanc. */
+  box-shadow:0 6px 18px rgba(255,102,0,.38);
+}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-ghost{
+  background:transparent;color:var(--text);
+  border:1px solid var(--line);
+}
+.btn-ghost:hover{background:var(--hover);border-color:var(--accent-line)}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* --- Écran d'accueil ---------------------------------------------------- */
+#intro h1{font-size:34px;line-height:1.15;letter-spacing:-1px;font-weight:600;margin-bottom:16px}
+#intro h1 em{font-style:normal;color:var(--accent)}
+.lede{color:var(--muted);font-size:18px;margin-bottom:24px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.fact{
+  display:inline-flex;align-items:center;gap:7px;
+  background:rgba(255,255,255,.06);
+  border:1px solid var(--line-soft);
+  border-radius:var(--r-pill);
+  padding:8px 15px;font-size:16px;color:var(--text);
+}
+.fact svg{flex:none}
+.pillar-list{list-style:none;margin:22px 0 0;border-top:1px solid var(--line-soft);padding-top:18px}
+.pillar-list li{display:flex;gap:13px;align-items:flex-start;padding:9px 0;font-size:17px}
+.pillar-list .dot{
+  width:9px;height:9px;border-radius:50%;background:var(--accent);
+  flex:none;margin-top:10px;
+}
+.pillar-list b{font-weight:600}
+.pillar-list small{display:block;color:var(--muted);font-size:16px;line-height:1.45}
+
+/* --- Progression -------------------------------------------------------- */
+.prog-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.prog-step{font-size:16px;font-weight:600;letter-spacing:.5px;color:var(--accent)}
+.prog-pillar{font-size:16px;color:var(--muted)}
+.prog-rail{height:6px;background:var(--line-soft);border-radius:var(--r-pill);overflow:hidden;margin-bottom:28px}
+.prog-fill{height:100%;background:var(--accent);border-radius:var(--r-pill);width:0;transition:width .32s cubic-bezier(.4,0,.2,1)}
+
+/* --- Question ----------------------------------------------------------- */
+#qtext{font-size:25px;line-height:1.3;letter-spacing:-.4px;font-weight:600;margin-bottom:8px}
+#qhint{font-size:16px;color:var(--muted);margin-bottom:22px}
+.opts{display:flex;flex-direction:column;gap:11px}
+.opt{
+  display:flex;align-items:flex-start;gap:14px;width:100%;
+  min-height:var(--touch);
+  background:var(--surface-raised);
+  border:1px solid var(--line);
+  border-top-color:var(--line-hi);
+  border-radius:16px;
+  padding:16px 18px;
+  font-family:inherit;font-size:17px;line-height:1.45;color:var(--text);
+  text-align:left;cursor:pointer;
+  transition:border-color .14s ease,background .14s ease;
+}
+.opt:hover{background:var(--hover);border-color:var(--accent-line)}
+.opt .mark{
+  width:22px;height:22px;border-radius:50%;flex:none;margin-top:1px;
+  border:2px solid var(--line);
+  transition:border-color .14s ease,background .14s ease;
+}
+.opt.on{border-color:var(--accent);background:var(--accent-tint)}
+.opt.on .mark{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 4px var(--surface-raised)}
+.nav-back{
+  margin-top:20px;background:none;border:none;color:var(--muted);
+  font-family:inherit;font-size:16px;cursor:pointer;padding:12px 4px;
+  min-height:var(--touch);display:flex;align-items:center;gap:8px;
+}
+.nav-back:hover{color:var(--text)}
+.nav-back[hidden]{display:none}
+
+/* --- Résultat ----------------------------------------------------------- */
+.ring-box{display:flex;flex-direction:column;align-items:center;padding:6px 0 4px}
+.ring{position:relative;width:208px;height:208px}
+.ring svg{transform:rotate(-90deg);display:block}
+.ring-mid{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.ring-num{
+  font-size:62px;line-height:1;font-weight:600;letter-spacing:-2.5px;
+  font-variant-numeric:tabular-nums;color:var(--accent);
+}
+.ring-den{font-size:16px;color:var(--muted);margin-top:7px;letter-spacing:.5px}
+.verdict{text-align:center;margin:20px 0 0}
+.verdict h2{font-size:27px;line-height:1.2;letter-spacing:-.6px;font-weight:600;margin-bottom:10px}
+.verdict p{color:var(--muted);font-size:17px;line-height:1.55}
+
+.sec-label{
+  font-size:16px;font-weight:600;letter-spacing:.5px;color:var(--muted);
+  text-transform:uppercase;margin-bottom:14px;
+}
+.bar-row{margin-bottom:17px}
+.bar-row:last-child{margin-bottom:0}
+.bar-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:7px}
+.bar-top b{font-weight:400;font-size:17px}
+.bar-top span{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.bar-rail{height:9px;background:var(--line-soft);border-radius:var(--r-pill);overflow:hidden}
+.bar-fill{height:100%;border-radius:var(--r-pill);width:0;transition:width .85s cubic-bezier(.4,0,.2,1)}
+
+.advice{display:flex;gap:14px;align-items:flex-start;padding:15px 0;border-bottom:1px solid var(--line-soft)}
+.advice:last-child{border-bottom:none;padding-bottom:0}
+.advice:first-child{padding-top:0}
+.advice-n{
+  width:30px;height:30px;border-radius:50%;flex:none;
+  background:var(--accent-tint);border:1px solid var(--accent-line);
+  color:var(--accent);font-size:16px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;margin-top:1px;
+}
+.advice b{display:block;font-weight:600;font-size:17px;margin-bottom:3px}
+.advice p{color:var(--muted);font-size:16px;line-height:1.5}
+
+.cta-card{
+  background:var(--surface-raised);
+  border:1px solid var(--accent-line);
+  border-radius:var(--r-card);
+  padding:24px 22px;
+}
+.cta-card h3{font-size:22px;line-height:1.25;letter-spacing:-.4px;font-weight:600;margin-bottom:10px}
+.cta-card p{color:var(--muted);font-size:17px;margin-bottom:20px}
+
+.foot{
+  margin-top:26px;padding-top:20px;border-top:1px solid var(--line-soft);
+  color:var(--muted);font-size:16px;line-height:1.5;text-align:center;
+}
+.foot a{color:var(--accent);text-decoration:none}
+.foot a:hover{text-decoration:underline}
+.foot .legal{font-size:16px;margin-top:12px;display:block}
+
+.stack{display:flex;flex-direction:column;gap:12px}
+.gap{margin-top:16px}
+.gap-lg{margin-top:24px}
+
+.screen{display:none}
+.screen.live{display:block;animation:in .3s ease both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+@media (max-width:380px){
+  #intro h1{font-size:29px}
+  .ring{width:184px;height:184px}
+  .ring-num{font-size:54px}
+}
+</style>
+</head>
+<body>
+<div class="veil" aria-hidden="true"></div>
+
+<div class="wrap">
+
+  <header class="brand">
+    <img src="logo.png" alt="" width="44" height="44">
+    <span>
+      <b>Health &amp; Mobility Training</b>
+      <span>Score mobilité</span>
+    </span>
+  </header>
+
+  <!-- ===================== ÉCRAN 1 — ACCUEIL ===================== -->
+  <section id="intro" class="screen live">
+    <div class="card">
+      <h1>Votre corps a un âge.<br>Votre mobilité en a <em>un autre</em>.</h1>
+      <p class="lede">12 questions pour savoir où vous en êtes vraiment : ce qui tient, ce qui coince, et par quoi commencer.</p>
+
+      <div class="facts">
+        <span class="fact">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FF6600" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          90 secondes
+        </span>
+        <span class="fact">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FF6600" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          Résultat immédiat
+        </span>
+        <span class="fact">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FF6600" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          Aucune inscription
+        </span>
+      </div>
+
+      <button class="btn btn-primary" id="go">Commencer le test</button>
+
+      <ul class="pillar-list">
+        <li><span class="dot"></span><span><b>Colonne &amp; posture</b><small>Dos, nuque, position assise</small></span></li>
+        <li><span class="dot"></span><span><b>Amplitude</b><small>Épaules, hanches, chevilles</small></span></li>
+        <li><span class="dot"></span><span><b>Force &amp; équilibre</b><small>Se relever, tenir, monter</small></span></li>
+        <li><span class="dot"></span><span><b>Récupération</b><small>Sommeil, activité, douleurs</small></span></li>
+      </ul>
+    </div>
+
+    <p class="foot">
+      Eric Domi · Studio Nations &amp; Studio Versoix, Genève<br>
+      <span class="legal">Ce test est un repère d'entraînement, pas un diagnostic médical. En cas de douleur, consultez un professionnel de santé.</span>
+    </p>
+  </section>
+
+  <!-- ===================== ÉCRAN 2 — QUESTIONS ===================== -->
+  <section id="quiz" class="screen">
+    <div class="prog-head">
+      <span class="prog-step" id="pstep">Question 1 / 12</span>
+      <span class="prog-pillar" id="ppillar">Colonne &amp; posture</span>
+    </div>
+    <div class="prog-rail"><div class="prog-fill" id="pfill"></div></div>
+
+    <div class="card">
+      <h2 id="qtext"></h2>
+      <p id="qhint"></p>
+      <div class="opts" id="opts" role="group" aria-labelledby="qtext"></div>
+      <button class="nav-back" id="back" hidden>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        Question précédente
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================== ÉCRAN 3 — RÉSULTAT ===================== -->
+  <section id="result" class="screen">
+    <div class="card">
+      <div class="ring-box">
+        <div class="ring">
+          <svg width="208" height="208" viewBox="0 0 208 208" aria-hidden="true">
+            <circle cx="104" cy="104" r="90" fill="none" stroke="#1E2938" stroke-width="15"/>
+            <circle id="arc" cx="104" cy="104" r="90" fill="none" stroke="#FF6600"
+                    stroke-width="15" stroke-linecap="round"
+                    stroke-dasharray="565.5" stroke-dashoffset="565.5"
+                    style="transition:stroke-dashoffset 1.1s cubic-bezier(.4,0,.2,1)"/>
+          </svg>
+          <div class="ring-mid">
+            <span class="ring-num" id="num">0</span>
+            <span class="ring-den">SUR 100</span>
+          </div>
+        </div>
+      </div>
+      <div class="verdict">
+        <h2 id="vtitle"></h2>
+        <p id="vtext"></p>
+      </div>
+    </div>
+
+    <div class="card gap-lg">
+      <p class="sec-label">Le détail</p>
+      <div id="bars"></div>
+    </div>
+
+    <div class="card gap-lg">
+      <p class="sec-label">Par quoi commencer</p>
+      <div id="advices"></div>
+    </div>
+
+    <div class="cta-card gap-lg">
+      <h3 id="ctatitle"></h3>
+      <p id="ctatext"></p>
+      <div class="stack">
+        <a class="btn btn-primary" id="wa" href="#" target="_blank" rel="noopener">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.19 8.19 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.15.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43-.14 0-.3-.01-.47-.01-.16 0-.43.06-.65.31-.23.25-.86.84-.86 2.05s.88 2.38 1 2.54c.12.17 1.73 2.64 4.19 3.7.59.25 1.04.4 1.4.52.59.18 1.12.16 1.54.1.47-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.15-1.18-.06-.1-.22-.17-.47-.29z"/></svg>
+          Écrire sur WhatsApp
+        </a>
+        <a class="btn btn-ghost" href="https://hmt-coaching.pages.dev" target="_blank" rel="noopener">Voir les offres et l'agenda</a>
+        <button class="btn btn-ghost" id="dl">Télécharger mon score</button>
+        <button class="btn btn-ghost" id="again">Refaire le test</button>
+      </div>
+    </div>
+
+    <p class="foot">
+      <a href="https://hmt-coaching.pages.dev">hmt-coaching.pages.dev</a><br>
+      <span class="legal">Ce score est un repère d'entraînement, pas un diagnostic médical. Une douleur qui dure ou qui réveille la nuit se montre à un médecin.</span>
+    </p>
+  </section>
+
+</div>
+
+<canvas id="cv" width="1080" height="1350" style="display:none"></canvas>
+
+<script>
+'use strict';
+
+/* ===========================================================================
+   LES 12 QUESTIONS
+
+   Deux règles de rédaction, reprises de ce qui marche ailleurs :
+   1. Les réponses sont des PHRASES À LA PREMIÈRE PERSONNE, jamais une échelle
+      abstraite. Personne ne sait répondre « 3 sur 5 » à sa propre raideur ;
+      tout le monde sait dire « je mets dix minutes à me dérouiller ».
+   2. Chaque réponse porte un REPÈRE CONCRET — une durée, un nombre d'étages,
+      une hauteur de main. On répond sans réfléchir, et deux personnes
+      différentes répondent la même chose pour le même corps.
+
+   Barème : 4 réponses valant 3 / 2 / 1 / 0, toujours dans cet ordre.
+   12 questions × 3 = 36 points, ramenés sur 100.
+   ======================================================================== */
+
+var PILLARS = [
+  { key:'colonne', name:'Colonne & posture' },
+  { key:'ampli',   name:'Amplitude'         },
+  { key:'force',   name:'Force & équilibre' },
+  { key:'recup',   name:'Récupération'      }
+];
+
+/* La couleur d'une barre dit son NIVEAU, pas de quel pilier elle parle.
+   Une couleur par pilier serait décorative et mentirait : « Récupération »
+   resterait verte à 11 %. Ici le rouge se lit sans légende. */
+function levelColor(pct){
+  if (pct < 50) return '#FF8A7A';   // danger  — 7,54:1 au pire cas
+  if (pct < 75) return '#F0A33C';   // warning — 8,23:1
+  return '#34D399';                 // success — 8,98:1
+}
+
+var Q = [
+  /* --- Colonne & posture ------------------------------------------------ */
+  { p:0,
+    t:"Le matin, au saut du lit, votre dos est…",
+    h:"On parle des trente premières minutes de la journée.",
+    o:["Souple tout de suite, je n'y pense même pas",
+       "Un peu raide, ça part en 10 minutes",
+       "Raide une bonne partie de la matinée",
+       "Douloureux presque tous les matins"] },
+  { p:0,
+    t:"Dans une journée normale, vous restez assis combien d'heures ?",
+    h:"Bureau, voiture, canapé, repas : tout compte.",
+    o:["Moins de 4 heures",
+       "Entre 4 et 6 heures",
+       "Entre 6 et 9 heures",
+       "Plus de 9 heures"] },
+  { p:0,
+    t:"Vos épaules et votre nuque, en fin de journée ?",
+    h:"Vers 18 h, après une journée ordinaire.",
+    o:["Je ne les sens pas",
+       "Une tension légère, elle part le soir",
+       "Une tension qui gêne, j'ai besoin de m'étirer",
+       "Douleur régulière, parfois des maux de tête"] },
+
+  /* --- Amplitude -------------------------------------------------------- */
+  { p:1,
+    t:"Dos au mur, vous levez les deux bras tendus au-dessus de la tête.",
+    h:"Talons, fesses et bas du dos restent au mur. Essayez maintenant.",
+    o:["Les deux mains touchent le mur, bras tendus",
+       "Presque, il reste quelques centimètres",
+       "Les mains restent loin du mur",
+       "Une épaule bloque ou ça fait mal"] },
+  { p:1,
+    t:"Debout, jambes tendues, vous descendez les mains vers le sol.",
+    h:"Sans forcer ni rebondir. Jusqu'où arrivent vos doigts ?",
+    o:["Les paumes se posent à plat au sol",
+       "Le bout des doigts touche le sol",
+       "À mi-mollet",
+       "Aux genoux, ou à peine plus bas"] },
+  { p:1,
+    t:"Vous vous accroupissez complètement, talons posés au sol.",
+    h:"Comme pour ramasser quelque chose, pieds à plat.",
+    o:["Je tiens 30 secondes sans effort",
+       "Quelques secondes, puis ça tire",
+       "Seulement en décollant les talons",
+       "Je n'y arrive pas, ou mes genoux refusent"] },
+
+  /* --- Force & équilibre ------------------------------------------------ */
+  { p:2,
+    t:"Assis par terre, vous vous relevez debout.",
+    h:"C'est l'un des meilleurs repères d'autonomie à long terme.",
+    o:["Sans les mains, d'un seul mouvement",
+       "En m'aidant d'une main",
+       "Avec les deux mains, ou un appui sur un meuble",
+       "Difficilement, ou je l'évite"] },
+  { p:2,
+    t:"Sur une jambe, yeux ouverts, vous tenez combien de temps ?",
+    h:"Sans vous appuyer. Faites-le pour de vrai, ça prend 45 secondes.",
+    o:["Plus de 45 secondes, sans vaciller",
+       "Entre 20 et 45 secondes",
+       "Entre 10 et 20 secondes",
+       "Moins de 10 secondes"] },
+  { p:2,
+    t:"Trois étages à pied, sans ascenseur.",
+    h:"Environ 50 marches, à votre rythme habituel.",
+    o:["Je monte sans y penser et je parle en arrivant",
+       "Essoufflé en haut, mais sans pause",
+       "Il me faut une pause en route",
+       "Je prends l'ascenseur dès qu'il y en a un"] },
+
+  /* --- Récupération ----------------------------------------------------- */
+  { p:3,
+    t:"Vos nuits, sur une semaine normale ?",
+    h:"Le sommeil est là où le corps répare ce que l'entraînement casse.",
+    o:["7 à 8 heures, et je me réveille reposé",
+       "7 à 8 heures, mais un sommeil léger",
+       "Autour de 6 heures",
+       "Moins de 6 heures, ou des nuits hachées"] },
+  { p:3,
+    t:"Combien de fois par semaine transpirez-vous vraiment ?",
+    h:"Marche rapide, sport, travail physique : au moins 20 minutes d'affilée.",
+    o:["3 fois ou plus",
+       "2 fois",
+       "1 fois",
+       "Zéro, ou presque"] },
+  { p:3,
+    t:"Une douleur qui revient toujours au même endroit ?",
+    h:"Celle que vous connaissez par cœur et que vous avez appris à contourner.",
+    o:["Aucune, mon corps me laisse tranquille",
+       "Une, légère, qui va et vient",
+       "Une, qui m'empêche certains gestes",
+       "Plusieurs, ou une qui est là en permanence"] }
+];
+
+/* ===========================================================================
+   LES QUATRE PROFILS
+   Ni flatterie ni sermon. On nomme ce qui est, on dit ce qui s'ouvre.
+   ======================================================================== */
+var PROFILES = [
+  { min:80, title:"Corps libre",
+    text:"Votre corps fait ce que vous lui demandez, sans négocier. C'est rare, et ça ne tient pas tout seul : à ce niveau, ce qui compte n'est plus de progresser mais de ne rien perdre.",
+    cta:"Garder cette marge",
+    ctaText:"Le travail à ce stade est d'entretien et de charge : garder l'amplitude pendant qu'on ajoute de la force. C'est exactement ce que fait le personal training." },
+  { min:60, title:"Bonne base, deux trous dedans",
+    text:"L'ensemble tient debout et vous n'avez pas de limitation sérieuse. Mais une ou deux zones traînent, et ce sont elles qui finiront par décider de ce que vous ne pouvez plus faire.",
+    cta:"Boucher les trous avant qu'ils s'élargissent",
+    ctaText:"Ce profil se corrige vite, parce que la base est là. Quelques semaines de travail ciblé sur les deux zones faibles suffisent souvent à faire basculer le score." },
+  { min:40, title:"Ça tient, mais ça coince",
+    text:"Votre corps fonctionne, et il vous le fait payer. Vous avez déjà commencé à adapter vos gestes sans vous en rendre compte : c'est le signe qui précède la vraie limitation.",
+    cta:"Reprendre la main maintenant",
+    ctaText:"C'est le moment où un accompagnement change le plus de choses. Rien n'est installé, tout est encore réversible, et les progrès se voient en quelques séances." },
+  { min:0,  title:"Le corps demande qu'on s'en occupe",
+    text:"Plusieurs signaux sont au rouge en même temps. Ce n'est pas une fatalité et ce n'est pas une question de volonté : c'est une question de méthode, et de commencer au bon endroit.",
+    cta:"Commencer par le bon endroit",
+    ctaText:"À ce stade, s'y mettre seul mène à l'abandon ou à la blessure. Un bilan et un plan progressif, c'est ce qui fait la différence entre un mois et un an." }
+];
+
+/* ===========================================================================
+   LE PLAN D'ACTION
+   Deux niveaux par pilier : faible (< 50 %) et moyen (< 75 %). Au-dessus,
+   le pilier ne génère pas de conseil — un plan de six lignes n'est pas un plan.
+   ======================================================================== */
+var ADVICE = {
+  colonne:{
+    low:{ t:"Casser la position assise", d:"Debout 2 minutes toutes les 45 minutes, c'est tout. Ce n'est pas la posture assise qui abîme le dos, c'est sa durée sans interruption." },
+    mid:{ t:"Ouvrir le haut du dos chaque matin", d:"Deux minutes d'extension thoracique au réveil, avant le café. C'est le geste qui rend le plus en rapport au temps investi." }
+  },
+  ampli:{
+    low:{ t:"Hanches et chevilles d'abord", d:"Pas les ischio-jambiers. Quand les mains ne descendent pas, c'est presque toujours la hanche qui bloque, et on étire le mauvais endroit pendant des mois." },
+    mid:{ t:"Tenir plus longtemps, pas plus fort", d:"90 secondes par position, en respirant. L'amplitude vient du temps passé dedans, jamais de l'intensité de la traction." }
+  },
+  force:{
+    low:{ t:"Se relever du sol, dix fois par jour", d:"Sans matériel, chez vous. C'est le mouvement qui prédit le mieux l'autonomie après 60 ans, et il se travaille en s'asseyant par terre pour regarder la télé." },
+    mid:{ t:"Une jambe à la fois", d:"Monter une marche, tenir en équilibre en vous brossant les dents. L'équilibre ne se perd pas avec l'âge, il se perd avec le manque d'occasions." }
+  },
+  recup:{
+    low:{ t:"Le sommeil avant l'entraînement", d:"Ajouter des séances sur six heures de nuit, c'est creuser plus vite. Trente minutes de coucher gagnées valent mieux qu'une séance de plus." },
+    mid:{ t:"Trois fois vingt minutes", d:"Mieux que deux heures le samedi. Le corps répond à la fréquence, pas au volume accumulé d'un coup." }
+  }
+};
+
+/* ===========================================================================
+   MOTEUR
+   ======================================================================== */
+var answers = new Array(Q.length).fill(null);
+var cur = 0;
+var scored = null;
+
+var $ = function(id){ return document.getElementById(id); };
+
+function show(id){
+  ['intro','quiz','result'].forEach(function(s){
+    $(s).classList.toggle('live', s === id);
+  });
+  window.scrollTo({ top:0, behavior:'instant' in document.documentElement.style ? 'instant' : 'auto' });
+}
+
+function render(){
+  var q = Q[cur];
+  $('pstep').textContent = 'Question ' + (cur + 1) + ' / ' + Q.length;
+  $('ppillar').textContent = PILLARS[q.p].name;
+  $('pfill').style.width = ((cur + 1) / Q.length * 100) + '%';
+  $('qtext').textContent = q.t;
+  $('qhint').textContent = q.h;
+  $('back').hidden = (cur === 0);
+
+  var box = $('opts');
+  box.innerHTML = '';
+  q.o.forEach(function(label, i){
+    var pts = 3 - i;                       // 3, 2, 1, 0
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt' + (answers[cur] === pts ? ' on' : '');
+    b.innerHTML = '<span class="mark"></span><span></span>';
+    b.lastChild.textContent = label;
+    b.addEventListener('click', function(){ pick(pts); });
+    box.appendChild(b);
+  });
+}
+
+function pick(pts){
+  answers[cur] = pts;
+  if (cur < Q.length - 1){
+    cur++;
+    render();
+  } else {
+    finish();
+  }
+}
+
+function compute(){
+  var per = {};
+  PILLARS.forEach(function(p){ per[p.key] = { got:0, max:0 }; });
+  Q.forEach(function(q, i){
+    var k = PILLARS[q.p].key;
+    per[k].got += (answers[i] || 0);
+    per[k].max += 3;
+  });
+  var got = 0, max = 0;
+  PILLARS.forEach(function(p){ got += per[p.key].got; max += per[p.key].max; });
+  return {
+    total: Math.round(got / max * 100),
+    pillars: PILLARS.map(function(p){
+      var pct = Math.round(per[p.key].got / per[p.key].max * 100);
+      return { key:p.key, name:p.name, pct:pct, color:levelColor(pct) };
+    })
+  };
+}
+
+function finish(){
+  scored = compute();
+  var s = scored.total;
+
+  var prof = PROFILES.find(function(p){ return s >= p.min; });
+  $('vtitle').textContent = prof.title;
+  $('vtext').textContent  = prof.text;
+  $('ctatitle').textContent = prof.cta;
+  $('ctatext').textContent  = prof.ctaText;
+
+  /* Le message WhatsApp part pré-rempli avec le score et la zone faible :
+     Eric reçoit un contexte, pas un « bonjour » de plus à qualifier. */
+  var weakest = scored.pillars.slice().sort(function(a,b){ return a.pct - b.pct; })[0];
+  var msg = "Bonjour Eric, j'ai fait le test de mobilité sur votre site. "
+          + "J'obtiens " + s + "/100, avec " + weakest.name.toLowerCase()
+          + " à " + weakest.pct + "%. J'aimerais en parler avec vous.";
+  $('wa').href = 'https://wa.me/41767276415?text=' + encodeURIComponent(msg);
+
+  /* Barres par pilier */
+  var bars = $('bars');
+  bars.innerHTML = '';
+  scored.pillars.forEach(function(p){
+    var row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML =
+      '<div class="bar-top"><b></b><span></span></div>' +
+      '<div class="bar-rail"><div class="bar-fill"></div></div>';
+    row.querySelector('b').textContent = p.name;
+    row.querySelector('span').textContent = p.pct + '%';
+    row.querySelector('span').style.color = p.color;
+    var fill = row.querySelector('.bar-fill');
+    fill.style.background = p.color;
+    bars.appendChild(row);
+    setTimeout(function(){ fill.style.width = p.pct + '%'; }, 320);
+  });
+
+  /* Plan d'action : les piliers les plus faibles d'abord, 3 conseils au plus.
+     Si tout va bien, un seul message d'entretien — pas de conseil inventé. */
+  var list = $('advices');
+  list.innerHTML = '';
+  var ranked = scored.pillars.slice().sort(function(a,b){ return a.pct - b.pct; });
+  var picked = [];
+  ranked.forEach(function(p){
+    if (picked.length >= 3) return;
+    var lvl = p.pct < 50 ? 'low' : (p.pct < 75 ? 'mid' : null);
+    if (lvl) picked.push(ADVICE[p.key][lvl]);
+  });
+  if (!picked.length){
+    picked.push({ t:"Ne rien perdre", d:"À ce niveau, le vrai risque n'est pas la limitation mais l'arrêt. Deux séances structurées par semaine suffisent à tenir cette marge pendant des années." });
+  }
+  picked.forEach(function(a, i){
+    var el = document.createElement('div');
+    el.className = 'advice';
+    el.innerHTML = '<span class="advice-n"></span><span><b></b><p></p></span>';
+    el.querySelector('.advice-n').textContent = (i + 1);
+    el.querySelector('b').textContent = a.t;
+    el.querySelector('p').textContent = a.d;
+    list.appendChild(el);
+  });
+
+  show('result');
+
+  /* Anneau + compteur. 2πr = 565,5 pour r = 90. */
+  var C = 565.5;
+  setTimeout(function(){ $('arc').style.strokeDashoffset = C * (1 - s / 100); }, 90);
+  var t0 = null;
+  function tick(ts){
+    if (!t0) t0 = ts;
+    var k = Math.min((ts - t0) / 1100, 1);
+    var e = 1 - Math.pow(1 - k, 3);
+    $('num').textContent = Math.round(s * e);
+    if (k < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ===========================================================================
+   L'IMAGE À PARTAGER — 1080 × 1350, le format qui passe en post comme en story.
+   Tout est dessiné au canvas, aucune dépendance, aucun appel réseau.
+   ======================================================================== */
+/* Le logo est préchargé au chargement de la page : makeImage() est synchrone,
+   et une image pas encore arrivée se dessinerait en rien, sans erreur. */
+var LOGO = new Image();
+LOGO.src = 'logo.png';
+
+function makeImage(){
+  var cv = $('cv'), g = cv.getContext('2d');
+  var W = 1080, H = 1350, s = scored.total;
+
+  g.fillStyle = '#040B17'; g.fillRect(0, 0, W, H);
+
+  /* Halo orange très diffus derrière l'anneau */
+  var halo = g.createRadialGradient(W/2, 590, 0, W/2, 590, 470);
+  halo.addColorStop(0, 'rgba(255,102,0,0.14)');
+  halo.addColorStop(1, 'rgba(255,102,0,0)');
+  g.fillStyle = halo; g.fillRect(0, 0, W, H);
+
+  g.textAlign = 'center';
+
+  /* Logo — bleu, et c'est voulu : la marque ne se redessine pas depuis une palette. */
+  if (LOGO.complete && LOGO.naturalWidth){
+    g.drawImage(LOGO, W/2 - 56, 62, 112, 112);
+  }
+
+  /* Bandeau de marque */
+  g.fillStyle = '#8A94A6';
+  g.font = '600 26px Inter, sans-serif';
+  g.fillText('HEALTH & MOBILITY TRAINING', W/2, 228);
+  g.fillStyle = '#FFFFFF';
+  g.font = '600 42px Inter, sans-serif';
+  g.fillText('Score mobilité', W/2, 284);
+
+  /* Anneau */
+  var cx = W/2, cy = 590, r = 180;
+  g.lineWidth = 30; g.lineCap = 'round';
+  g.strokeStyle = '#1E2938';
+  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = '#FF6600';
+  g.beginPath();
+  g.arc(cx, cy, r, -Math.PI/2, -Math.PI/2 + Math.PI * 2 * (s/100));
+  g.stroke();
+
+  g.fillStyle = '#FF6600';
+  g.font = '600 148px Inter, sans-serif';
+  g.fillText(String(s), cx, cy + 38);
+  g.fillStyle = '#8A94A6';
+  g.font = '400 30px Inter, sans-serif';
+  g.fillText('SUR 100', cx, cy + 98);
+
+  /* Profil */
+  var prof = PROFILES.find(function(p){ return s >= p.min; });
+  g.fillStyle = '#FFFFFF';
+  g.font = '600 52px Inter, sans-serif';
+  g.fillText(prof.title, W/2, 876);
+
+  /* Quatre barres */
+  var y = 965, bw = 740, bx = (W - bw) / 2;
+  scored.pillars.forEach(function(p){
+    g.textAlign = 'left';
+    g.fillStyle = '#FFFFFF';
+    g.font = '400 30px Inter, sans-serif';
+    g.fillText(p.name, bx, y);
+    g.textAlign = 'right';
+    g.fillStyle = p.color;
+    g.font = '600 30px Inter, sans-serif';
+    g.fillText(p.pct + '%', bx + bw, y);
+
+    g.fillStyle = '#1E2938';
+    roundRect(g, bx, y + 18, bw, 14, 7); g.fill();
+    g.fillStyle = p.color;
+    roundRect(g, bx, y + 18, Math.max(bw * p.pct / 100, 14), 14, 7); g.fill();
+    y += 80;
+  });
+
+  /* Pied */
+  g.textAlign = 'center';
+  g.fillStyle = '#8A94A6';
+  g.font = '400 28px Inter, sans-serif';
+  g.fillText('Faites le test : hmt-coaching.pages.dev/score', W/2, 1300);
+
+  return cv;
+}
+
+function roundRect(g, x, y, w, h, r){
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+/* ===========================================================================
+   BRANCHEMENTS
+   ======================================================================== */
+$('go').addEventListener('click', function(){ show('quiz'); render(); });
+
+$('back').addEventListener('click', function(){
+  if (cur > 0){ cur--; render(); }
+});
+
+$('again').addEventListener('click', function(){
+  answers = new Array(Q.length).fill(null);
+  cur = 0;
+  $('arc').style.strokeDashoffset = '565.5';
+  $('num').textContent = '0';
+  show('intro');
+});
+
+$('dl').addEventListener('click', function(){
+  var cv = makeImage();
+  cv.toBlob(function(blob){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'score-mobilite-' + scored.total + '.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  }, 'image/png');
+});
+
+/* Clavier : 1 à 4 pour répondre, Retour arrière pour revenir. */
+document.addEventListener('keydown', function(e){
+  if (!$('quiz').classList.contains('live')) return;
+  if (e.key >= '1' && e.key <= '4'){ pick(3 - (parseInt(e.key, 10) - 1)); }
+  if (e.key === 'Backspace' && cur > 0){ e.preventDefault(); cur--; render(); }
+});
+</script>
+</body>
+</html>
