@@ -6,6 +6,7 @@ import { useAuth } from '../lib/auth';
 import { Text, t } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
 import { colors, fonts, space, typo } from '../lib/theme';
+import { Habitudes } from '../components/Habitudes';
 import { BackLink, Body, Card, Chip, Divider, Label, Row, Screen, Skeleton, Title } from '../components/ui';
 
 // Tableau de bord du coach : fréquentation, remplissage, heures chargées.
@@ -213,6 +214,16 @@ export default function Statistiques() {
               </Card>
             </View>
           </Row>
+          {/* Les habitudes quotidiennes, demandees par Eric le 15.12. Elles vivent ici
+              plutot que dans un sixieme onglet du bas : a 375 px, six onglets tombent a
+              62 px chacun et les libelles se serrent. Cette page EST deja son tableau de
+              bord. */}
+          <View style={{ gap: space.md }}>
+            <Divider />
+            <Label>Habitudes quotidiennes</Label>
+            <Habitudes />
+          </View>
+
           {/* Note de bas de page : un filet dit qu'elle commente la page entière, au lieu
               de flotter sur le fond comme une phrase oubliée sous la dernière carte. */}
           <View style={{ gap: space.md }}>
