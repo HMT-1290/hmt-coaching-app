@@ -4,7 +4,7 @@
 -- ============================================================================
 --
 --  LA RÈGLE
---  Douze heures avant un cours COLLECTIF, s'il compte moins de 4 inscrits, le
+--  Vingt-quatre heures avant un cours COLLECTIF, s'il compte moins de 4 inscrits, le
 --  cours est annulé, ses inscrits sont remboursés et prévenus. À 4 inscrits ou
 --  plus, rien ne bouge.
 --
@@ -15,18 +15,23 @@
 --
 --  LE PIÈGE QUI A FAILLI PASSER
 --  `cancel_booking` ne rend le crédit que si la séance est à plus de 24 heures,
---  ou si c'est le coach qui annule. À 12 heures, cette condition est FAUSSE :
+--  ou si c'est le coach qui annule. La fenêtre s'ouvre JUSTE SOUS les 24 heures,
+--  donc cette condition y est FAUSSE d'une poignée de minutes :
 --  réutiliser cette fonction aurait fait perdre leur séance à des clients qui
 --  n'avaient rien annulé, et leur aurait en plus posé un `late_cancel`. Le
 --  remboursement est donc écrit ici, inconditionnel. Ce n'est pas le client qui
 --  annule, c'est le studio.
 --
---  POURQUOI UNE SEULE VÉRIFICATION, À LA 12e HEURE
---  La fenêtre va de 11 h à 12 h avant le cours, et le cron passe toutes les
+--  POURQUOI UNE SEULE VÉRIFICATION, À LA 24e HEURE
+--  Vingt-quatre heures : c'est DÉJÀ le délai d'annulation des clients dans l'app
+--  (`cancel_booking`). Un seul chiffre des deux côtés, choisi par Eric le 15.12.
+--  Le revers est connu et assumé : un cours du matin se decide donc la VEILLE à la
+--  même heure. C'est le prix d'un préavis d'une journée pleine.
+--  La fenêtre va de 23 h à 24 h avant le cours, et le cron passe toutes les
 --  heures : chaque créneau la traverse une fois et une seule. Vérifier en
 --  continu jusqu'au dernier moment aurait permis d'annuler un cours à 2 heures
 --  du début parce qu'un inscrit s'est désisté — trop tard pour tout le monde.
---  Passé la 12e heure, un cours maintenu est maintenu.
+--  Passé la 24e heure, un cours maintenu est maintenu.
 --
 --  CE QUI ARRIVE SI LE CRON NE PASSE PAS
 --  Rien. Le créneau sort de la fenêtre et garde son cours. Une panne ne peut
@@ -54,8 +59,8 @@ language sql stable security definer set search_path = public as $$
   from public.slots s
   where s.capacity > 1
     and s.auto_cancelled_at is null
-    and s.starts_at >= now() + interval '11 hours'
-    and s.starts_at <  now() + interval '12 hours'
+    and s.starts_at >= now() + interval '23 hours'
+    and s.starts_at <  now() + interval '24 hours'
     and (select count(*) from public.bookings b
           where b.slot_id = s.id and b.status in ('pending', 'confirmed')) < p_min
   order by s.starts_at;
@@ -76,8 +81,8 @@ begin
     from public.slots sl
     where sl.capacity > 1
       and sl.auto_cancelled_at is null
-      and sl.starts_at >= now() + interval '11 hours'
-      and sl.starts_at <  now() + interval '12 hours'
+      and sl.starts_at >= now() + interval '23 hours'
+      and sl.starts_at <  now() + interval '24 hours'
       and (select count(*) from public.bookings bb
             where bb.slot_id = sl.id and bb.status in ('pending', 'confirmed')) < p_min
     for update of sl
