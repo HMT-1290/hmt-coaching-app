@@ -1517,6 +1517,10 @@ export const EN: Record<string, string> = {
   'Un seul bilan pour l’instant : la courbe apparaîtra au prochain.': 'Only one assessment so far: the curve will show at the next one.',
   'Chaque aplat montre toute la période ; le chiffre en haut à droite, le dernier bilan.': 'Each shaded area covers the whole period; the figure top right is the latest assessment.',
   'Depuis le dernier bilan': 'Since the last assessment',
+  // « Reference de depart » distingue le chiffre saisi par Eric du premier bilan Biody.
+  'Référence de départ': 'Starting reference',
+  // Sans trait d'union : « au-dessus » se cassait en « au- / dessus » a 375 px.
+  'de plus que la référence de départ': 'above the starting reference',
   // Les quatre libelles de la bande d'ecarts, en minuscules : ce sont des legendes sous
   // des barres, pas des titres. Volontairement courts, ils doivent tenir dans un quart
   // de 375 px.

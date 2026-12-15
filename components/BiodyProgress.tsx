@@ -34,9 +34,15 @@ const ROWS: { key: keyof Metric; label: string; unit: string; good: 1 | -1 | 0; 
   { key: 'fat_kg', label: 'Masse grasse (kg)', unit: 'kg', good: -1 },
   { key: 'muscle_kg', label: 'Masse musculaire', unit: 'kg', good: 1 },
   { key: 'fat_free_kg', label: 'Masse maigre', unit: 'kg', good: 1 },
-  { key: 'water_l', label: 'Eau totale', unit: 'L', good: 0 },
+  // L'eau totale suit la masse maigre : une hausse est une bonne nouvelle. Le tableau
+  // disait « neutre » pendant que la courbe disait « bon sens » — meme chiffre, deux
+  // verdicts sur le meme ecran. Aligne le 15.12.
+  { key: 'water_l', label: 'Eau totale', unit: 'L', good: 1 },
   { key: 'bmi', label: 'IMC', unit: '', good: 0 },
-  { key: 'bmr_kcal', label: 'Métabolisme de base', unit: 'kcal', good: 1, d: 0 },
+  // Neutre, pour la raison ecrite plus bas devant sa courbe : le metabolisme suit la
+  // masse et baisse mecaniquement quand on perd du gras. Le tableau l'affichait en
+  // ROUGE a -23 kcal pendant que sa courbe etait neutre, vu a l'ecran le 15.12.
+  { key: 'bmr_kcal', label: 'Métabolisme de base', unit: 'kcal', good: 0, d: 0 },
 ];
 
 /** Progression des bilans Biody : tableau premier → dernier bilan et courbes. Utilisé côté client et côté coach. */
@@ -136,7 +142,22 @@ export function BiodyProgress({
         {pct != null ? (
           <View style={{ gap: 6 }}>
             <ProgressBar pct={pct} />
-            <Body muted>{`${t('Départ')} ${fmt(start)} kg · ${t('objectif')} ${fmt(target)} kg`}</Body>
+            {/* « Reference de depart » et non « Depart » : ce chiffre est saisi par Eric
+                sur la fiche du client, il ne vient PAS du premier bilan Biody. Vu sur la
+                fiche de Celine le 15.12, les deux se contredisaient a deux centimetres
+                d'ecart — courbe a 79,7 kg le 25.03, « Depart 76,5 kg » juste en dessous.
+                Les deux sont vrais, ils ne parlent pas de la meme chose. */}
+            <Body muted>{`${t('Référence de départ')} ${fmt(start)} kg · ${t('objectif')} ${fmt(target)} kg`}</Body>
+            {/* UNE BARRE VIDE MENT PAR OMISSION. `ProgressBar` ramene tout pourcentage
+                negatif a zero, si bien qu'un client reparti dans l'autre sens voit
+                exactement la meme barre que celui qui vient de commencer. Celine est a
+                -8,2 % : sans cette ligne, l'app lui cache la seule chose qu'elle doit
+                savoir. L'ambre et non le rouge : c'est un ecart a corriger, pas une faute. */}
+            {pct < 0 && current != null && start != null ? (
+              <Text style={{ fontFamily: fonts.body, color: colors.warning, fontSize: 16 }}>
+                {`${fmt(current - start)} kg ${t('de plus que la référence de départ')}`}
+              </Text>
+            ) : null}
           </View>
         ) : null}
       </Card>
