@@ -1,6 +1,6 @@
 -- Deux rappels d'habitudes, demandés par Eric le 15.12.
 --   · eau : 08:00, 12:00, 16:00 et 20:00 à Genève → « où en es-tu de tes 2,5 L ? »
---   · le lendemain AVANT midi → « note ta nuit »
+--   · sommeil : 19:00 et 21:00 à Genève → la nuit d'hier si elle manque, sinon « vise 7 h »
 --
 -- À exécuter dans l'éditeur SQL Supabase, mais SEULEMENT une fois que les deux
 -- handlers `water` et `sleep` sont en ligne dans la fonction `push` (voir
@@ -48,7 +48,20 @@ select cron.unschedule('hmt-sleep-reminders') where exists (select 1 from cron.j
 select cron.schedule('hmt-water-reminders', '0 * * * *',
   $$select public.call_push('{"type":"water"}'::jsonb)
     where extract(hour from (now() at time zone 'Europe/Zurich')) in (8, 12, 16, 20)$$);
-select cron.schedule('hmt-sleep-reminders', '0 9 * * *',   $$select public.call_push('{"type":"sleep"}'::jsonb)$$);
+-- DEUX PASSAGES LE SOIR, 19:00 et 21:00 a Geneve, demandes par Eric le 16.12. Le rappel
+-- du matin est supprime : il ne part plus a 10 h.
+--
+-- Le deplacement n'est pas qu'un changement d'heure, il change le SENS du rappel. A 10 h
+-- « note ta nuit » parlait de la nuit qu'on venait de passer. A 19 h, cette nuit-la n'a
+-- pas encore eu lieu. Le handler `sleep` envoie donc desormais l'un ou l'autre de deux
+-- textes selon l'etat du client : la nuit d'hier si elle manque, la consigne des 7 h pour
+-- la nuit qui vient si elle est deja notee.
+--
+-- Meme mecanique d'heure que l'eau, et pour la meme raison : 19:00 et 21:00 graves en UTC
+-- deviendraient 20:00 et 22:00 en ete.
+select cron.schedule('hmt-sleep-reminders', '0 * * * *',
+  $$select public.call_push('{"type":"sleep"}'::jsonb)
+    where extract(hour from (now() at time zone 'Europe/Zurich')) in (19, 21)$$);
 
 -- Vérification : les quatre crons doivent apparaître, actifs.
 select jobname, schedule, active from cron.job order by jobname;

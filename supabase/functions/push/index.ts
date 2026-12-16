@@ -352,26 +352,55 @@ async function water() {
  */
 async function sleep() {
   const { iso } = zurichToday();
+  const CIBLE_H = 7;
   const { data: clients } = await admin.from("profiles").select("id").eq("role", "client");
   const { data: logs } = await admin.from("daily_logs").select("client_id, sleep_hours").eq("day", iso);
-  const faits = new Set((logs ?? []).filter((l) => l.sleep_hours != null).map((l) => l.client_id));
+  const notee = new Map(
+    (logs ?? []).filter((l) => l.sleep_hours != null).map((l) => [l.client_id, Number(l.sleep_hours)]),
+  );
   let sent = 0;
   for (const c of clients ?? []) {
-    if (faits.has(c.id)) continue;
+    const h = notee.get(c.id);
     const en = (await langOf(c.id)) === "en";
+    const nb = (v: number) => v.toLocaleString(en ? "en-GB" : "fr-CH", { maximumFractionDigits: 1 });
+    // DEUX TEXTES SELON L'ETAT, choisi par Eric le 16.12 en deplacant ce rappel du matin
+    // au soir. Le deplacement casse le message d'origine : a 10 h « note ta nuit » parlait
+    // de la nuit qu'on venait de passer, a 19 h cette nuit-la n'a pas encore eu lieu.
+    // Celui qui n'a pas saisi se voit demander la nuit d'HIER (la ligne du jour : le
+    // DailyTracker ecrit la nuit dans le jour ou l'on se reveille) ; celui qui a saisi
+    // recoit la consigne des 7 h pour la nuit qui vient. Un seul envoi dans les deux cas.
+    const payload = h == null
+      ? {
+          title: en ? "Last night 😴" : "Ta nuit d'hier 😴",
+          body: en
+            ? "It isn't logged yet. And aim for 7 hours tonight."
+            : "Elle n'est pas encore notée. Et vise 7 h minimum cette nuit.",
+        }
+      : h >= CIBLE_H
+        ? {
+            title: en ? "Good night 😴" : "Bonne nuit 😴",
+            // « cible atteinte » plutot que « au-dessus de la cible » : le trait d'union
+            // casse le mot en « au- / dessus » sur un ecran etroit, deja rencontre le 15.12.
+            body: en
+              ? `Last night: ${nb(h)} h, target met. Keep the rhythm.`
+              : `Nuit dernière : ${nb(h)} h, cible atteinte. Garde le rythme.`,
+          }
+        : {
+            title: en ? "Good night 😴" : "Bonne nuit 😴",
+            body: en
+              ? `Last night: ${nb(h)} h. Aim for 7 hours minimum tonight.`
+              : `Nuit dernière : ${nb(h)} h. Vise 7 h minimum cette nuit.`,
+          };
     sent += await sendTo([c.id], {
-      // 7 h minimum : la consigne d'Eric. Elle est DANS le message, parce qu'un rappel
-      // qui dit seulement « note ta nuit » ne change aucune nuit. Le meme seuil est
-      // mesure dans sa vue coach (components/Habitudes.tsx).
-      title: en ? "How did you sleep? 😴" : "Ta nuit, c'était comment ? 😴",
-      body: en
-        ? "Aim for 7 hours minimum. Log your hours and how you slept."
-        : "Vise 7 h minimum. Note tes heures et la qualité de ta nuit.",
+      ...payload,
       url: "/",
+      // Un seul tag par jour : le rappel de 21 h REMPLACE celui de 19 h sur l'ecran. Il le
+      // remplace d'ailleurs par un texte a jour, puisque l'etat est relu a chaque passage —
+      // quelqu'un qui saisit sa nuit entre les deux ne recoit pas deux fois la meme demande.
       tag: "sommeil-" + iso,
     });
   }
-  return { sent, cibles: (clients?.length ?? 0) - faits.size };
+  return { sent, clients: clients?.length ?? 0, notees: notee.size };
 }
 
 /**
