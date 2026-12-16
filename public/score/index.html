@@ -90,10 +90,26 @@ body{
 }
 
 /* --- En-tête ------------------------------------------------------------ */
-.brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:26px}
 .brand img{width:44px;height:44px;border-radius:50%;flex:none}
+.brand .names{flex:1;min-width:0}
 .brand b{font-weight:600;font-size:16px;letter-spacing:.3px;line-height:1.25;display:block}
-.brand span{font-size:13px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;display:block}
+.brand .sub{font-size:13px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;display:block}
+
+/* Sélecteur de langue. La pastille active est un fond teinté à 16 %, pas un
+   aplat orange : le texte orange posé dessus tient 4,8:1, et la règle du
+   noir-sur-orange ne s'applique donc pas ici. */
+.lang{display:flex;gap:4px;flex:none;background:var(--surface-raised);
+      border:1px solid var(--line-soft);border-radius:var(--r-pill);padding:3px}
+.lang button{
+  min-width:36px;min-height:34px;padding:0 7px;
+  background:none;border:none;border-radius:var(--r-pill);
+  font-family:inherit;font-size:13px;font-weight:600;letter-spacing:.4px;
+  color:var(--muted);cursor:pointer;transition:color .14s ease,background .14s ease;
+}
+.lang button:hover{color:var(--text)}
+.lang button.on{background:var(--accent-tint);color:var(--accent)}
+.lang button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 /* --- Carte -------------------------------------------------------------- */
 .card{
@@ -153,9 +169,9 @@ body{
 .pillar-list small{display:block;color:var(--muted);font-size:16px;line-height:1.45}
 
 /* --- Progression -------------------------------------------------------- */
-.prog-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
-.prog-step{font-size:16px;font-weight:600;letter-spacing:.5px;color:var(--accent)}
-.prog-pillar{font-size:16px;color:var(--muted)}
+.prog-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+.prog-step{font-size:16px;font-weight:600;letter-spacing:.5px;color:var(--accent);white-space:nowrap}
+.prog-pillar{font-size:16px;color:var(--muted);text-align:right}
 .prog-rail{height:6px;background:var(--line-soft);border-radius:var(--r-pill);overflow:hidden;margin-bottom:28px}
 .prog-fill{height:100%;background:var(--accent);border-radius:var(--r-pill);width:0;transition:width .32s cubic-bezier(.4,0,.2,1)}
 
@@ -274,54 +290,53 @@ body{
 
   <header class="brand">
     <img src="logo.png" alt="" width="44" height="44">
-    <span>
+    <span class="names">
       <b>Health &amp; Mobility Training</b>
-      <span>Score mobilité</span>
+      <span class="sub" id="brandSub"></span>
+    </span>
+    <span class="lang" id="lang" role="group" aria-label="Langue / Language">
+      <button type="button" data-l="fr">FR</button>
+      <button type="button" data-l="en">EN</button>
     </span>
   </header>
 
   <!-- ===================== ÉCRAN 1 — ACCUEIL ===================== -->
   <section id="intro" class="screen live">
     <div class="card">
-      <h1>Votre corps a un âge.<br>Votre mobilité en a <em>un autre</em>.</h1>
-      <p class="lede">12 questions pour savoir où vous en êtes vraiment : ce qui tient, ce qui coince, et par quoi commencer.</p>
+      <h1 id="h1"></h1>
+      <p class="lede" id="lede"></p>
 
       <div class="facts">
         <span class="fact">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FF6600" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          90 secondes
+          <span id="f1"></span>
         </span>
         <span class="fact">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FF6600" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-          Résultat immédiat
+          <span id="f2"></span>
         </span>
         <span class="fact">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FF6600" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-          Aucune inscription
+          <span id="f3"></span>
         </span>
       </div>
 
-      <button class="btn btn-primary" id="go">Commencer le test</button>
+      <button class="btn btn-primary" id="go"></button>
 
-      <ul class="pillar-list">
-        <li><span class="dot"></span><span><b>Colonne &amp; posture</b><small>Dos, nuque, position assise</small></span></li>
-        <li><span class="dot"></span><span><b>Amplitude</b><small>Épaules, hanches, chevilles</small></span></li>
-        <li><span class="dot"></span><span><b>Force &amp; équilibre</b><small>Se relever, tenir, monter</small></span></li>
-        <li><span class="dot"></span><span><b>Récupération</b><small>Sommeil, activité, douleurs</small></span></li>
-      </ul>
+      <ul class="pillar-list" id="plist"></ul>
     </div>
 
     <p class="foot">
-      Eric Domi · Studio Nations &amp; Studio Versoix, Genève<br>
-      <span class="legal">Ce test est un repère d'entraînement, pas un diagnostic médical. En cas de douleur, consultez un professionnel de santé.</span>
+      <span id="footBrand"></span><br>
+      <span class="legal" id="legal1"></span>
     </p>
   </section>
 
   <!-- ===================== ÉCRAN 2 — QUESTIONS ===================== -->
   <section id="quiz" class="screen">
     <div class="prog-head">
-      <span class="prog-step" id="pstep">Question 1 / 12</span>
-      <span class="prog-pillar" id="ppillar">Colonne &amp; posture</span>
+      <span class="prog-step" id="pstep"></span>
+      <span class="prog-pillar" id="ppillar"></span>
     </div>
     <div class="prog-rail"><div class="prog-fill" id="pfill"></div></div>
 
@@ -331,7 +346,7 @@ body{
       <div class="opts" id="opts" role="group" aria-labelledby="qtext"></div>
       <button class="nav-back" id="back" hidden>
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-        Question précédente
+        <span id="backLabel"></span>
       </button>
     </div>
   </section>
@@ -350,7 +365,7 @@ body{
           </svg>
           <div class="ring-mid">
             <span class="ring-num" id="num">0</span>
-            <span class="ring-den">SUR 100</span>
+            <span class="ring-den" id="den"></span>
           </div>
         </div>
       </div>
@@ -361,12 +376,12 @@ body{
     </div>
 
     <div class="card gap-lg">
-      <p class="sec-label">Le détail</p>
+      <p class="sec-label" id="secDetail"></p>
       <div id="bars"></div>
     </div>
 
     <div class="card gap-lg">
-      <p class="sec-label">Par quoi commencer</p>
+      <p class="sec-label" id="secStart"></p>
       <div id="advices"></div>
     </div>
 
@@ -376,17 +391,17 @@ body{
       <div class="stack">
         <a class="btn btn-primary" id="wa" href="#" target="_blank" rel="noopener">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.19 8.19 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.15.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43-.14 0-.3-.01-.47-.01-.16 0-.43.06-.65.31-.23.25-.86.84-.86 2.05s.88 2.38 1 2.54c.12.17 1.73 2.64 4.19 3.7.59.25 1.04.4 1.4.52.59.18 1.12.16 1.54.1.47-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.15-1.18-.06-.1-.22-.17-.47-.29z"/></svg>
-          Écrire sur WhatsApp
+          <span id="waLabel"></span>
         </a>
-        <a class="btn btn-ghost" href="https://hmt-coaching.pages.dev" target="_blank" rel="noopener">Voir les offres et l'agenda</a>
-        <button class="btn btn-ghost" id="dl">Télécharger mon score</button>
-        <button class="btn btn-ghost" id="again">Refaire le test</button>
+        <a class="btn btn-ghost" id="offers" href="https://hmt-coaching.pages.dev" target="_blank" rel="noopener"></a>
+        <button class="btn btn-ghost" id="dl"></button>
+        <button class="btn btn-ghost" id="again"></button>
       </div>
     </div>
 
     <p class="foot">
       <a href="https://hmt-coaching.pages.dev">hmt-coaching.pages.dev</a><br>
-      <span class="legal">Ce score est un repère d'entraînement, pas un diagnostic médical. Une douleur qui dure ou qui réveille la nuit se montre à un médecin.</span>
+      <span class="legal" id="legal2"></span>
     </p>
   </section>
 
@@ -398,26 +413,359 @@ body{
 'use strict';
 
 /* ===========================================================================
-   LES 12 QUESTIONS
+   DEUX LANGUES, UNE SEULE PAGE
 
-   Deux règles de rédaction, reprises de ce qui marche ailleurs :
-   1. Les réponses sont des PHRASES À LA PREMIÈRE PERSONNE, jamais une échelle
-      abstraite. Personne ne sait répondre « 3 sur 5 » à sa propre raideur ;
-      tout le monde sait dire « je mets dix minutes à me dérouiller ».
-   2. Chaque réponse porte un REPÈRE CONCRET — une durée, un nombre d'étages,
-      une hauteur de main. On répond sans réfléchir, et deux personnes
-      différentes répondent la même chose pour le même corps.
+   L'app est bilingue et le studio est à Genève. Une page par langue voudrait
+   dire deux URLs à faire connaître, deux liens en bio, et un jour l'une des
+   deux qui diverge de l'autre. Ici tout vit dans un dictionnaire, la langue
+   se choisit au premier affichage d'après le navigateur, et le choix tient
+   d'une visite à l'autre.
 
-   Barème : 4 réponses valant 3 / 2 / 1 / 0, toujours dans cet ordre.
-   12 questions × 3 = 36 points, ramenés sur 100.
+   RIEN DE LISIBLE N'EST ÉCRIT DANS LE HTML : tout vient de STR. C'est la
+   seule façon de garantir qu'un ajout n'existe pas dans une langue et pas
+   dans l'autre — le gabarit resterait vide, ça se voit immédiatement, au lieu
+   de laisser une phrase française au milieu d'une page anglaise.
    ======================================================================== */
 
-var PILLARS = [
-  { key:'colonne', name:'Colonne & posture' },
-  { key:'ampli',   name:'Amplitude'         },
-  { key:'force',   name:'Force & équilibre' },
-  { key:'recup',   name:'Récupération'      }
-];
+var STR = {
+
+/* ------------------------------------------------------------------ FR -- */
+fr: {
+  htmlLang:'fr',
+  docTitle:"Score Mobilité — Health & Mobility Training",
+  brandSub:"Score mobilité",
+
+  h1:"Votre corps a un âge.<br>Votre mobilité en a <em>un autre</em>.",
+  lede:"12 questions pour savoir où vous en êtes vraiment : ce qui tient, ce qui coince, et par quoi commencer.",
+  f1:"90 secondes", f2:"Résultat immédiat", f3:"Aucune inscription",
+  go:"Commencer le test",
+  footBrand:"Eric Domi · Studio Nations &amp; Studio Versoix, Genève",
+  legal1:"Ce test est un repère d'entraînement, pas un diagnostic médical. En cas de douleur, consultez un professionnel de santé.",
+
+  step:function(i,n){ return 'Question ' + i + ' / ' + n; },
+  back:"Question précédente",
+
+  den:"SUR 100",
+  secDetail:"Le détail",
+  secStart:"Par quoi commencer",
+  wa:"Écrire sur WhatsApp",
+  offers:"Voir les offres et l'agenda",
+  dl:"Télécharger mon score",
+  again:"Refaire le test",
+  legal2:"Ce score est un repère d'entraînement, pas un diagnostic médical. Une douleur qui dure ou qui réveille la nuit se montre à un médecin.",
+  file:"score-mobilite",
+
+  /* Le message part pré-rempli : Eric reçoit un contexte, pas un « bonjour »
+     de plus à qualifier. */
+  wamsg:function(s,name,pct){
+    return "Bonjour Eric, j'ai fait le test de mobilité sur votre site. J'obtiens "
+         + s + "/100, avec " + name.toLowerCase() + " à " + pct
+         + "%. J'aimerais en parler avec vous.";
+  },
+
+  pillars:[
+    { name:"Colonne & posture", hint:"Dos, nuque, position assise" },
+    { name:"Amplitude",         hint:"Épaules, hanches, chevilles" },
+    { name:"Force & équilibre", hint:"Se relever, tenir, monter"   },
+    { name:"Récupération",      hint:"Sommeil, activité, douleurs" }
+  ],
+
+  /* ---- Les 12 questions ----------------------------------------------
+     Deux règles de rédaction, reprises de ce qui marche ailleurs :
+     1. Les réponses sont des PHRASES À LA PREMIÈRE PERSONNE, jamais une
+        échelle abstraite. Personne ne sait répondre « 3 sur 5 » à sa propre
+        raideur ; tout le monde sait dire « je mets dix minutes à me dérouiller ».
+     2. Chaque réponse porte un REPÈRE CONCRET — une durée, un nombre d'étages,
+        une hauteur de main. On répond sans réfléchir, et deux personnes
+        différentes répondent la même chose pour le même corps.
+     Barème : 4 réponses valant 3 / 2 / 1 / 0, toujours dans cet ordre.
+     L'ORDRE DES QUESTIONS COMPTE : trois par pilier, dans l'ordre des piliers.
+     C'est pillarOf() qui en dépend, pas un champ à côté de chaque question. */
+  q:[
+    { t:"Le matin, au saut du lit, votre dos est…",
+      h:"On parle des trente premières minutes de la journée.",
+      o:["Souple tout de suite, je n'y pense même pas",
+         "Un peu raide, ça part en 10 minutes",
+         "Raide une bonne partie de la matinée",
+         "Douloureux presque tous les matins"] },
+    { t:"Dans une journée normale, vous restez assis combien d'heures ?",
+      h:"Bureau, voiture, canapé, repas : tout compte.",
+      o:["Moins de 4 heures",
+         "Entre 4 et 6 heures",
+         "Entre 6 et 9 heures",
+         "Plus de 9 heures"] },
+    { t:"Vos épaules et votre nuque, en fin de journée ?",
+      h:"Vers 18 h, après une journée ordinaire.",
+      o:["Je ne les sens pas",
+         "Une tension légère, elle part le soir",
+         "Une tension qui gêne, j'ai besoin de m'étirer",
+         "Douleur régulière, parfois des maux de tête"] },
+
+    { t:"Dos au mur, vous levez les deux bras tendus au-dessus de la tête.",
+      h:"Talons, fesses et bas du dos restent au mur. Essayez maintenant.",
+      o:["Les deux mains touchent le mur, bras tendus",
+         "Presque, il reste quelques centimètres",
+         "Les mains restent loin du mur",
+         "Une épaule bloque ou ça fait mal"] },
+    { t:"Debout, jambes tendues, vous descendez les mains vers le sol.",
+      h:"Sans forcer ni rebondir. Jusqu'où arrivent vos doigts ?",
+      o:["Les paumes se posent à plat au sol",
+         "Le bout des doigts touche le sol",
+         "À mi-mollet",
+         "Aux genoux, ou à peine plus bas"] },
+    { t:"Vous vous accroupissez complètement, talons posés au sol.",
+      h:"Comme pour ramasser quelque chose, pieds à plat.",
+      o:["Je tiens 30 secondes sans effort",
+         "Quelques secondes, puis ça tire",
+         "Seulement en décollant les talons",
+         "Je n'y arrive pas, ou mes genoux refusent"] },
+
+    { t:"Assis par terre, vous vous relevez debout.",
+      h:"C'est l'un des meilleurs repères d'autonomie à long terme.",
+      o:["Sans les mains, d'un seul mouvement",
+         "En m'aidant d'une main",
+         "Avec les deux mains, ou un appui sur un meuble",
+         "Difficilement, ou je l'évite"] },
+    { t:"Sur une jambe, yeux ouverts, vous tenez combien de temps ?",
+      h:"Sans vous appuyer. Faites-le pour de vrai, ça prend 45 secondes.",
+      o:["Plus de 45 secondes, sans vaciller",
+         "Entre 20 et 45 secondes",
+         "Entre 10 et 20 secondes",
+         "Moins de 10 secondes"] },
+    { t:"Trois étages à pied, sans ascenseur.",
+      h:"Environ 50 marches, à votre rythme habituel.",
+      o:["Je monte sans y penser et je parle en arrivant",
+         "Essoufflé en haut, mais sans pause",
+         "Il me faut une pause en route",
+         "Je prends l'ascenseur dès qu'il y en a un"] },
+
+    { t:"Vos nuits, sur une semaine normale ?",
+      h:"Le sommeil est là où le corps répare ce que l'entraînement casse.",
+      o:["7 à 8 heures, et je me réveille reposé",
+         "7 à 8 heures, mais un sommeil léger",
+         "Autour de 6 heures",
+         "Moins de 6 heures, ou des nuits hachées"] },
+    { t:"Combien de fois par semaine transpirez-vous vraiment ?",
+      h:"Marche rapide, sport, travail physique : au moins 20 minutes d'affilée.",
+      o:["3 fois ou plus",
+         "2 fois",
+         "1 fois",
+         "Zéro, ou presque"] },
+    { t:"Une douleur qui revient toujours au même endroit ?",
+      h:"Celle que vous connaissez par cœur et que vous avez appris à contourner.",
+      o:["Aucune, mon corps me laisse tranquille",
+         "Une, légère, qui va et vient",
+         "Une, qui m'empêche certains gestes",
+         "Plusieurs, ou une qui est là en permanence"] }
+  ],
+
+  /* ---- Les quatre profils. Ni flatterie ni sermon. ---------------------- */
+  profiles:[
+    { min:80, title:"Corps libre",
+      text:"Votre corps fait ce que vous lui demandez, sans négocier. C'est rare, et ça ne tient pas tout seul : à ce niveau, ce qui compte n'est plus de progresser mais de ne rien perdre.",
+      cta:"Garder cette marge",
+      ctaText:"Le travail à ce stade est d'entretien et de charge : garder l'amplitude pendant qu'on ajoute de la force. C'est exactement ce que fait le personal training." },
+    { min:60, title:"Bonne base, deux trous dedans",
+      text:"L'ensemble tient debout et vous n'avez pas de limitation sérieuse. Mais une ou deux zones traînent, et ce sont elles qui finiront par décider de ce que vous ne pouvez plus faire.",
+      cta:"Boucher les trous avant qu'ils s'élargissent",
+      ctaText:"Ce profil se corrige vite, parce que la base est là. Quelques semaines de travail ciblé sur les deux zones faibles suffisent souvent à faire basculer le score." },
+    { min:40, title:"Ça tient, mais ça coince",
+      text:"Votre corps fonctionne, et il vous le fait payer. Vous avez déjà commencé à adapter vos gestes sans vous en rendre compte : c'est le signe qui précède la vraie limitation.",
+      cta:"Reprendre la main maintenant",
+      ctaText:"C'est le moment où un accompagnement change le plus de choses. Rien n'est installé, tout est encore réversible, et les progrès se voient en quelques séances." },
+    { min:0,  title:"Le corps demande qu'on s'en occupe",
+      text:"Plusieurs signaux sont au rouge en même temps. Ce n'est pas une fatalité et ce n'est pas une question de volonté : c'est une question de méthode, et de commencer au bon endroit.",
+      cta:"Commencer par le bon endroit",
+      ctaText:"À ce stade, s'y mettre seul mène à l'abandon ou à la blessure. Un bilan et un plan progressif, c'est ce qui fait la différence entre un mois et un an." }
+  ],
+
+  /* ---- Le plan d'action ------------------------------------------------
+     Deux niveaux par pilier : faible (< 50 %) et moyen (< 75 %). Au-dessus,
+     le pilier ne génère pas de conseil — un plan de six lignes n'est pas un plan. */
+  advice:{
+    colonne:{
+      low:{ t:"Casser la position assise", d:"Debout 2 minutes toutes les 45 minutes, c'est tout. Ce n'est pas la posture assise qui abîme le dos, c'est sa durée sans interruption." },
+      mid:{ t:"Ouvrir le haut du dos chaque matin", d:"Deux minutes d'extension thoracique au réveil, avant le café. C'est le geste qui rend le plus en rapport au temps investi." } },
+    ampli:{
+      low:{ t:"Hanches et chevilles d'abord", d:"Pas les ischio-jambiers. Quand les mains ne descendent pas, c'est presque toujours la hanche qui bloque, et on étire le mauvais endroit pendant des mois." },
+      mid:{ t:"Tenir plus longtemps, pas plus fort", d:"90 secondes par position, en respirant. L'amplitude vient du temps passé dedans, jamais de l'intensité de la traction." } },
+    force:{
+      low:{ t:"Se relever du sol, dix fois par jour", d:"Sans matériel, chez vous. C'est le mouvement qui prédit le mieux l'autonomie après 60 ans, et il se travaille en s'asseyant par terre pour regarder la télé." },
+      mid:{ t:"Une jambe à la fois", d:"Monter une marche, tenir en équilibre en vous brossant les dents. L'équilibre ne se perd pas avec l'âge, il se perd avec le manque d'occasions." } },
+    recup:{
+      low:{ t:"Le sommeil avant l'entraînement", d:"Ajouter des séances sur six heures de nuit, c'est creuser plus vite. Trente minutes de coucher gagnées valent mieux qu'une séance de plus." },
+      mid:{ t:"Trois fois vingt minutes", d:"Mieux que deux heures le samedi. Le corps répond à la fréquence, pas au volume accumulé d'un coup." } }
+  },
+  adviceNone:{ t:"Ne rien perdre", d:"À ce niveau, le vrai risque n'est pas la limitation mais l'arrêt. Deux séances structurées par semaine suffisent à tenir cette marge pendant des années." },
+
+  imgTitle:"Score mobilité",
+  imgFoot:"Faites le test : hmt-coaching.pages.dev/score"
+},
+
+/* ------------------------------------------------------------------ EN -- */
+en: {
+  htmlLang:'en',
+  docTitle:"Mobility Score — Health & Mobility Training",
+  brandSub:"Mobility score",
+
+  h1:"Your body has an age.<br>Your mobility has <em>another</em>.",
+  lede:"12 questions to find out where you really stand: what holds, what catches, and where to start.",
+  f1:"90 seconds", f2:"Instant result", f3:"No sign-up",
+  go:"Start the test",
+  footBrand:"Eric Domi · Studio Nations &amp; Studio Versoix, Geneva",
+  legal1:"This test is a training marker, not a medical diagnosis. If you are in pain, see a health professional.",
+
+  step:function(i,n){ return 'Question ' + i + ' of ' + n; },
+  back:"Previous question",
+
+  den:"OUT OF 100",
+  secDetail:"The detail",
+  secStart:"Where to start",
+  wa:"Message on WhatsApp",
+  offers:"See offers and schedule",
+  dl:"Download my score",
+  again:"Take the test again",
+  legal2:"This score is a training marker, not a medical diagnosis. Pain that lasts, or that wakes you at night, should be seen by a doctor.",
+  file:"mobility-score",
+
+  wamsg:function(s,name,pct){
+    return "Hello Eric, I took the mobility test on your site. I scored "
+         + s + "/100, with " + name.toLowerCase() + " at " + pct
+         + "%. I'd like to talk it through with you.";
+  },
+
+  pillars:[
+    { name:"Spine & posture",    hint:"Back, neck, sitting"           },
+    { name:"Range of motion",    hint:"Shoulders, hips, ankles"       },
+    { name:"Strength & balance", hint:"Getting up, holding, climbing" },
+    { name:"Recovery",           hint:"Sleep, activity, pain"         }
+  ],
+
+  q:[
+    { t:"First thing in the morning, your back is…",
+      h:"We mean the first thirty minutes of the day.",
+      o:["Loose straight away, I don't even think about it",
+         "A little stiff, it clears in 10 minutes",
+         "Stiff for most of the morning",
+         "Painful almost every morning"] },
+    { t:"On an ordinary day, how many hours do you spend sitting?",
+      h:"Desk, car, sofa, meals: it all counts.",
+      o:["Less than 4 hours",
+         "Between 4 and 6 hours",
+         "Between 6 and 9 hours",
+         "More than 9 hours"] },
+    { t:"Your shoulders and neck at the end of the day?",
+      h:"Around 6 pm, after an ordinary day.",
+      o:["I don't notice them",
+         "Mild tension, gone by the evening",
+         "Tension that bothers me, I need to stretch",
+         "Regular pain, sometimes headaches"] },
+
+    { t:"Back against a wall, raise both arms straight overhead.",
+      h:"Heels, hips and lower back stay on the wall. Try it now.",
+      o:["Both hands touch the wall, arms straight",
+         "Almost, a few centimetres short",
+         "My hands stay well away from the wall",
+         "One shoulder blocks, or it hurts"] },
+    { t:"Standing, legs straight, reach your hands down towards the floor.",
+      h:"No forcing, no bouncing. How far do your fingers get?",
+      o:["Palms flat on the floor",
+         "Fingertips touch the floor",
+         "Mid-calf",
+         "Knees, or barely below"] },
+    { t:"Squat all the way down, heels on the floor.",
+      h:"As if picking something up, feet flat.",
+      o:["I hold it 30 seconds without effort",
+         "A few seconds, then it pulls",
+         "Only with my heels lifted",
+         "I can't, or my knees refuse"] },
+
+    { t:"Sitting on the floor, you stand back up.",
+      h:"One of the best long-term markers of independence.",
+      o:["No hands, in one movement",
+         "Using one hand",
+         "Both hands, or leaning on furniture",
+         "With difficulty, or I avoid it"] },
+    { t:"Standing on one leg, eyes open, how long do you hold?",
+      h:"No support. Actually do it, it takes 45 seconds.",
+      o:["More than 45 seconds, rock steady",
+         "Between 20 and 45 seconds",
+         "Between 10 and 20 seconds",
+         "Less than 10 seconds"] },
+    { t:"Three flights of stairs, no lift.",
+      h:"About 50 steps, at your usual pace.",
+      o:["I don't think about it and I can talk at the top",
+         "Out of breath at the top, but no stop",
+         "I need a pause on the way",
+         "I take the lift whenever there is one"] },
+
+    { t:"Your nights, in a normal week?",
+      h:"Sleep is where the body repairs what training breaks.",
+      o:["7 to 8 hours, and I wake up rested",
+         "7 to 8 hours, but light sleep",
+         "Around 6 hours",
+         "Less than 6 hours, or broken nights"] },
+    { t:"How often a week do you genuinely break a sweat?",
+      h:"Brisk walking, sport, physical work: at least 20 minutes at a stretch.",
+      o:["3 times or more",
+         "Twice",
+         "Once",
+         "Never, or close to it"] },
+    { t:"A pain that always comes back to the same place?",
+      h:"The one you know by heart and have learned to work around.",
+      o:["None, my body leaves me alone",
+         "One, mild, it comes and goes",
+         "One, and it stops me doing certain things",
+         "Several, or one that is there permanently"] }
+  ],
+
+  profiles:[
+    { min:80, title:"Free to move",
+      text:"Your body does what you ask of it, no negotiation. That is rare, and it does not hold on its own: at this level the job is no longer to progress, but to lose nothing.",
+      cta:"Keep that margin",
+      ctaText:"The work at this stage is upkeep and load: holding the range while adding strength. That is exactly what personal training is for." },
+    { min:60, title:"Solid base, two holes in it",
+      text:"The whole thing stands up and you have no serious limitation. But one or two areas are lagging, and those are the ones that will end up deciding what you can no longer do.",
+      cta:"Close the gaps before they widen",
+      ctaText:"This profile corrects quickly, because the base is there. A few weeks of targeted work on the two weak areas is often enough to move the score." },
+    { min:40, title:"It holds, but it catches",
+      text:"Your body works, and it makes you pay for it. You have already started adapting your movements without noticing: that is the sign that comes before real limitation.",
+      cta:"Take back control now",
+      ctaText:"This is the point where coaching changes the most. Nothing is settled yet, everything is still reversible, and progress shows within a few sessions." },
+    { min:0,  title:"Your body is asking for attention",
+      text:"Several signals are red at the same time. This is not a life sentence and it is not a question of willpower: it is a question of method, and of starting in the right place.",
+      cta:"Start in the right place",
+      ctaText:"At this stage, going it alone leads to giving up or getting hurt. An assessment and a progressive plan is the difference between a month and a year." }
+  ],
+
+  advice:{
+    colonne:{
+      low:{ t:"Break up the sitting", d:"Two minutes on your feet every 45 minutes, that is all. It is not sitting that wrecks a back, it is sitting unbroken." },
+      mid:{ t:"Open the upper back every morning", d:"Two minutes of thoracic extension on waking, before coffee. It is the movement with the best return on time spent." } },
+    ampli:{
+      low:{ t:"Hips and ankles first", d:"Not the hamstrings. When your hands will not go down, it is nearly always the hip that blocks, and people stretch the wrong place for months." },
+      mid:{ t:"Hold longer, not harder", d:"90 seconds per position, breathing. Range comes from time spent in it, never from how hard you pull." } },
+    force:{
+      low:{ t:"Get up off the floor, ten times a day", d:"No equipment, at home. It is the movement that best predicts independence after 60, and you train it by sitting on the floor to watch television." },
+      mid:{ t:"One leg at a time", d:"Step up onto a stair, balance on one foot while brushing your teeth. Balance is not lost to age, it is lost to lack of occasions." } },
+    recup:{
+      low:{ t:"Sleep before training", d:"Adding sessions on top of six hours a night is digging faster. Thirty minutes earlier to bed beats one more session." },
+      mid:{ t:"Three times twenty minutes", d:"Better than two hours on Saturday. The body answers frequency, not volume dumped all at once." } }
+  },
+  adviceNone:{ t:"Lose nothing", d:"At this level the real risk is not limitation, it is stopping. Two structured sessions a week is enough to hold this margin for years." },
+
+  imgTitle:"Mobility Score",
+  imgFoot:"Take the test: hmt-coaching.pages.dev/score"
+}
+
+};
+
+/* Clés des piliers. Les libellés changent avec la langue, les clés jamais :
+   c'est par elles que les conseils retrouvent leur pilier. */
+var PKEY = ['colonne','ampli','force','recup'];
+
+/* Question i → pilier. Trois questions par pilier, dans l'ordre des piliers. */
+function pillarOf(i){ return Math.floor(i / 3); }
 
 /* La couleur d'une barre dit son NIVEAU, pas de quel pilier elle parle.
    Une couleur par pilier serait décorative et mentirait : « Récupération »
@@ -428,168 +776,102 @@ function levelColor(pct){
   return '#34D399';                 // success — 8,98:1
 }
 
-var Q = [
-  /* --- Colonne & posture ------------------------------------------------ */
-  { p:0,
-    t:"Le matin, au saut du lit, votre dos est…",
-    h:"On parle des trente premières minutes de la journée.",
-    o:["Souple tout de suite, je n'y pense même pas",
-       "Un peu raide, ça part en 10 minutes",
-       "Raide une bonne partie de la matinée",
-       "Douloureux presque tous les matins"] },
-  { p:0,
-    t:"Dans une journée normale, vous restez assis combien d'heures ?",
-    h:"Bureau, voiture, canapé, repas : tout compte.",
-    o:["Moins de 4 heures",
-       "Entre 4 et 6 heures",
-       "Entre 6 et 9 heures",
-       "Plus de 9 heures"] },
-  { p:0,
-    t:"Vos épaules et votre nuque, en fin de journée ?",
-    h:"Vers 18 h, après une journée ordinaire.",
-    o:["Je ne les sens pas",
-       "Une tension légère, elle part le soir",
-       "Une tension qui gêne, j'ai besoin de m'étirer",
-       "Douleur régulière, parfois des maux de tête"] },
-
-  /* --- Amplitude -------------------------------------------------------- */
-  { p:1,
-    t:"Dos au mur, vous levez les deux bras tendus au-dessus de la tête.",
-    h:"Talons, fesses et bas du dos restent au mur. Essayez maintenant.",
-    o:["Les deux mains touchent le mur, bras tendus",
-       "Presque, il reste quelques centimètres",
-       "Les mains restent loin du mur",
-       "Une épaule bloque ou ça fait mal"] },
-  { p:1,
-    t:"Debout, jambes tendues, vous descendez les mains vers le sol.",
-    h:"Sans forcer ni rebondir. Jusqu'où arrivent vos doigts ?",
-    o:["Les paumes se posent à plat au sol",
-       "Le bout des doigts touche le sol",
-       "À mi-mollet",
-       "Aux genoux, ou à peine plus bas"] },
-  { p:1,
-    t:"Vous vous accroupissez complètement, talons posés au sol.",
-    h:"Comme pour ramasser quelque chose, pieds à plat.",
-    o:["Je tiens 30 secondes sans effort",
-       "Quelques secondes, puis ça tire",
-       "Seulement en décollant les talons",
-       "Je n'y arrive pas, ou mes genoux refusent"] },
-
-  /* --- Force & équilibre ------------------------------------------------ */
-  { p:2,
-    t:"Assis par terre, vous vous relevez debout.",
-    h:"C'est l'un des meilleurs repères d'autonomie à long terme.",
-    o:["Sans les mains, d'un seul mouvement",
-       "En m'aidant d'une main",
-       "Avec les deux mains, ou un appui sur un meuble",
-       "Difficilement, ou je l'évite"] },
-  { p:2,
-    t:"Sur une jambe, yeux ouverts, vous tenez combien de temps ?",
-    h:"Sans vous appuyer. Faites-le pour de vrai, ça prend 45 secondes.",
-    o:["Plus de 45 secondes, sans vaciller",
-       "Entre 20 et 45 secondes",
-       "Entre 10 et 20 secondes",
-       "Moins de 10 secondes"] },
-  { p:2,
-    t:"Trois étages à pied, sans ascenseur.",
-    h:"Environ 50 marches, à votre rythme habituel.",
-    o:["Je monte sans y penser et je parle en arrivant",
-       "Essoufflé en haut, mais sans pause",
-       "Il me faut une pause en route",
-       "Je prends l'ascenseur dès qu'il y en a un"] },
-
-  /* --- Récupération ----------------------------------------------------- */
-  { p:3,
-    t:"Vos nuits, sur une semaine normale ?",
-    h:"Le sommeil est là où le corps répare ce que l'entraînement casse.",
-    o:["7 à 8 heures, et je me réveille reposé",
-       "7 à 8 heures, mais un sommeil léger",
-       "Autour de 6 heures",
-       "Moins de 6 heures, ou des nuits hachées"] },
-  { p:3,
-    t:"Combien de fois par semaine transpirez-vous vraiment ?",
-    h:"Marche rapide, sport, travail physique : au moins 20 minutes d'affilée.",
-    o:["3 fois ou plus",
-       "2 fois",
-       "1 fois",
-       "Zéro, ou presque"] },
-  { p:3,
-    t:"Une douleur qui revient toujours au même endroit ?",
-    h:"Celle que vous connaissez par cœur et que vous avez appris à contourner.",
-    o:["Aucune, mon corps me laisse tranquille",
-       "Une, légère, qui va et vient",
-       "Une, qui m'empêche certains gestes",
-       "Plusieurs, ou une qui est là en permanence"] }
-];
-
 /* ===========================================================================
-   LES QUATRE PROFILS
-   Ni flatterie ni sermon. On nomme ce qui est, on dit ce qui s'ouvre.
+   ÉTAT
    ======================================================================== */
-var PROFILES = [
-  { min:80, title:"Corps libre",
-    text:"Votre corps fait ce que vous lui demandez, sans négocier. C'est rare, et ça ne tient pas tout seul : à ce niveau, ce qui compte n'est plus de progresser mais de ne rien perdre.",
-    cta:"Garder cette marge",
-    ctaText:"Le travail à ce stade est d'entretien et de charge : garder l'amplitude pendant qu'on ajoute de la force. C'est exactement ce que fait le personal training." },
-  { min:60, title:"Bonne base, deux trous dedans",
-    text:"L'ensemble tient debout et vous n'avez pas de limitation sérieuse. Mais une ou deux zones traînent, et ce sont elles qui finiront par décider de ce que vous ne pouvez plus faire.",
-    cta:"Boucher les trous avant qu'ils s'élargissent",
-    ctaText:"Ce profil se corrige vite, parce que la base est là. Quelques semaines de travail ciblé sur les deux zones faibles suffisent souvent à faire basculer le score." },
-  { min:40, title:"Ça tient, mais ça coince",
-    text:"Votre corps fonctionne, et il vous le fait payer. Vous avez déjà commencé à adapter vos gestes sans vous en rendre compte : c'est le signe qui précède la vraie limitation.",
-    cta:"Reprendre la main maintenant",
-    ctaText:"C'est le moment où un accompagnement change le plus de choses. Rien n'est installé, tout est encore réversible, et les progrès se voient en quelques séances." },
-  { min:0,  title:"Le corps demande qu'on s'en occupe",
-    text:"Plusieurs signaux sont au rouge en même temps. Ce n'est pas une fatalité et ce n'est pas une question de volonté : c'est une question de méthode, et de commencer au bon endroit.",
-    cta:"Commencer par le bon endroit",
-    ctaText:"À ce stade, s'y mettre seul mène à l'abandon ou à la blessure. Un bilan et un plan progressif, c'est ce qui fait la différence entre un mois et un an." }
-];
-
-/* ===========================================================================
-   LE PLAN D'ACTION
-   Deux niveaux par pilier : faible (< 50 %) et moyen (< 75 %). Au-dessus,
-   le pilier ne génère pas de conseil — un plan de six lignes n'est pas un plan.
-   ======================================================================== */
-var ADVICE = {
-  colonne:{
-    low:{ t:"Casser la position assise", d:"Debout 2 minutes toutes les 45 minutes, c'est tout. Ce n'est pas la posture assise qui abîme le dos, c'est sa durée sans interruption." },
-    mid:{ t:"Ouvrir le haut du dos chaque matin", d:"Deux minutes d'extension thoracique au réveil, avant le café. C'est le geste qui rend le plus en rapport au temps investi." }
-  },
-  ampli:{
-    low:{ t:"Hanches et chevilles d'abord", d:"Pas les ischio-jambiers. Quand les mains ne descendent pas, c'est presque toujours la hanche qui bloque, et on étire le mauvais endroit pendant des mois." },
-    mid:{ t:"Tenir plus longtemps, pas plus fort", d:"90 secondes par position, en respirant. L'amplitude vient du temps passé dedans, jamais de l'intensité de la traction." }
-  },
-  force:{
-    low:{ t:"Se relever du sol, dix fois par jour", d:"Sans matériel, chez vous. C'est le mouvement qui prédit le mieux l'autonomie après 60 ans, et il se travaille en s'asseyant par terre pour regarder la télé." },
-    mid:{ t:"Une jambe à la fois", d:"Monter une marche, tenir en équilibre en vous brossant les dents. L'équilibre ne se perd pas avec l'âge, il se perd avec le manque d'occasions." }
-  },
-  recup:{
-    low:{ t:"Le sommeil avant l'entraînement", d:"Ajouter des séances sur six heures de nuit, c'est creuser plus vite. Trente minutes de coucher gagnées valent mieux qu'une séance de plus." },
-    mid:{ t:"Trois fois vingt minutes", d:"Mieux que deux heures le samedi. Le corps répond à la fréquence, pas au volume accumulé d'un coup." }
-  }
-};
-
-/* ===========================================================================
-   MOTEUR
-   ======================================================================== */
-var answers = new Array(Q.length).fill(null);
+var L = null;                 // le dictionnaire de la langue courante
+var lang = 'fr';
+var answers = [];
 var cur = 0;
 var scored = null;
 
 var $ = function(id){ return document.getElementById(id); };
 
+/* ===========================================================================
+   LANGUE
+   ======================================================================== */
+function pickLang(){
+  /* Priorité : ce que dit l'URL, puis ce qu'on a retenu, puis le navigateur.
+     Le défaut est le français, le studio est à Genève. */
+  var p = new URLSearchParams(location.search).get('lang');
+  if (p === 'fr' || p === 'en') return p;
+  try {
+    var saved = localStorage.getItem('hmt_score_lang');
+    if (saved === 'fr' || saved === 'en') return saved;
+  } catch (e) {}
+  var nav = (navigator.language || 'fr').slice(0, 2).toLowerCase();
+  return nav === 'fr' ? 'fr' : 'en';
+}
+
+function setLang(l){
+  lang = (l === 'en') ? 'en' : 'fr';
+  L = STR[lang];
+  try { localStorage.setItem('hmt_score_lang', lang); } catch (e) {}
+
+  document.documentElement.lang = L.htmlLang;
+  document.title = L.docTitle;
+
+  Array.prototype.forEach.call($('lang').children, function(b){
+    var on = (b.getAttribute('data-l') === lang);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+
+  /* Accueil */
+  $('brandSub').textContent = L.brandSub;
+  $('h1').innerHTML = L.h1;
+  $('lede').textContent = L.lede;
+  $('f1').textContent = L.f1;
+  $('f2').textContent = L.f2;
+  $('f3').textContent = L.f3;
+  $('go').textContent = L.go;
+  $('footBrand').innerHTML = L.footBrand;
+  $('legal1').textContent = L.legal1;
+
+  var ul = $('plist');
+  ul.innerHTML = '';
+  L.pillars.forEach(function(p){
+    var li = document.createElement('li');
+    li.innerHTML = '<span class="dot"></span><span><b></b><small></small></span>';
+    li.querySelector('b').textContent = p.name;
+    li.querySelector('small').textContent = p.hint;
+    ul.appendChild(li);
+  });
+
+  /* Questions */
+  $('backLabel').textContent = L.back;
+
+  /* Résultat */
+  $('den').textContent = L.den;
+  $('secDetail').textContent = L.secDetail;
+  $('secStart').textContent = L.secStart;
+  $('waLabel').textContent = L.wa;
+  $('offers').textContent = L.offers;
+  $('dl').textContent = L.dl;
+  $('again').textContent = L.again;
+  $('legal2').textContent = L.legal2;
+
+  /* Si on est déjà en train de répondre, ou déjà au résultat, on redessine
+     dans la nouvelle langue sans perdre une seule réponse. */
+  if ($('quiz').classList.contains('live')) render();
+  if ($('result').classList.contains('live') && scored) paintResult();
+}
+
+/* ===========================================================================
+   MOTEUR
+   ======================================================================== */
 function show(id){
   ['intro','quiz','result'].forEach(function(s){
     $(s).classList.toggle('live', s === id);
   });
-  window.scrollTo({ top:0, behavior:'instant' in document.documentElement.style ? 'instant' : 'auto' });
+  window.scrollTo(0, 0);
 }
 
 function render(){
-  var q = Q[cur];
-  $('pstep').textContent = 'Question ' + (cur + 1) + ' / ' + Q.length;
-  $('ppillar').textContent = PILLARS[q.p].name;
-  $('pfill').style.width = ((cur + 1) / Q.length * 100) + '%';
+  var q = L.q[cur], n = L.q.length;
+  $('pstep').textContent = L.step(cur + 1, n);
+  $('ppillar').textContent = L.pillars[pillarOf(cur)].name;
+  $('pfill').style.width = ((cur + 1) / n * 100) + '%';
   $('qtext').textContent = q.t;
   $('qhint').textContent = q.h;
   $('back').hidden = (cur === 0);
@@ -610,50 +892,42 @@ function render(){
 
 function pick(pts){
   answers[cur] = pts;
-  if (cur < Q.length - 1){
-    cur++;
-    render();
-  } else {
-    finish();
-  }
+  if (cur < L.q.length - 1){ cur++; render(); }
+  else { finish(); }
 }
 
 function compute(){
-  var per = {};
-  PILLARS.forEach(function(p){ per[p.key] = { got:0, max:0 }; });
-  Q.forEach(function(q, i){
-    var k = PILLARS[q.p].key;
-    per[k].got += (answers[i] || 0);
-    per[k].max += 3;
+  var got = [0,0,0,0], max = [0,0,0,0];
+  answers.forEach(function(a, i){
+    var p = pillarOf(i);
+    got[p] += (a || 0);
+    max[p] += 3;
   });
-  var got = 0, max = 0;
-  PILLARS.forEach(function(p){ got += per[p.key].got; max += per[p.key].max; });
+  var g = 0, m = 0;
+  for (var i = 0; i < 4; i++){ g += got[i]; m += max[i]; }
   return {
-    total: Math.round(got / max * 100),
-    pillars: PILLARS.map(function(p){
-      var pct = Math.round(per[p.key].got / per[p.key].max * 100);
-      return { key:p.key, name:p.name, pct:pct, color:levelColor(pct) };
+    total: Math.round(g / m * 100),
+    pillars: PKEY.map(function(key, i){
+      var pct = Math.round(got[i] / max[i] * 100);
+      return { key:key, idx:i, pct:pct, color:levelColor(pct) };
     })
   };
 }
 
-function finish(){
-  scored = compute();
+/* Tout ce qui s'écrit sur l'écran de résultat, et rien d'autre : appelé à la
+   fin du test, et rappelé tel quel quand la langue change en cours de lecture. */
+function paintResult(){
   var s = scored.total;
 
-  var prof = PROFILES.find(function(p){ return s >= p.min; });
+  var prof = L.profiles.find(function(p){ return s >= p.min; });
   $('vtitle').textContent = prof.title;
   $('vtext').textContent  = prof.text;
   $('ctatitle').textContent = prof.cta;
   $('ctatext').textContent  = prof.ctaText;
 
-  /* Le message WhatsApp part pré-rempli avec le score et la zone faible :
-     Eric reçoit un contexte, pas un « bonjour » de plus à qualifier. */
   var weakest = scored.pillars.slice().sort(function(a,b){ return a.pct - b.pct; })[0];
-  var msg = "Bonjour Eric, j'ai fait le test de mobilité sur votre site. "
-          + "J'obtiens " + s + "/100, avec " + weakest.name.toLowerCase()
-          + " à " + weakest.pct + "%. J'aimerais en parler avec vous.";
-  $('wa').href = 'https://wa.me/41767276415?text=' + encodeURIComponent(msg);
+  $('wa').href = 'https://wa.me/41767276415?text='
+    + encodeURIComponent(L.wamsg(s, L.pillars[weakest.idx].name, weakest.pct));
 
   /* Barres par pilier */
   var bars = $('bars');
@@ -664,9 +938,10 @@ function finish(){
     row.innerHTML =
       '<div class="bar-top"><b></b><span></span></div>' +
       '<div class="bar-rail"><div class="bar-fill"></div></div>';
-    row.querySelector('b').textContent = p.name;
-    row.querySelector('span').textContent = p.pct + '%';
-    row.querySelector('span').style.color = p.color;
+    row.querySelector('b').textContent = L.pillars[p.idx].name;
+    var val = row.querySelector('span');
+    val.textContent = p.pct + '%';
+    val.style.color = p.color;
     var fill = row.querySelector('.bar-fill');
     fill.style.background = p.color;
     bars.appendChild(row);
@@ -677,16 +952,15 @@ function finish(){
      Si tout va bien, un seul message d'entretien — pas de conseil inventé. */
   var list = $('advices');
   list.innerHTML = '';
-  var ranked = scored.pillars.slice().sort(function(a,b){ return a.pct - b.pct; });
   var picked = [];
-  ranked.forEach(function(p){
-    if (picked.length >= 3) return;
-    var lvl = p.pct < 50 ? 'low' : (p.pct < 75 ? 'mid' : null);
-    if (lvl) picked.push(ADVICE[p.key][lvl]);
-  });
-  if (!picked.length){
-    picked.push({ t:"Ne rien perdre", d:"À ce niveau, le vrai risque n'est pas la limitation mais l'arrêt. Deux séances structurées par semaine suffisent à tenir cette marge pendant des années." });
-  }
+  scored.pillars.slice().sort(function(a,b){ return a.pct - b.pct; })
+    .forEach(function(p){
+      if (picked.length >= 3) return;
+      var lvl = p.pct < 50 ? 'low' : (p.pct < 75 ? 'mid' : null);
+      if (lvl) picked.push(L.advice[p.key][lvl]);
+    });
+  if (!picked.length) picked.push(L.adviceNone);
+
   picked.forEach(function(a, i){
     var el = document.createElement('div');
     el.className = 'advice';
@@ -696,18 +970,21 @@ function finish(){
     el.querySelector('p').textContent = a.d;
     list.appendChild(el);
   });
+}
 
+function finish(){
+  scored = compute();
+  paintResult();
   show('result');
 
   /* Anneau + compteur. 2πr = 565,5 pour r = 90. */
-  var C = 565.5;
+  var s = scored.total, C = 565.5;
   setTimeout(function(){ $('arc').style.strokeDashoffset = C * (1 - s / 100); }, 90);
   var t0 = null;
   function tick(ts){
     if (!t0) t0 = ts;
     var k = Math.min((ts - t0) / 1100, 1);
-    var e = 1 - Math.pow(1 - k, 3);
-    $('num').textContent = Math.round(s * e);
+    $('num').textContent = Math.round(s * (1 - Math.pow(1 - k, 3)));
     if (k < 1) requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
@@ -715,10 +992,12 @@ function finish(){
 
 /* ===========================================================================
    L'IMAGE À PARTAGER — 1080 × 1350, le format qui passe en post comme en story.
-   Tout est dessiné au canvas, aucune dépendance, aucun appel réseau.
+   Tout est dessiné au canvas, aucune dépendance, aucun appel réseau. Elle sort
+   dans la langue affichée au moment du clic.
    ======================================================================== */
-/* Le logo est préchargé au chargement de la page : makeImage() est synchrone,
-   et une image pas encore arrivée se dessinerait en rien, sans erreur. */
+
+/* Le logo est préchargé : makeImage() est synchrone, et une image pas encore
+   arrivée se dessinerait en rien, sans erreur. */
 var LOGO = new Image();
 LOGO.src = 'logo.png';
 
@@ -741,13 +1020,12 @@ function makeImage(){
     g.drawImage(LOGO, W/2 - 56, 62, 112, 112);
   }
 
-  /* Bandeau de marque */
   g.fillStyle = '#8A94A6';
   g.font = '600 26px Inter, sans-serif';
   g.fillText('HEALTH & MOBILITY TRAINING', W/2, 228);
   g.fillStyle = '#FFFFFF';
   g.font = '600 42px Inter, sans-serif';
-  g.fillText('Score mobilité', W/2, 284);
+  g.fillText(L.imgTitle, W/2, 284);
 
   /* Anneau */
   var cx = W/2, cy = 590, r = 180;
@@ -764,10 +1042,10 @@ function makeImage(){
   g.fillText(String(s), cx, cy + 38);
   g.fillStyle = '#8A94A6';
   g.font = '400 30px Inter, sans-serif';
-  g.fillText('SUR 100', cx, cy + 98);
+  g.fillText(L.den, cx, cy + 98);
 
   /* Profil */
-  var prof = PROFILES.find(function(p){ return s >= p.min; });
+  var prof = L.profiles.find(function(p){ return s >= p.min; });
   g.fillStyle = '#FFFFFF';
   g.font = '600 52px Inter, sans-serif';
   g.fillText(prof.title, W/2, 876);
@@ -778,7 +1056,7 @@ function makeImage(){
     g.textAlign = 'left';
     g.fillStyle = '#FFFFFF';
     g.font = '400 30px Inter, sans-serif';
-    g.fillText(p.name, bx, y);
+    g.fillText(L.pillars[p.idx].name, bx, y);
     g.textAlign = 'right';
     g.fillStyle = p.color;
     g.font = '600 30px Inter, sans-serif';
@@ -791,11 +1069,10 @@ function makeImage(){
     y += 80;
   });
 
-  /* Pied */
   g.textAlign = 'center';
   g.fillStyle = '#8A94A6';
   g.font = '400 28px Inter, sans-serif';
-  g.fillText('Faites le test : hmt-coaching.pages.dev/score', W/2, 1300);
+  g.fillText(L.imgFoot, W/2, 1300);
 
   return cv;
 }
@@ -813,14 +1090,23 @@ function roundRect(g, x, y, w, h, r){
 /* ===========================================================================
    BRANCHEMENTS
    ======================================================================== */
-$('go').addEventListener('click', function(){ show('quiz'); render(); });
+Array.prototype.forEach.call($('lang').children, function(b){
+  b.addEventListener('click', function(){ setLang(b.getAttribute('data-l')); });
+});
+
+$('go').addEventListener('click', function(){
+  answers = new Array(L.q.length).fill(null);
+  cur = 0;
+  show('quiz');
+  render();
+});
 
 $('back').addEventListener('click', function(){
   if (cur > 0){ cur--; render(); }
 });
 
 $('again').addEventListener('click', function(){
-  answers = new Array(Q.length).fill(null);
+  answers = new Array(L.q.length).fill(null);
   cur = 0;
   $('arc').style.strokeDashoffset = '565.5';
   $('num').textContent = '0';
@@ -833,7 +1119,7 @@ $('dl').addEventListener('click', function(){
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'score-mobilite-' + scored.total + '.png';
+    a.download = L.file + '-' + scored.total + '.png';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
   }, 'image/png');
@@ -845,6 +1131,8 @@ document.addEventListener('keydown', function(e){
   if (e.key >= '1' && e.key <= '4'){ pick(3 - (parseInt(e.key, 10) - 1)); }
   if (e.key === 'Backspace' && cur > 0){ e.preventDefault(); cur--; render(); }
 });
+
+setLang(pickLang());
 </script>
 </body>
 </html>
