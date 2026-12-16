@@ -298,25 +298,49 @@ async function onWaitlist(bookingId: string) {
  */
 async function water() {
   const { iso } = zurichToday();
+  const CIBLE_ML = 2500;
   const { data: clients } = await admin.from("profiles").select("id").eq("role", "client");
   const { data: logs } = await admin.from("daily_logs").select("client_id, water_ml").eq("day", iso);
-  const faits = new Set((logs ?? []).filter((l) => (l.water_ml ?? 0) > 0).map((l) => l.client_id));
+  const bu = new Map((logs ?? []).map((l) => [l.client_id, l.water_ml ?? 0]));
   let sent = 0;
+  let cibles = 0;
   for (const c of clients ?? []) {
-    if (faits.has(c.id)) continue;
+    const ml = bu.get(c.id) ?? 0;
+    // LE FILTRE EST LA CIBLE, PAS LA SAISIE, et c'est une correction du 16.12. Tant que
+    // le rappel partait une fois par jour, « n'a rien note » suffisait. A quatre passages
+    // il devient absurde : un client qui boit 0,5 L a 8 h et le note ne recevrait plus
+    // rien de la journee, alors que c'est exactement lui qu'il faut relancer a midi.
+    // Celui qui a atteint ses 2,5 L n'est plus relance du tout — c'est ce qui empeche les
+    // quatre rappels de devenir du bruit, et le bruit est ce qui apprend aux gens a
+    // ignorer les notifications de l'app.
+    if (ml >= CIBLE_ML) continue;
+    cibles++;
     const en = (await langOf(c.id)) === "en";
+    const litres = (v: number) => (v / 1000).toLocaleString(en ? "en-GB" : "fr-CH", { maximumFractionDigits: 1 });
     sent += await sendTo([c.id], {
       // Le message ENCOURAGE et rappelle la cible, il ne reclame pas une saisie : Eric
       // veut que ses clients boivent, pas qu'ils remplissent un formulaire.
       title: en ? "Your water today 💧" : "Ton eau aujourd'hui 💧",
-      body: en
-        ? "Aiming for 2.5 L — where are you at? Log today's water."
-        : "Objectif 2,5 L : tu en es où ? Note ce que tu as bu aujourd'hui.",
+      // L'ETAT D'AVANCEMENT EST DANS LE MESSAGE. Avec quatre rappels identiques, le
+      // deuxieme n'apprend rien de plus que le premier et on arrete de les lire. « Tu en
+      // es a 0,8 L sur 2,5 » donne une raison de rouvrir l'app a 16 h qu'on n'avait pas a
+      // 8 h. Le reste a boire est calcule plutot que laisse au client.
+      body:
+        ml === 0
+          ? en
+            ? "2.5 L today. Log what you drink as you go."
+            : "Objectif 2,5 L aujourd'hui. Note ce que tu bois, au fur et à mesure."
+          : en
+            ? `You're at ${litres(ml)} L of 2.5. ${litres(CIBLE_ML - ml)} L to go.`
+            : `Tu en es à ${litres(ml)} L sur 2,5. Il te reste ${litres(CIBLE_ML - ml)} L.`,
       url: "/",
+      // Le meme tag toute la journee : chaque rappel REMPLACE le precedent sur l'ecran du
+      // client au lieu de s'empiler. Quatre notifications d'eau en pile, c'est la pile
+      // qu'on balaie sans lire.
       tag: "eau-" + iso,
     });
   }
-  return { sent, cibles: (clients?.length ?? 0) - faits.size };
+  return { sent, cibles };
 }
 
 /**

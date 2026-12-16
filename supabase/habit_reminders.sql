@@ -1,5 +1,5 @@
 -- Deux rappels d'habitudes, demandés par Eric le 15.12.
---   · le soir AVANT 20:00  → « note ce que tu as bu »
+--   · eau : 08:00, 12:00, 16:00 et 20:00 à Genève → « où en es-tu de tes 2,5 L ? »
 --   · le lendemain AVANT midi → « note ta nuit »
 --
 -- À exécuter dans l'éditeur SQL Supabase, mais SEULEMENT une fois que les deux
@@ -30,7 +30,24 @@
 select cron.unschedule('hmt-water-reminders') where exists (select 1 from cron.job where jobname = 'hmt-water-reminders');
 select cron.unschedule('hmt-sleep-reminders') where exists (select 1 from cron.job where jobname = 'hmt-sleep-reminders');
 
-select cron.schedule('hmt-water-reminders', '30 17 * * *', $$select public.call_push('{"type":"water"}'::jsonb)$$);
+-- QUATRE PASSAGES, demandes par Eric le 16.12 : 08:00, 12:00, 16:00 et 20:00 a Geneve.
+--
+-- Le cron tourne TOUTES LES HEURES et c'est la requete qui decide, au lieu de quatre
+-- horaires fixes en UTC. Ce n'est pas de la coquetterie : `pg_cron` ne connait que l'UTC,
+-- et quatre heures gravees pour l'hiver deviendraient 09:00, 13:00, 17:00 et 21:00 des le
+-- passage a l'heure d'ete. Un rappel d'eau a 21:00 ne sert plus a rien, et personne ne
+-- s'en apercevrait avant qu'un client le signale. Ici `now() at time zone 'Europe/Zurich'`
+-- suit le changement d'heure tout seul, pour toujours.
+--
+-- Les 20 autres passages de la journee ne font RIEN : le `where` est faux, aucune ligne
+-- n'est produite, `call_push` n'est jamais appele. Le cout est nul.
+--
+-- Minute 0 : verifie libre. `hmt-daily-reminders` est a la minute 30, `hmt-auto-cancel` a
+-- la minute 5, et `hmt-eve-reminders` tombe a 17:00 UTC, heure a laquelle Geneve est a 18
+-- ou 19 h — hors de la liste, donc sans appel concurrent a `call_push`.
+select cron.schedule('hmt-water-reminders', '0 * * * *',
+  $$select public.call_push('{"type":"water"}'::jsonb)
+    where extract(hour from (now() at time zone 'Europe/Zurich')) in (8, 12, 16, 20)$$);
 select cron.schedule('hmt-sleep-reminders', '0 9 * * *',   $$select public.call_push('{"type":"sleep"}'::jsonb)$$);
 
 -- Vérification : les quatre crons doivent apparaître, actifs.
