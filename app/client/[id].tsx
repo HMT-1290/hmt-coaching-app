@@ -1,6 +1,7 @@
 import { MeasureSettings } from '../../components/MeasureSettings';
 import type { Frequency } from '../../lib/measures';
 import { CoachingModesCard } from '../../components/CoachingModesCard';
+import { ClientPassesCard } from '../../components/ClientPassesCard';
 import { BiodyProgress } from '../../components/BiodyProgress';
 import { DailyTracker } from '../../components/DailyTracker';
 import { DeleteClientCard } from '../../components/DeleteClientCard';
@@ -407,6 +408,16 @@ export default function ClientDetail() {
       <Section title="Son quotidien">
       <DailyTracker key={`d-${client.id}`} clientId={client.id} readOnly waterGoal={(client as { water_goal_ml?: number }).water_goal_ml ?? 2000} sleepGoal={Number((client as { sleep_goal_h?: number }).sleep_goal_h ?? 8)} />
       <NutritionSummary clientId={client.id} kcalTarget={client.daily_kcal_target} proteinTarget={client.protein_target_g} />
+      </Section>
+
+      {/* L'offre souscrite vient AVANT les cibles chiffrées et l'administration : c'est
+          ce qu'Eric vient vérifier quand un client lui demande combien il lui reste, et
+          ça ne se cherche pas au fond d'un écran de douze cartes. */}
+      {/* `Section` SANS titre : la carte porte déjà son propre en-tête, qui tient le
+          compte des offres en cours et le bouton « Attribuer ». Le titre de section
+          par-dessus écrivait la même chose une ligne plus haut — vu à l'écran. */}
+      <Section>
+        <ClientPassesCard key={`p-${client.id}`} clientId={client.id} />
       </Section>
 
       <Section title="Infos et cibles">

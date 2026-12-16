@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { activityOf, ACTIVITIES, FLEX_LOCATION, bookingError, dayKey, fmtDay, fmtSlot, fmtTime, loadSlots, passUsable, type Activity, type Booking, type Pass, type Slot } from '../lib/agenda';
+import { activityOf, ACTIVITIES, FLEX_LOCATION, bookingError, dayKey, estAbonnement, fmtDay, fmtSlot, fmtTime, loadSlots, passUsable, type Activity, type Booking, type Pass, type Slot } from '../lib/agenda';
 import { useAuth } from '../lib/auth';
 import { dl, Text, t } from '../lib/i18n';
 import { locationsFor } from '../lib/modes';
@@ -162,9 +162,15 @@ export default function ClientAgenda() {
               <View key={p.id} style={{ borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8, gap: 2 }}>
                 <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{p.label}</Text>
                 <Text style={{ fontFamily: fonts.body, color: p.status === 'pending' ? colors.warning : colors.muted, fontSize: 16 }}>
+                  {/* Un abonnement affiche ses dates et rien d'autre. Ecrit comme une
+                      carte, il annoncait « 0/0 seance(s) restante(s) » a un client dont
+                      le coaching tourne tres bien : un compteur a zero se lit comme une
+                      panne, et c'est le coach qui recoit le message. */}
                   {p.status === 'pending'
                     ? t('En attente de validation du paiement par ton coach')
-                    : `${p.remaining}/${p.total} ${t('séance(s) restante(s)')}${p.valid_until ? ` · ${t('valable jusqu’au')} ${fmtDate(p.valid_until)}` : ''}`}
+                    : estAbonnement(p)
+                      ? `${t('Abonnement en cours')}${p.valid_until ? ` · ${t('valable jusqu’au')} ${fmtDate(p.valid_until)}` : ''}`
+                      : `${p.remaining}/${p.total} ${t('séance(s) restante(s)')}${p.valid_until ? ` · ${t('valable jusqu’au')} ${fmtDate(p.valid_until)}` : ''}`}
                 </Text>
               </View>
             ))}

@@ -98,7 +98,9 @@ export default function CoachAgenda() {
           sender_id: me.user.id,
           kind: 'text',
           body: ok
-            ? `✅ ${t('Ta carte est activée')} : ${p.label} (${p.total} ${t('séance(s)')}). ${t('Tu peux réserver tes créneaux dans l’onglet Réserver.')}`
+            ? p.kind === 'subscription'
+              ? `✅ ${t('Ton abonnement est activé')} : ${p.label}. ${t('Bon entraînement !')}`
+              : `✅ ${t('Ta carte est activée')} : ${p.label} (${p.total} ${t('séance(s)')}). ${t('Tu peux réserver tes créneaux dans l’onglet Réserver.')}`
             : `${t('Je n’ai pas encore reçu ton paiement pour')} « ${p.label} ». ${t('Écris-moi si besoin.')}`,
         });
     }
@@ -738,9 +740,9 @@ export default function CoachAgenda() {
           {pendingPasses.map((p) => (
             <View key={p.id} style={{ gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.line }}>
               <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{p.profiles?.full_name ?? p.profiles?.email ?? ''}</Text>
-              <Body muted>{`${p.label} · ${p.total} ${t('séance(s)')}`}</Body>
+              <Body muted>{p.kind === 'subscription' ? `${t(p.label)} · ${t('abonnement')}` : `${p.label} · ${p.total} ${t('séance(s)')}`}</Body>
               <Row>
-                <Button title="Activer la carte" small loading={busy === p.id} onPress={() => activatePass(p, true)} />
+                <Button title={p.kind === 'subscription' ? 'Activer l’abonnement' : 'Activer la carte'} small loading={busy === p.id} onPress={() => activatePass(p, true)} />
                 <Button title="Refuser" variant="ghost" small onPress={() => activatePass(p, false)} />
               </Row>
             </View>
@@ -779,7 +781,7 @@ export default function CoachAgenda() {
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{p.profiles?.full_name ?? p.profiles?.email ?? ''}</Text>
                   <Body muted>
-                    {`${t(p.label)} · ${p.remaining}/${p.total} ${t('séance(s)')}${p.valid_until ? ` · ${t('jusqu’au')} ${new Date(p.valid_until).toLocaleDateString(dl())}` : ''}`}
+                    {`${t(p.label)} · ${p.kind === 'subscription' ? t('abonnement') : `${p.remaining}/${p.total} ${t('séance(s)')}`}${p.valid_until ? ` · ${t('jusqu’au')} ${new Date(p.valid_until).toLocaleDateString(dl())}` : ''}`}
                   </Body>
                 </View>
                 <Button

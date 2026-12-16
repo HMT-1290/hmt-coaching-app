@@ -56,7 +56,13 @@ export type Pass = {
   id: string;
   client_id: string;
   label: string;
-  kind: 'group' | 'pt';
+  /**
+   * 'subscription' est l'online coaching : une offre qui n'a pas de séances, seulement
+   * une période. `credit_kind(activity)` ne rend jamais cette valeur, donc `book_slot`
+   * ne choisira jamais un abonnement comme carte à débiter. C'est ce qui permet de le
+   * ranger dans la même table sans toucher à la réservation.
+   */
+  kind: 'group' | 'pt' | 'subscription';
   total: number;
   remaining: number;
   valid_until: string | null;
@@ -65,6 +71,8 @@ export type Pass = {
   created_at: string;
   profiles?: { full_name: string | null; email: string | null } | null;
 };
+/** Un abonnement : des dates, pas de séances. À n'afficher jamais comme « 0/0 séance ». */
+export const estAbonnement = (p: Pass) => p.kind === 'subscription';
 export const passUsable = (p: Pass) => p.status === 'active' && p.remaining > 0 && (!p.valid_until || p.valid_until >= dayKey(new Date().toISOString()));
 export type Booking = {
   id: string;

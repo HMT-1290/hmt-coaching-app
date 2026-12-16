@@ -59,10 +59,12 @@ export function OffersSection() {
 
   async function paid(o: Offer) {
     if (!session) return;
-    if (o.credits) {
-      const { error: pe } = await supabase.rpc('request_pass', { p_offer: o.id });
-      if (pe && !pe.message.includes('already_pending')) return setMsg({ kind: 'error', text: t("La demande n'a pas pu être envoyée. Réessaie.") });
-    }
+    // Toutes les offres, y compris l'online coaching qui n'a pas de séances. Avant, le
+    // `if (o.credits)` qui entourait cet appel faisait que souscrire un online coaching
+    // ne laissait AUCUNE trace en base : un message dans la messagerie, et rien d'autre.
+    // Ni date de souscription, ni date de fin, donc rien à afficher sur la fiche client.
+    const { error: pe } = await supabase.rpc('request_pass', { p_offer: o.id });
+    if (pe && !pe.message.includes('already_pending')) return setMsg({ kind: 'error', text: t("La demande n'a pas pu être envoyée. Réessaie.") });
     const { error } = await supabase.from('messages').insert({
       client_id: session.user.id,
       sender_id: session.user.id,
@@ -165,7 +167,7 @@ function OfferEditor({ offer, onDone }: { offer: Offer | null; onDone: () => voi
       active,
       credits: Number(credits) > 0 ? Math.round(Number(credits)) : null,
       credit_kind: Number(credits) > 0 ? creditKind : null,
-      validity_days: Number(credits) > 0 && Number(validity) > 0 ? Math.round(Number(validity)) : null,
+      validity_days: Number(validity) > 0 ? Math.round(Number(validity)) : null,
       updated_at: new Date().toISOString(),
     };
     const { error } = offer ? await supabase.from('offers').update(row).eq('id', offer.id) : await supabase.from('offers').insert(row);
@@ -198,11 +200,17 @@ function OfferEditor({ offer, onDone }: { offer: Offer | null; onDone: () => voi
         <Body muted>Colle ici le lien de paiement de ton prestataire (Stripe, SumUp, TWINT, PayPal…). Le client est redirigé vers cette page sécurisée.</Body>
         <Field label="Ce qui est inclus" value={description} onChangeText={setDescription} multiline style={{ height: 180 }} />
         <Body muted>Une ligne par élément, en commençant par « - ».</Body>
+        <Row style={{ alignItems: 'flex-end' }}>
+          <Field label="Validité (jours)" value={validity} onChangeText={setValidity} keyboardType="number-pad" placeholder="30" />
+        </Row>
+        {/* La validité vit ICI et plus dans le bloc « carte de séances » : un online
+            coaching n'a pas de séances mais a une date de fin, et tant que ce champ
+            était enfermé plus bas, elle était impossible à saisir. */}
+        <Body muted>Durée de validité à partir de l’activation. Pour un abonnement comme l’online coaching, c’est elle qui donne la date de fin.</Body>
         <Label>Carte de séances (facultatif)</Label>
         <Body muted>Pour une carte, indique le nombre de séances : elles sont créditées au client quand tu actives sa carte, puis débitées à chaque réservation.</Body>
         <Row style={{ alignItems: 'flex-end' }}>
           <Field label="Séances incluses" value={credits} onChangeText={setCredits} keyboardType="number-pad" />
-          <Field label="Validité (jours)" value={validity} onChangeText={setValidity} keyboardType="number-pad" placeholder="180" />
         </Row>
         <Row style={{ gap: 6 }}>
           <Chip label="Cours collectifs" active={creditKind === 'group'} onPress={() => setCreditKind('group')} />
