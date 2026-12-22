@@ -31,7 +31,7 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, adminKey(), {
 // fichiers survivent à la suppression de son compte. `avatars` a été oublié le 09.12 le
 // jour où il a été créé : une photo de visage est une donnée personnelle, et c'est
 // précisément ce qu'un bucket privé est censé empêcher de traîner.
-const BUCKETS = ["documents", "chat", "progress-photos", "avatars"];
+const BUCKETS = ["documents", "chat", "progress-photos", "avatars", "meal-photos"];
 
 async function removeFolder(bucket: string, folder: string) {
   let removed = 0;

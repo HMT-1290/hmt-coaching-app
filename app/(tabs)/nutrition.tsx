@@ -1,12 +1,13 @@
 import { withUnlock } from '../../components/Locked';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { Text, TextInput, dl } from '../../lib/i18n';
 import { Body, Button, Card, Chip, Label, Notice, ProgressBar, Row, Screen, Skeleton, Title } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { FOODS, macrosFor, type Food } from '../../lib/foods';
 import { buildDayPlan, dietFrom, MEALS, portionLabel, type Meal, type Targets } from '../../lib/mealplan';
+import { oublierPhotoRepas, signerPhotosRepas } from '../../lib/mealphotos';
 import { supabase } from '../../lib/supabase';
 import { colors, fonts } from '../../lib/theme';
 
@@ -14,6 +15,9 @@ type Entry = {
   id: string; meal: Meal; name: string; grams: number | null;
   kcal: number | null; protein_g: number | null; carbs_g: number | null; fat_g: number | null;
   fibres_g: number | null; calcium_mg: number | null; vit_d_ug: number | null;
+  /** Optionnel, et pas seulement par souplesse : `insertRows` sert aussi aux saisies
+   *  ordinaires et aux repas du plan, qui n'ont pas de photo à poser. */
+  photo_path?: string | null;
 };
 /** Micronutriments suivis : fibres, calcium, vitamine D. Les trois qui comptent après 55 ans. */
 type Micro = { fib?: number; ca?: number; vd?: number };
@@ -70,6 +74,8 @@ function NutritionInner() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [adding, setAdding] = useState<Meal | null>(null);
   const [msg, setMsg] = useState<{ text: string; kind: 'ok' | 'error' } | null>(null);
+  /** `chemin → URL signée`. Le bucket est privé : sans signature, pas d'image. */
+  const [photos, setPhotos] = useState<Map<string, string>>(new Map());
 
   useFocusEffect(
     useCallback(() => {
@@ -94,7 +100,13 @@ function NutritionInner() {
   const loadEntries = useCallback(async () => {
     if (!uid) return;
     const { data } = await supabase.from('food_entries').select('*').eq('client_id', uid).eq('eaten_on', iso(day)).order('created_at');
-    setEntries((data as Entry[]) ?? []);
+    const lignes = (data as Entry[]) ?? [];
+    setEntries(lignes);
+    // Une seule requête pour toutes les photos du jour, et rien du tout s'il n'y en
+    // a pas : la signature coûte un aller-retour, le journal d'une journée ordinaire
+    // n'en contient aucune.
+    const chemins = lignes.map((e) => e.photo_path).filter(Boolean) as string[];
+    setPhotos(chemins.length ? await signerPhotosRepas(chemins) : new Map());
   }, [uid, day]);
   useEffect(() => {
     loadEntries();
@@ -130,7 +142,15 @@ function NutritionInner() {
   }
 
   async function remove(id: string) {
+    // Le fichier part avec la ligne. Sans ça, « supprime ce repas » laisse la photo
+    // dans le bucket, invisible de tous et pourtant bien là — exactement ce qu'un
+    // bucket privé est censé empêcher de traîner.
+    const chemin = entries.find((e) => e.id === id)?.photo_path ?? null;
     await supabase.from('food_entries').delete().eq('id', id);
+    if (chemin) {
+      await supabase.storage.from('meal-photos').remove([chemin]);
+      oublierPhotoRepas(chemin);
+    }
     loadEntries();
   }
 
@@ -148,6 +168,13 @@ function NutritionInner() {
       <Row style={{ gap: 8 }}>
         <Button title="Dans mon frigo" icon="idee" small onPress={() => router.push('/frigo')} />
         <Button title="Idées repas" icon="idee" variant="ghost" small onPress={() => router.push('/idees')} />
+      </Row>
+      {/* La photo est une porte d'entrée sur le JOURNAL, pas sur les recettes : elle
+          répond à « j'ai mangé ça, combien ça fait », là où les deux boutons du dessus
+          répondent à « qu'est-ce que je mange ». Elle a donc sa propre ligne, et son
+          propre verbe. */}
+      <Row style={{ gap: 8 }}>
+        <Button title="Photographier mon plat" icon="photo" small onPress={() => router.push('/photo-plat')} />
       </Row>
       <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
         <NavBtn label="‹" a11y="Jour précédent" onPress={() => shift(-1)} />
@@ -255,6 +282,18 @@ function NutritionInner() {
 
             {mine.map((e) => (
               <Row key={e.id} style={{ flexWrap: 'nowrap', justifyContent: 'space-between' }}>
+                {/* La vignette n'est pas décorative : c'est elle qui dit que ce
+                    chiffre-là vient d'une photo, donc d'une estimation, et pas de la
+                    base OSAV. Sans elle, « 640 kcal » devinés et « 640 kcal » pesés se
+                    ressemblent trait pour trait dans le journal. */}
+                {e.photo_path && photos.get(e.photo_path) ? (
+                  <Image
+                    source={{ uri: photos.get(e.photo_path)! }}
+                    accessibilityLabel={`Photo de ${e.name}`}
+                    style={{ width: 48, height: 48, borderRadius: 8, marginRight: 12, backgroundColor: colors.surfaceRaised }}
+                    resizeMode="cover"
+                  />
+                ) : null}
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{e.name}</Text>
                   <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>

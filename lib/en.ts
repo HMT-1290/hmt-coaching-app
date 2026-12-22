@@ -1578,12 +1578,72 @@ export const EN: Record<string, string> = {
   'Ton abonnement est activé': 'Your subscription is active',
   'Bon entraînement !': 'Enjoy your training!',
   'Durée de validité à partir de l’activation. Pour un abonnement comme l’online coaching, c’est elle qui donne la date de fin.': 'Validity period from activation. For a subscription such as online coaching, this is what gives the end date.',
+
+  // Photo d'un plat : estimation des calories (21.12).
+  'En une photo.': 'In one photo.',
+  'Les calories de mon plat.': 'The calories in my meal.',
+  'Photographier mon plat': 'Photograph my meal',
+  'Photographie ton assiette': 'Photograph your plate',
+  'Prends la photo d\'en haut, l\'assiette entière dans le cadre, avec les couverts ou le verre visibles : c\'est ce qui permet de juger les quantités. Tu pourras corriger les chiffres avant de les enregistrer.': 'Take the photo from above, the whole plate in frame, with the cutlery or the glass visible: that is what makes the portions judgeable. You will be able to correct the figures before saving them.',
+  'Prendre une photo': 'Take a photo',
+  'Les calories sont estimées à partir de l\'image, pas mesurées. Pour un plat composé ou une sauce, compte un écart. Rien n\'est enregistré tant que tu n\'as pas validé.': 'The calories are estimated from the image, not measured. For a mixed dish or a sauce, expect a gap. Nothing is saved until you confirm it.',
+  'Analyse en cours': 'Analysing',
+  'On regarde ton assiette. Une dizaine de secondes.': 'We are looking at your plate. About ten seconds.',
+  'Ce qui a été reconnu': 'What was recognised',
+  'Aucun aliment n\'a pu être nommé séparément.': 'No food could be named separately.',
+  'Ces quantités expliquent le chiffre, elles ne le calculent pas. Si l\'une d\'elles est loin de la réalité, corrige directement les valeurs ci-dessous.': 'These quantities explain the figure, they do not compute it. If one of them is far from reality, correct the values below directly.',
+  'À enregistrer': 'To be saved',
+  'Nom du plat': 'Dish name',
+  'Quel repas ?': 'Which meal?',
+  'Donne un nom au plat pour pouvoir l\'enregistrer.': 'Give the dish a name so it can be saved.',
+  'Les calories doivent être un nombre.': 'The calories must be a number.',
+  'Enregistrer dans mon journal': 'Save to my journal',
+  'Assiettes photographiées': 'Photographed plates',
+  'Estimation plutôt sûre': 'Fairly confident estimate',
+  'Estimation approximative': 'Rough estimate',
+  'Estimation très approximative': 'Very rough estimate',
+  'Tu as atteint la limite de photos pour aujourd\'hui. Saisis ce repas à la main, ou reviens demain.': 'You have reached today\'s photo limit. Enter this meal by hand, or come back tomorrow.',
+  'Le service est surchargé en ce moment. Réessaie dans une minute.': 'The service is busy right now. Try again in a minute.',
+  'L\'analyse de photo n\'est pas encore activée. Préviens Eric.': 'Photo analysis is not switched on yet. Let Eric know.',
+  'L\'analyse a été refusée pour cette image. Prends-en une autre, ou saisis le repas à la main.': 'Analysis was declined for this image. Take another one, or enter the meal by hand.',
+  'Ce format d\'image n\'est pas pris en charge. Utilise une photo JPEG ou PNG.': 'This image format is not supported. Use a JPEG or PNG photo.',
+  'La photo est arrivée vide. Reprends-la.': 'The photo arrived empty. Take it again.',
+  'L\'analyse n\'a pas abouti. Réessaie, ou saisis le repas à la main.': 'The analysis did not go through. Try again, or enter the meal by hand.',
+  'Cette photo ne montre pas de nourriture.': 'This photo does not show any food.',
+  'L\'envoi de la photo a échoué. Vérifie ta connexion et réessaie.': 'Sending the photo failed. Check your connection and try again.',
+
+
+  // Images de la bibliotheque de mouvements (21.12).
+  'D\'où vient l\'image': 'Where the image comes from',
+  'Photo HMT, ou nom de l\'auteur et licence': 'HMT photo, or author name and licence',
+  'Ce champ n\'est pas une formalité : c\'est lui qui dit à quel titre tu as le droit d\'afficher cette image. Pour une photo prise au studio, « Photo HMT » suffit.': 'This field is not a formality: it states on what grounds you may display this image. For a photo taken at the studio, « Photo HMT » is enough.',
+  'Déposer une image': 'Upload an image',
+  'Remplacer l\'image': 'Replace the image',
+  'Retirer l\'image': 'Remove the image',
+  'Image enregistrée.': 'Image saved.',
+  'Image retirée.': 'Image removed.',
+  'Indique d\'où vient l\'image avant de la déposer.': 'State where the image comes from before uploading it.',
+  'Le dépôt de l\'image a échoué. Réessaie.': 'Uploading the image failed. Try again.',
+  'Le retrait de l\'image a échoué. Réessaie.': 'Removing the image failed. Try again.',
+
+
+  // Catalogue d'images libres (21.12).
+  'Images libres de droit': 'Royalty-free images',
+  'Proposées d\'après le nom du mouvement. Clique celle qui correspond, ou ignore-les et dépose la tienne plus bas. Rien n\'est enregistré tant que tu n\'as pas cliqué.': 'Suggested from the movement\'s name. Click the one that matches, or ignore them and upload your own below. Nothing is saved until you click.',
+  'Free Exercise DB · domaine public': 'Free Exercise DB · public domain',
+  'Free Exercise DB (domaine public)': 'Free Exercise DB (public domain)',
+  'Aucune image libre ne correspond à ce mouvement. C\'est attendu pour la mobilité et le conditionnement : dépose la tienne quand tu l\'auras.': 'No royalty-free image matches this movement. That is expected for mobility and conditioning work: upload your own when you have it.',
+
 };
 
 /** Chaînes dynamiques : motif français → remplacement anglais. */
 export const EN_PATTERNS: [RegExp, string][] = [
   [/^qualit\u00e9 ([\d.]+)\/5$/, 'quality $1/5'],
   [/^Dupliquer vers (.+)$/, 'Duplicate to $1'],
+  [/^Utiliser l’image « (.+) »$/, 'Use the image « $1 »'],
+  [/^Utiliser l'image « (.+) »$/, 'Use the image « $1 »'],
+  [/^(\d+)\/(\d+) avec vidéo · (\d+) avec image\.$/, '$1/$2 with video · $3 with image.'],
+  [/^(\d+) photos restantes aujourd'hui$/, '$1 photos left today'],
   [/^(\d+) mesures? lues? — relis avant d’enregistrer$/, '$1 measure(s) read — review before saving'],
   [/^Enregistrer (\d+) mesures?$/, 'Save $1 measure(s)'],
   [/^(\d+) mesures? enregistrées?\.$/, '$1 measure(s) saved.'],
