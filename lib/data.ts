@@ -6,6 +6,10 @@ export type Exercise = {
   equipment: string | null;
   youtube_id: string | null;
   video_credit: string | null;
+  /** Image fixe du mouvement, dans le bucket public `exercise-images`. */
+  image_path: string | null;
+  /** D'où vient l'image et à quel titre on l'affiche. Jamais décoratif. */
+  image_credit: string | null;
   cues: string | null;
 };
 

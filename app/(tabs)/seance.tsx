@@ -1,10 +1,11 @@
 import { withUnlock } from '../../components/Locked';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { Text, TextInput, t , exName} from '../../lib/i18n';
 import { Body, Button, Card, Chip, EmptyState, Field, Label, Notice, Row, Screen, Skeleton, Title } from '../../components/ui';
 import { YouTube } from '../../components/YouTube';
+import { urlImageExercice } from '../../lib/exerciseimages';
 import { useAuth } from '../../lib/auth';
 import { DAYS, phaseFor, todayISO, type WorkoutExercise } from '../../lib/data';
 import { supabase } from '../../lib/supabase';
@@ -205,6 +206,18 @@ function SeanceInner() {
         items.map((i, idx) => (
           <Card key={i.id}>
             <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+              {/* L'image fixe se voit SANS ouvrir quoi que ce soit, là où la vidéo
+                  demande un geste et une seconde de chargement. Entre deux séries, avec
+                  les mains occupées, c'est elle qui rappelle la position. Elle ne
+                  remplace pas la vidéo : le bouton reste à droite quand il y en a une. */}
+              {urlImageExercice(i.exercise?.image_path) ? (
+                <Image
+                  source={{ uri: urlImageExercice(i.exercise?.image_path)! }}
+                  accessibilityLabel={exName(i.exercise)}
+                  style={{ width: 64, height: 64, borderRadius: 10, marginRight: 12, backgroundColor: colors.surfaceRaised }}
+                  resizeMode="cover"
+                />
+              ) : null}
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 19 }}>
                   {String(idx + 1).padStart(2, '0')} · {exName(i.exercise)}
