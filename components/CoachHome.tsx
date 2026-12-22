@@ -409,6 +409,14 @@ export default function CoachHome() {
         </Card>
       )}
 
+      {/* Le suivi passe AVANT la liste des clients, demandé par Eric le 21.12. La liste
+          est ce qu'on ouvre pour agir sur une personne précise ; le tableau de bord est
+          ce qu'on regarde pour savoir s'il faut agir. Rangé après une liste de vingt
+          fiches, il ne se regardait jamais. */}
+      <Section title="Suivi">
+        <Button title="Tableau de bord · fréquentation" icon="progres" variant="secondary" onPress={() => router.push('/statistiques')} />
+      </Section>
+
       <Section>
       <SectionHead
         title="Mes clients"
@@ -544,10 +552,6 @@ export default function CoachHome() {
       </Section>
 
       {clients && clients.length > 0 && session?.user.id ? <VideoClassCard clients={clients} me={session.user.id} /> : null}
-
-      <Section title="Suivi">
-        <Button title="Tableau de bord · fréquentation" icon="progres" variant="secondary" onPress={() => router.push('/statistiques')} />
-      </Section>
 
       {/* Réglages du téléphone en fin d'écran : on les traverse une fois, pas chaque jour. */}
       <Section title="Ton compte">
