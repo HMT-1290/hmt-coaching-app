@@ -72,7 +72,8 @@ npx wrangler pages deploy dist --project-name hmt-coaching   # ou upload de dist
 - **Sécurité** : RLS partout avec `public.is_coach()`, RPC `security definer` pour les actions sensibles (réservation, cartes, liste d'attente, CGV). Ne jamais exposer de secret côté client. Eric saisit lui-même ses mots de passe.
   - Vérifié le 27.11 dans la base réelle : 26 tables, RLS partout, aucune fuite entre clients. `anon` n'a plus aucun privilège, `authenticated` n'a plus TRUNCATE. L'inscription publique est coupée côté Supabase.
   - **Compte coach : `contact@healthandmobilitytraining.ch`.** `ed.functionaltrainer@gmail.com` est un compte client.
-- SQL dans `supabase/*.sql` (exécutés dans l'éditeur SQL Supabase, dans l'ordre de création). Dernier fichier : `supabase/program_templates_seed.sql`.
+- SQL dans `supabase/*.sql` (exécutés dans l'éditeur SQL Supabase, dans l'ordre de création). Dernier fichier : `supabase/score_leads.sql`, **pas encore joué en base**.
+  - Déjà joué en production : `exercises_doublons.sql` (23.12, ménage des 8 fiches de mouvement en double, la bibliothèque passe de 141 à 133 — vérifié, plus aucune fiche ne partage son nom anglais avec une autre).
 - Les fichiers SQL générés par un `.py` du même nom ne s'éditent jamais à la main : on modifie la source et on régénère.
   - `foods_ch` : base suisse des valeurs nutritives (OSAV), 1246 aliments, 37 nutriments. **L'attribution OSAV affichée sous la recherche d'aliments est obligatoire, ne pas la retirer.**
   - Un gros fichier SQL ne se colle pas dans l'éditeur Supabase : passer par le Table Editor, onglet « Importer un fichier CSV ».
