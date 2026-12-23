@@ -248,6 +248,57 @@ body{
 .advice b{display:block;font-weight:600;font-size:17px;margin-bottom:3px}
 .advice p{color:var(--muted);font-size:16px;line-height:1.5}
 
+/* --- Formulaire de demande de bilan ------------------------------------ */
+.lead{
+  background:var(--surface);
+  border:1px solid var(--line-soft);
+  border-top-color:var(--line-hi);
+  border-radius:var(--r-card);
+  padding:26px 22px;
+}
+.lead h3{font-size:23px;line-height:1.25;letter-spacing:-.4px;font-weight:600;margin-bottom:10px}
+.lead .why{color:var(--muted);font-size:17px;line-height:1.55;margin-bottom:22px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:16px;font-weight:600;margin-bottom:7px}
+.field input{
+  width:100%;min-height:var(--touch);
+  background:var(--surface-raised);
+  border:1px solid var(--line);
+  border-top-color:var(--line-hi);
+  border-radius:var(--r-input,16px);
+  padding:13px 16px;
+  font-family:inherit;font-size:17px;color:var(--text);
+}
+.field input::placeholder{color:#5A6272}
+.field input:focus{outline:3px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
+.field input[aria-invalid="true"]{border-color:var(--danger)}
+
+/* Le piège à robots. Sorti du flux et retiré de l'arbre d'accessibilité :
+   invisible pour un humain comme pour un lecteur d'écran, rempli par un robot. */
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+.consent{display:flex;gap:12px;align-items:flex-start;margin:18px 0 20px;cursor:pointer}
+.consent input{
+  width:26px;height:26px;flex:none;margin-top:2px;
+  accent-color:var(--accent);cursor:pointer;
+}
+.consent span{font-size:16px;line-height:1.5;color:var(--muted)}
+.consent a{color:var(--accent);text-decoration:underline}
+.lead-msg{
+  margin-top:14px;font-size:16px;line-height:1.5;
+  padding:13px 16px;border-radius:14px;
+}
+.lead-msg.bad{color:var(--danger);background:rgba(255,138,122,.12);border:1px solid rgba(255,138,122,.38)}
+.lead-msg[hidden]{display:none}
+.lead-done{text-align:center;padding:14px 0 4px}
+.lead-done .tick{
+  width:62px;height:62px;border-radius:50%;margin:0 auto 18px;
+  background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.38);
+  display:flex;align-items:center;justify-content:center;
+}
+.lead-done h3{font-size:23px;margin-bottom:10px}
+.lead-done p{color:var(--muted);font-size:17px;line-height:1.55}
+
 .cta-card{
   background:var(--surface-raised);
   border:1px solid var(--accent-line);
@@ -383,6 +434,45 @@ body{
     <div class="card gap-lg">
       <p class="sec-label" id="secStart"></p>
       <div id="advices"></div>
+    </div>
+
+    <div class="lead gap-lg" id="lead">
+      <div id="leadForm">
+        <h3 id="leadTitle"></h3>
+        <p class="why" id="leadWhy"></p>
+
+        <div class="field">
+          <label for="prenom" id="lblPrenom"></label>
+          <input type="text" id="prenom" name="prenom" autocomplete="given-name"
+                 maxlength="80" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="email" id="lblEmail"></label>
+          <input type="email" id="email" name="email" autocomplete="email"
+                 maxlength="160" spellcheck="false" inputmode="email">
+        </div>
+
+        <div class="trap" aria-hidden="true">
+          <label for="site">Site</label>
+          <input type="text" id="site" name="site" tabindex="-1" autocomplete="off">
+        </div>
+
+        <label class="consent">
+          <input type="checkbox" id="consent">
+          <span id="consentText"></span>
+        </label>
+
+        <button class="btn btn-primary" id="send"></button>
+        <p class="lead-msg bad" id="leadMsg" hidden></p>
+      </div>
+
+      <div class="lead-done" id="leadDone" hidden>
+        <span class="tick">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </span>
+        <h3 id="doneTitle"></h3>
+        <p id="doneText"></p>
+      </div>
     </div>
 
     <div class="cta-card gap-lg">
@@ -598,6 +688,25 @@ fr: {
   },
   adviceNone:{ t:"Ne rien perdre", d:"À ce niveau, le vrai risque n'est pas la limitation mais l'arrêt. Deux séances structurées par semaine suffisent à tenir cette marge pendant des années." },
 
+  // --- Demande de bilan. La promesse est tenue par Eric, pas par la page :
+  //     chaque envoi l'engage à écrire un retour. Ne pas gonfler ce texte.
+  leadTitle:"Vous voulez mon avis sur ce score ?",
+  leadWhy:"Laissez-moi votre prénom et votre email. Je regarde vos douze réponses une par une et je vous écris un retour personnel sous 48 heures. C'est gratuit et ça ne vous engage à rien.",
+  lblPrenom:"Prénom",
+  lblEmail:"Email",
+  consent:"J'accepte qu'Eric Domi conserve mes réponses et mon email pour me répondre.",
+  privacy:"Politique de confidentialité",
+  send:"Demander mon bilan",
+  sending:"Envoi…",
+  errPrenom:"Il me faut votre prénom pour vous répondre correctement.",
+  errEmail:"Cette adresse email ne semble pas valide.",
+  errConsent:"Cochez la case pour que je puisse vous répondre.",
+  errReseau:"L'envoi n'est pas passé. Vérifiez votre connexion et réessayez.",
+  doneTitle:"C'est noté",
+  doneText:function(prenom,email){
+    return "Merci " + prenom + ". Je regarde vos réponses et je vous écris sous 48 heures, à " + email + ".";
+  },
+
   imgTitle:"Score mobilité",
   imgFoot:"Faites le test : hmt-coaching.pages.dev/score"
 },
@@ -754,6 +863,23 @@ en: {
   },
   adviceNone:{ t:"Lose nothing", d:"At this level the real risk is not limitation, it is stopping. Two structured sessions a week is enough to hold this margin for years." },
 
+  leadTitle:"Want my read on this score?",
+  leadWhy:"Leave your first name and email. I go through your twelve answers one by one and write you a personal reply within 48 hours. Free, and it commits you to nothing.",
+  lblPrenom:"First name",
+  lblEmail:"Email",
+  consent:"I agree that Eric Domi may keep my answers and my email in order to reply.",
+  privacy:"Privacy policy",
+  send:"Ask for my review",
+  sending:"Sending…",
+  errPrenom:"I need your first name to reply properly.",
+  errEmail:"That email address doesn't look valid.",
+  errConsent:"Tick the box so I'm allowed to reply.",
+  errReseau:"That didn't go through. Check your connection and try again.",
+  doneTitle:"Got it",
+  doneText:function(prenom,email){
+    return "Thanks " + prenom + ". I'll go through your answers and write to you within 48 hours, at " + email + ".";
+  },
+
   imgTitle:"Mobility Score",
   imgFoot:"Take the test: hmt-coaching.pages.dev/score"
 }
@@ -850,6 +976,26 @@ function setLang(l){
   $('dl').textContent = L.dl;
   $('again').textContent = L.again;
   $('legal2').textContent = L.legal2;
+
+  /* Formulaire de bilan */
+  $('leadTitle').textContent = L.leadTitle;
+  $('leadWhy').textContent = L.leadWhy;
+  $('lblPrenom').textContent = L.lblPrenom;
+  $('lblEmail').textContent = L.lblEmail;
+  $('prenom').placeholder = L.lblPrenom;
+  $('email').placeholder = 'nom@exemple.ch';
+  $('send').textContent = L.send;
+  /* Le consentement porte le lien vers la politique : un consentement sans accès
+     au texte qu'on accepte n'en est pas un. */
+  $('consentText').innerHTML = '';
+  $('consentText').appendChild(document.createTextNode(L.consent + ' '));
+  var lien = document.createElement('a');
+  lien.href = 'https://hmt-coaching.pages.dev/legal/confidentialite';
+  lien.target = '_blank';
+  lien.rel = 'noopener';
+  lien.textContent = L.privacy;
+  $('consentText').appendChild(lien);
+  if (scored) $('doneTitle').textContent = L.doneTitle;
 
   /* Si on est déjà en train de répondre, ou déjà au résultat, on redessine
      dans la nouvelle langue sans perdre une seule réponse. */
@@ -975,6 +1121,15 @@ function paintResult(){
 function finish(){
   scored = compute();
   paintResult();
+
+  /* Le formulaire revient à l'état neuf : refaire le test après un envoi doit
+     permettre d'en déposer un second, pas afficher la confirmation du premier. */
+  $('leadForm').hidden = false;
+  $('leadDone').hidden = true;
+  $('leadMsg').hidden = true;
+  $('send').disabled = false;
+  $('send').textContent = L.send;
+
   show('result');
 
   /* Anneau + compteur. 2πr = 565,5 pour r = 90. */
@@ -1125,9 +1280,96 @@ $('dl').addEventListener('click', function(){
   }, 'image/png');
 });
 
+/* ===========================================================================
+   LA DEMANDE DE BILAN
+
+   La page n'écrit PAS en base : elle appelle une Edge Function, qui seule détient
+   la clé de service. La table des prospects reste donc fermée au rôle `anon`,
+   dont la clé publique voyage dans toutes les pages du site.
+
+   Un envoi raté ne doit jamais perdre ce que la personne vient de saisir : en cas
+   d'échec on réaffiche le formulaire tel quel, avec ses valeurs.
+   ======================================================================== */
+var FONCTION = 'https://mspohtleqhhgfscosobf.supabase.co/functions/v1/score-lead';
+var CLE_PUBLIQUE = 'sb_publishable_UE68Sm4Fm-v_w-3InsaNSw_AjXJt9sV';
+
+function erreurBilan(texte, champ){
+  var m = $('leadMsg');
+  m.textContent = texte;
+  m.hidden = false;
+  if (champ){
+    champ.setAttribute('aria-invalid', 'true');
+    champ.focus();
+  }
+}
+
+$('send').addEventListener('click', async function(){
+  var prenom = $('prenom').value.trim();
+  var email = $('email').value.trim();
+  var ok = $('consent').checked;
+
+  $('leadMsg').hidden = true;
+  $('prenom').removeAttribute('aria-invalid');
+  $('email').removeAttribute('aria-invalid');
+
+  /* Les mêmes contrôles qu'au serveur, pour répondre sans aller-retour. Le
+     serveur refait tout : ce qui se vérifie dans la page ne protège rien. */
+  if (prenom.length < 2) return erreurBilan(L.errPrenom, $('prenom'));
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return erreurBilan(L.errEmail, $('email'));
+  if (!ok) return erreurBilan(L.errConsent, null);
+
+  $('send').disabled = true;
+  $('send').textContent = L.sending;
+
+  try {
+    var r = await fetch(FONCTION, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': CLE_PUBLIQUE },
+      body: JSON.stringify({
+        prenom: prenom,
+        email: email,
+        site: $('site').value,          // le piège à robots, vide chez un humain
+        lang: lang,
+        consent: true,
+        score: scored.total,
+        /* Les sous-scores sous leur clé stable, jamais le libellé traduit :
+           une demande en anglais et une en français doivent se lire pareil. */
+        pillars: scored.pillars.reduce(function(acc, p){ acc[p.key] = p.pct; return acc; }, {}),
+        /* Les réponses brutes : c'est ce qui permet à Eric d'écrire un vrai
+           retour plutôt que de commenter un chiffre. */
+        answers: answers.map(function(pts, i){
+          return { q: i + 1, points: pts, texte: L.q[i].o[3 - pts] };
+        })
+      })
+    });
+    if (!r.ok) throw new Error('http ' + r.status);
+    await r.json();
+
+    $('doneTitle').textContent = L.doneTitle;
+    $('doneText').textContent = L.doneText(prenom, email);
+    $('leadForm').hidden = true;
+    $('leadDone').hidden = false;
+    $('leadDone').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  } catch (e) {
+    console.error('score-lead', e);
+    $('send').disabled = false;
+    $('send').textContent = L.send;
+    erreurBilan(L.errReseau, null);
+  }
+});
+
+/* Entrée dans un champ = envoyer, comme dans n'importe quel formulaire. */
+['prenom', 'email'].forEach(function(id){
+  $(id).addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); $('send').click(); }
+  });
+});
+
 /* Clavier : 1 à 4 pour répondre, Retour arrière pour revenir. */
 document.addEventListener('keydown', function(e){
   if (!$('quiz').classList.contains('live')) return;
+  var t = e.target && e.target.tagName;
+  if (t === 'INPUT' || t === 'TEXTAREA') return;   // on tape, on ne répond pas
   if (e.key >= '1' && e.key <= '4'){ pick(3 - (parseInt(e.key, 10) - 1)); }
   if (e.key === 'Backspace' && cur > 0){ e.preventDefault(); cur--; render(); }
 });
