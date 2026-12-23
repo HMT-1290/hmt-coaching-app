@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HMT habillé en SSC</title>
+<meta name="claude:search" content="Maquette de l'application de coaching HMT redessinée avec le système visuel de Smart Sports Coaching : jetons shadcn neutres, rouge de marque, pile de polices système, boutons en pilule, cartes à bordure. Six écrans en cadre téléphone, un bandeau de palette et le détail de la réorganisation des onglets. Un bouton bascule les écrans entre thème clair et thème sombre. Trois contrastes insuffisants du thème d'origine sont corrigés et expliqués en bas de page.">
+<style>
+/* ============================================================
+   Jetons SSC relevés en production le 2026-12-23.
+   Page = canevas sombre de leur site marketing.
+   Écrans = thème clair de leur app (leur app n'a pas de sombre).
+   Layout : bandeau de palette, puis grille de téléphones.
+   ============================================================ */
+:root{
+  color-scheme: dark;
+  --page-bg:#0a0a0a; --page-card:#171717; --page-raised:#262626;
+  --page-line:rgba(255,255,255,.10); --page-ink:#fafafa; --page-mut:#a1a1a1;
+  --page-brand:#ff2335;
+  --font:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r:10px; --pill:9999px;
+
+  /* écrans — thème clair SSC */
+  --bg:#ffffff; --card:#ffffff; --raised:#f5f5f5; --line:#e5e5e5;
+  --ink:#0a0a0a;
+  --mut:#6b6b6b;         /* corrigé : #737373 tombait à 4,35:1 sur #f5f5f5 */
+  --brand:#d40924;       /* texte, liens, contours, courbes */
+  --brand-solid:#d40924; /* aplats portant du blanc */
+  --onbrand:#fafafa;
+  --tint:#fff0f1;
+  --green:#006b62;       /* corrigé : #009689 tombait à 3,17:1 sur sa teinte */
+  --amber:#ffb900;
+}
+.dark-screens{
+  --bg:#0a0a0a; --card:#171717; --raised:#262626; --line:rgba(255,255,255,.10);
+  --ink:#fafafa; --mut:#a1a1a1;
+  --brand:#ff2335;       /* 5,23:1 sur le fond : bon pour du texte rouge */
+  --brand-solid:#d40924; /* corrigé : le blanc sur #ff2335 ne faisait que 3,63:1 */
+  --onbrand:#fafafa;
+  --tint:#291b20; --green:#2fbfae;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--page-bg); color:var(--page-ink);
+  font-family:var(--font); font-size:16px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px; margin:0 auto; padding:40px 20px 72px}
+
+/* ---------- en-tête ---------- */
+.eyebrow{
+  display:inline-block; font-size:12px; font-weight:500; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--page-brand);
+  border:1px solid rgba(255,35,53,.35); border-radius:var(--pill);
+  padding:6px 14px; margin:0 0 20px;
+}
+h1{
+  font-size:clamp(32px,5vw,56px); line-height:1.05; font-weight:600;
+  letter-spacing:-.02em; margin:0 0 16px; text-wrap:balance;
+}
+.lede{font-size:20px; line-height:1.45; color:var(--page-mut); max-width:62ch; margin:0 0 28px}
+.controls{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:44px}
+button.toggle{
+  font-family:inherit; font-size:15px; font-weight:500; cursor:pointer;
+  background:var(--page-brand); color:#fafafa; border:0;
+  border-radius:var(--pill); padding:13px 24px; min-height:48px;
+}
+button.toggle[aria-pressed="true"]{background:transparent; color:var(--page-brand); border:1px solid var(--page-brand)}
+button.toggle:focus-visible{outline:2px solid var(--page-brand); outline-offset:3px}
+.hint{font-size:14px; color:var(--page-mut)}
+
+/* ---------- palette ---------- */
+.palette{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px;
+  margin:0 0 56px;
+}
+.chip{background:var(--page-card); border:1px solid var(--page-line); border-radius:var(--r); padding:14px}
+.chip .sw{height:38px; border-radius:6px; border:1px solid var(--page-line); margin-bottom:10px}
+.chip b{display:block; font-size:14px; font-weight:600}
+.chip code{display:block; font-size:12px; color:var(--page-mut); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; margin-top:2px}
+.chip small{display:block; font-size:12px; color:var(--page-mut); margin-top:6px}
+
+h2{font-size:28px; font-weight:600; letter-spacing:-.01em; margin:0 0 8px}
+.sub{color:var(--page-mut); margin:0 0 28px; max-width:62ch}
+
+/* ---------- grille de téléphones ---------- */
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(330px,1fr)); gap:28px}
+figure{margin:0}
+.phone{
+  width:100%; max-width:360px; margin:0 auto;
+  background:#000; border:9px solid #1c1c1e; border-radius:38px; padding:0;
+  overflow:hidden;
+}
+.screen{
+  background:var(--bg); color:var(--ink);
+  height:808px; display:flex; flex-direction:column; overflow:hidden;
+  border-radius:29px;
+}
+figcaption{
+  margin-top:14px; font-size:14px; color:var(--page-mut); text-align:center;
+}
+figcaption b{color:var(--page-ink); font-weight:600; display:block; font-size:15px}
+
+/* ---------- chrome de l'app ---------- */
+.status{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:12px 20px 2px; font-size:12px; font-weight:600; color:var(--ink);
+}
+.appbar{display:flex; align-items:center; gap:10px; padding:8px 18px 12px}
+.appbar h3{font-size:24px; font-weight:600; letter-spacing:-.01em; margin:0; flex:1}
+.appbar .who{font-size:12px; color:var(--mut); display:block; font-weight:400; letter-spacing:0}
+.icobtn{
+  width:34px; height:34px; border-radius:var(--pill); background:var(--raised);
+  border:1px solid var(--line); display:grid; place-items:center;
+  font-size:14px; position:relative; flex:none;
+}
+.dot{
+  position:absolute; top:-2px; right:-2px; min-width:16px; height:16px; padding:0 4px;
+  background:var(--brand-solid); color:var(--onbrand); border-radius:var(--pill);
+  font-size:10px; font-weight:600; display:grid; place-items:center;
+}
+.body{flex:1; min-height:0; overflow-y:auto; scrollbar-width:none; padding:0 16px 10px; display:flex; flex-direction:column; gap:12px}
+.body::-webkit-scrollbar{display:none}
+
+/* ---------- cartes ---------- */
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:14px}
+.card.flat{background:var(--raised)}
+.card.tinted{background:var(--tint); border-color:transparent}
+.ch{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px}
+.ch h4{margin:0; font-size:15px; font-weight:600}
+.ch a{font-size:13px; color:var(--brand); text-decoration:none; font-weight:500}
+.lbl{
+  font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--mut); margin:0 0 6px;
+}
+.row{display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .t{flex:1; min-width:0}
+.row .t b{display:block; font-size:14px; font-weight:500}
+.row .t span{display:block; font-size:12px; color:var(--mut)}
+.row .v{font-size:13px; color:var(--mut); font-variant-numeric:tabular-nums; flex:none}
+.tick{
+  width:22px; height:22px; border-radius:var(--pill); border:1.5px solid var(--line);
+  flex:none; display:grid; place-items:center; font-size:12px; color:transparent;
+}
+.tick.on{background:var(--brand-solid); border-color:var(--brand-solid); color:var(--onbrand)}
+.ic{
+  width:30px; height:30px; border-radius:8px; background:var(--raised);
+  display:grid; place-items:center; font-size:14px; flex:none;
+}
+.big{font-size:34px; font-weight:600; letter-spacing:-.02em; line-height:1; font-variant-numeric:tabular-nums}
+.big small{font-size:13px; font-weight:400; color:var(--mut); letter-spacing:0}
+.macros{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px}
+.macro{background:var(--raised); border-radius:8px; padding:8px 10px}
+.macro span{display:block; font-size:11px; color:var(--mut)}
+.macro b{font-size:14px; font-weight:600; font-variant-numeric:tabular-nums}
+.bar{height:6px; border-radius:var(--pill); background:var(--raised); overflow:hidden; margin-top:8px}
+.bar i{display:block; height:100%; background:var(--brand); border-radius:var(--pill)}
+.btn{
+  display:block; width:100%; text-align:center; border:0; cursor:default;
+  background:var(--brand-solid); color:var(--onbrand);
+  font-family:inherit; font-size:15px; font-weight:500;
+  border-radius:var(--pill); padding:13px; min-height:48px;
+}
+.btn.ghost{background:transparent; color:var(--brand); border:1px solid var(--brand)}
+.badge{
+  display:inline-block; font-size:11px; font-weight:600; border-radius:var(--pill);
+  padding:4px 10px; background:var(--raised); color:var(--mut);
+}
+.badge.on{background:var(--brand-solid); color:var(--onbrand)}
+.badge.free{background:rgba(0,150,137,.12); color:var(--green)}
+.badge.wait{background:rgba(255,185,0,.16); color:#8a6200}
+.dark-screens .badge.wait{color:var(--amber)}
+.seg{display:flex; background:var(--raised); border-radius:var(--pill); padding:3px; gap:3px}
+.seg span{
+  flex:1; text-align:center; font-size:13px; font-weight:500; padding:8px 4px;
+  border-radius:var(--pill); color:var(--mut);
+}
+.seg span.on{background:var(--card); color:var(--ink); border:1px solid var(--line)}
+.dark-screens .seg span.on{background:#000; border-color:var(--line)}
+
+/* mini-calendrier */
+.cal{display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:4px}
+.cal span{
+  aspect-ratio:1; display:grid; place-items:center; font-size:12px;
+  border-radius:8px; color:var(--mut); font-variant-numeric:tabular-nums;
+}
+.cal span.has{background:var(--raised); color:var(--ink); font-weight:600}
+.cal span.sel{background:var(--brand-solid); color:var(--onbrand); font-weight:600}
+
+/* silhouette + courbe */
+.sil{display:flex; align-items:center; gap:14px}
+.sil svg{flex:none}
+.spark{width:100%; height:48px; display:block}
+
+/* ---------- barre d'onglets ---------- */
+.tabbar{
+  display:grid; grid-template-columns:repeat(5,1fr); gap:2px;
+  border-top:1px solid var(--line); padding:8px 6px 14px; background:var(--card);
+}
+.tab{display:grid; justify-items:center; gap:3px; color:var(--mut); font-size:11px; font-weight:500}
+.tab.on{color:var(--brand)}
+.tab svg{width:21px; height:21px; display:block}
+
+/* ---------- notes ---------- */
+.notes{margin-top:64px; display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px}
+.note{background:var(--page-card); border:1px solid var(--page-line); border-radius:var(--r); padding:22px}
+.note h3{margin:0 0 10px; font-size:18px; font-weight:600}
+.note p{margin:0 0 10px; color:var(--page-mut); font-size:15px}
+.note p:last-child{margin-bottom:0}
+.note.warn{border-color:rgba(255,35,53,.4)}
+.note.warn h3{color:var(--page-brand)}
+table.map{width:100%; border-collapse:collapse; font-size:14px; margin-top:4px}
+table.map td{padding:7px 0; border-top:1px solid var(--page-line); vertical-align:top}
+table.map tr:first-child td{border-top:0}
+table.map td:first-child{color:var(--page-mut); width:46%}
+table.map td:last-child{font-weight:500}
+@media (prefers-reduced-motion: no-preference){.screen,.chip{transition:background-color .2s, color .2s, border-color .2s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Maquette · habillage concurrent</p>
+  <h1>HMT Coaching, habillé en SSC</h1>
+  <p class="lede">Tes écrans, ton contenu, tes fonctions. La peau de Smart Sports Coaching : leurs jetons de couleur exacts, leur pile de polices système, leur rayon de 10&nbsp;px, leurs boutons en pilule, leur organisation en cinq onglets. Tout est relevé sur leur site le 23.12, à deux valeurs près : les deux contrastes qui échouaient chez eux sont corrigés ici, et signalés en bas de page.</p>
+
+  <div class="controls">
+    <button class="toggle" id="t" aria-pressed="false">Passer les écrans en sombre</button>
+    <span class="hint">L'app de SSC n'existe qu'en clair. Le sombre reprend les jetons de leur site.</span>
+  </div>
+
+  <div class="palette">
+    <div class="chip"><div class="sw" style="background:#ffffff"></div><b>Fond &amp; carte</b><code>#ffffff</code><small>Même valeur : la carte tient par sa bordure</small></div>
+    <div class="chip"><div class="sw" style="background:#f5f5f5"></div><b>Surface relevée</b><code>#f5f5f5</code><small>Champs, pastilles, segments</small></div>
+    <div class="chip"><div class="sw" style="background:#e5e5e5"></div><b>Bordure</b><code>#e5e5e5</code><small>1 px, partout</small></div>
+    <div class="chip"><div class="sw" style="background:#0a0a0a"></div><b>Encre</b><code>#0a0a0a</code><small>19,80:1</small></div>
+    <div class="chip"><div class="sw" style="background:#6b6b6b"></div><b>Encre secondaire</b><code>#6b6b6b</code><small>Corrigé · 5,33:1 sur blanc · 4,89:1 sur gris</small></div>
+    <div class="chip"><div class="sw" style="background:#d40924"></div><b>Marque, aplats</b><code>#d40924</code><small>Blanc dessus : 5,21:1 · dans les deux thèmes</small></div>
+    <div class="chip"><div class="sw" style="background:#ff2335"></div><b>Marque, texte sombre</b><code>#ff2335</code><small>5,23:1 sur le fond · jamais sous du blanc</small></div>
+  </div>
+
+  <h2>Les six écrans</h2>
+  <p class="sub">Les quatre premiers existent déjà chez toi. Le cinquième n'a aucun équivalent chez SSC. Le sixième est la vue coach.</p>
+
+  <div class="grid">
+
+    <!-- 1. ACCUEIL CLIENT -->
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="status"><span>9:41</span><span>●●● ⌁ ▮</span></div>
+        <div class="appbar">
+          <h3>Accueil<span class="who">Marie D.</span></h3>
+          <div class="icobtn">♡</div>
+          <div class="icobtn">✉<span class="dot">2</span></div>
+        </div>
+        <div class="body">
+          <div class="card tinted">
+            <p class="lbl">Prochaine séance</p>
+            <div class="ch" style="margin-bottom:6px"><h4 style="font-size:17px">Mardi 24 déc · 18:30</h4></div>
+            <div class="row" style="padding-top:0"><div class="t"><b>Cours collectif · Mobilité</b><span>Studio Versoix · 45 min</span></div><span class="badge on">Inscrite</span></div>
+          </div>
+
+          <div class="card">
+            <div class="ch"><h4>Habitudes du jour</h4><a href="#notes">Tout voir</a></div>
+            <div class="row"><span class="tick on">✓</span><div class="t"><b>Hydratation</b><span>1,6 / 2,0 L</span></div></div>
+            <div class="row"><span class="tick on">✓</span><div class="t"><b>Sommeil</b><span>7 h 20 · qualité bonne</span></div></div>
+            <div class="row"><span class="tick"></span><div class="t"><b>10 000 pas</b><span>6 240 aujourd'hui</span></div></div>
+          </div>
+
+          <div class="card">
+            <div class="ch"><h4>Ma carte</h4></div>
+            <div style="display:flex; align-items:flex-end; gap:12px">
+              <div class="big">6<small> / 10 séances</small></div>
+            </div>
+            <div class="bar"><i style="width:60%"></i></div>
+            <p class="lbl" style="margin:10px 0 0">Valable jusqu'au 12 février</p>
+          </div>
+
+          <button class="btn">Réserver ma prochaine séance</button>
+        </div>
+        <nav class="tabbar">
+          <span class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Séance</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3v8a3 3 0 0 0 6 0V3M10 11v10M17 3c-1.5 2-2 4-2 6s.5 3 2 3v9"/></svg>Nutrition</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 16v-4M12 16V8M16 16v-6"/></svg>Progrès</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Réserver</span>
+        </nav>
+      </div></div>
+      <figcaption><b>Accueil</b>Prochaine séance en teinte de rubrique, habitudes, carte en cours</figcaption>
+    </figure>
+
+    <!-- 2. SÉANCE -->
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="status"><span>9:41</span><span>●●● ⌁ ▮</span></div>
+        <div class="appbar">
+          <div class="icobtn">‹</div>
+          <h3>Bloc 2 · S6<span class="who">Jambes &amp; gainage · 48 min</span></h3>
+        </div>
+        <div class="body">
+          <div class="card flat" style="padding:10px 12px">
+            <div class="row" style="padding:0"><div class="t"><b style="font-size:13px">Semaine 6 sur 12</b><span>Volume normal</span></div><span class="badge">3 / 4 exercices</span></div>
+          </div>
+
+          <div class="card">
+            <div class="ch"><h4>Squat gobelet</h4><span class="badge on">Fait</span></div>
+            <div class="row"><div class="t"><b>Série 1</b><span>12 reps · 14 kg</span></div><span class="v">RPE 7</span></div>
+            <div class="row"><div class="t"><b>Série 2</b><span>12 reps · 14 kg</span></div><span class="v">RPE 7</span></div>
+            <div class="row"><div class="t"><b>Série 3</b><span>10 reps · 16 kg</span></div><span class="v">RPE 8</span></div>
+          </div>
+
+          <div class="card">
+            <div class="ch"><h4>Fente arrière alternée</h4><span class="badge">En cours</span></div>
+            <div class="row"><span class="ic">▶</span><div class="t"><b>3 × 10 par jambe</b><span>Repos 75 s · tempo contrôlé</span></div></div>
+            <div class="bar"><i style="width:33%"></i></div>
+          </div>
+
+          <div class="card flat">
+            <div class="row" style="padding:0"><span class="ic">⏱</span><div class="t"><b>Repos</b><span>Reprise dans 42 s</span></div><span class="v">75 s</span></div>
+          </div>
+
+          <button class="btn">Valider la série</button>
+        </div>
+        <nav class="tabbar">
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</span>
+          <span class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Séance</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3v8a3 3 0 0 0 6 0V3M10 11v10M17 3c-1.5 2-2 4-2 6s.5 3 2 3v9"/></svg>Nutrition</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 16v-4M12 16V8M16 16v-6"/></svg>Progrès</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Réserver</span>
+        </nav>
+      </div></div>
+      <figcaption><b>Séance</b>Séries, charges, RPE, repos. Le bloc et la semaine en tête</figcaption>
+    </figure>
+
+    <!-- 3. NUTRITION -->
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="status"><span>9:41</span><span>●●● ⌁ ▮</span></div>
+        <div class="appbar"><h3>Nutrition<span class="who">Mardi 23 décembre</span></h3><div class="icobtn">＋</div></div>
+        <div class="body">
+          <div class="card">
+            <p class="lbl">Objectif du coach · 1 980 kcal</p>
+            <div class="big">1 412<small> kcal enregistrées</small></div>
+            <div class="bar"><i style="width:71%"></i></div>
+            <div class="macros">
+              <div class="macro"><span>Glucides</span><b>142 g</b></div>
+              <div class="macro"><span>Protéines</span><b>98 g</b></div>
+              <div class="macro"><span>Lipides</span><b>51 g</b></div>
+            </div>
+          </div>
+
+          <div class="card tinted">
+            <div class="row" style="padding:0"><span class="ic">📷</span><div class="t"><b>Photographier mon assiette</b><span>Estimation à relire avant d'enregistrer</span></div></div>
+          </div>
+
+          <div class="card">
+            <div class="ch"><h4>Aujourd'hui</h4><a href="#notes">Journal</a></div>
+            <div class="row"><span class="ic">☕</span><div class="t"><b>Petit-déjeuner</b><span>Skyr, flocons, banane</span></div><span class="v">410 kcal</span></div>
+            <div class="row"><span class="ic">🍽</span><div class="t"><b>Déjeuner</b><span>Poulet, riz, courgettes</span></div><span class="v">620 kcal</span></div>
+            <div class="row"><span class="ic">🍎</span><div class="t"><b>Collation</b><span>Pomme, amandes</span></div><span class="v">382 kcal</span></div>
+          </div>
+
+          <div class="card flat">
+            <div class="row" style="padding:0"><span class="ic">🧊</span><div class="t"><b>Qu'est-ce que j'ai dans mon frigo ?</b><span>7 recettes possibles ce soir</span></div><span class="v">›</span></div>
+          </div>
+          <p class="lbl" style="margin:0 0 2px">Valeurs nutritives : base suisse OSAV</p>
+        </div>
+        <nav class="tabbar">
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Séance</span>
+          <span class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3v8a3 3 0 0 0 6 0V3M10 11v10M17 3c-1.5 2-2 4-2 6s.5 3 2 3v9"/></svg>Nutrition</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 16v-4M12 16V8M16 16v-6"/></svg>Progrès</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Réserver</span>
+        </nav>
+      </div></div>
+      <figcaption><b>Nutrition</b>Remonté en onglet, comme chez SSC. Photo d'assiette et frigo gardés</figcaption>
+    </figure>
+
+    <!-- 4. PROGRÈS -->
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="status"><span>9:41</span><span>●●● ⌁ ▮</span></div>
+        <div class="appbar"><h3>Progrès<span class="who">Depuis le 2 septembre</span></h3></div>
+        <div class="body">
+          <div class="seg"><span class="on">Biody</span><span>Mesures</span><span>Force</span></div>
+
+          <div class="card">
+            <div class="ch"><h4>Composition corporelle</h4><span class="badge free">−3,2 kg</span></div>
+            <div class="sil">
+              <svg width="56" height="118" viewBox="0 0 120 240" aria-hidden="true">
+                <path d="M60 14a15 15 0 1 1 0 30 15 15 0 0 1 0-30M60 46c16 0 26 10 28 24l5 38-10 3-4-22-2 44 7 72h-13l-7-62-2 0-7 62H42l7-72-2-44-4 22-10-3 5-38c2-14 12-24 28-24z" fill="#d40924" opacity=".9"/>
+              </svg>
+              <div style="flex:1">
+                <div class="row" style="padding-top:0"><div class="t"><b>Masse grasse</b><span>24,1 % → 21,4 %</span></div><span class="v">−2,7</span></div>
+                <div class="row"><div class="t"><b>Masse maigre</b><span>44,8 → 45,6 kg</span></div><span class="v">+0,8</span></div>
+                <div class="row"><div class="t"><b>Eau totale</b><span>Dans la norme</span></div><span class="v">OK</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="ch"><h4>Poids · 16 semaines</h4><span class="v">68,4 kg</span></div>
+            <svg class="spark" viewBox="0 0 280 48" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 10 L35 14 L70 12 L105 20 L140 24 L175 22 L210 31 L245 34 L280 38 L280 48 L0 48 Z" fill="#d40924" opacity=".10"/>
+              <path d="M0 10 L35 14 L70 12 L105 20 L140 24 L175 22 L210 31 L245 34 L280 38" fill="none" stroke="#d40924" stroke-width="2"/>
+              <circle cx="280" cy="38" r="3.5" fill="#d40924"/>
+            </svg>
+          </div>
+
+          <div class="card flat">
+            <div class="row" style="padding:0"><span class="ic">⚡</span><div class="t"><b>Test de force Kinvent</b><span>Quadriceps D/G · écart 7 %</span></div><span class="v">›</span></div>
+          </div>
+          <div class="card flat">
+            <div class="row" style="padding:0"><span class="ic">📐</span><div class="t"><b>Mes mensurations</b><span>Dernière saisie il y a 9 jours</span></div><span class="v">›</span></div>
+          </div>
+        </div>
+        <nav class="tabbar">
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Séance</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3v8a3 3 0 0 0 6 0V3M10 11v10M17 3c-1.5 2-2 4-2 6s.5 3 2 3v9"/></svg>Nutrition</span>
+          <span class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 16v-4M12 16V8M16 16v-6"/></svg>Progrès</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Réserver</span>
+        </nav>
+      </div></div>
+      <figcaption><b>Progrès</b>Biody, silhouette, Kinvent. Trois onglets au lieu des deux de SSC</figcaption>
+    </figure>
+
+    <!-- 5. RÉSERVER -->
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="status"><span>9:41</span><span>●●● ⌁ ▮</span></div>
+        <div class="appbar"><h3>Réserver<span class="who">Décembre 2026</span></h3><div class="icobtn">⌄</div></div>
+        <div class="body">
+          <div class="card" style="padding:12px">
+            <div class="cal">
+              <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+              <span>21</span><span>22</span><span class="sel">23</span><span class="has">24</span><span class="has">25</span><span>26</span><span>27</span>
+              <span class="has">28</span><span class="has">29</span><span>30</span><span class="has">31</span><span>1</span><span>2</span><span>3</span>
+            </div>
+          </div>
+
+          <p class="lbl" style="margin:2px 0 0">Mardi 23 décembre · Versoix</p>
+
+          <div class="card">
+            <div class="row" style="padding-top:0"><div class="t"><b>12:15 · Cours collectif</b><span>Renfo &amp; mobilité · 45 min</span></div><span class="badge free">2 places</span></div>
+            <div class="row"><div class="t"><b>18:30 · Cours collectif</b><span>Mobilité · 45 min</span></div><span class="badge on">Inscrite</span></div>
+            <div class="row"><div class="t"><b>19:30 · Cours collectif</b><span>Renfo · 45 min</span></div><span class="badge wait">Complet · 2 en attente</span></div>
+          </div>
+
+          <p class="lbl" style="margin:2px 0 0">Personal training</p>
+          <div class="card">
+            <div class="row" style="padding-top:0"><div class="t"><b>10:00 · PT 45 min</b><span>Visio, Nations ou Versoix</span></div><span class="badge free">Libre</span></div>
+            <div class="row"><div class="t"><b>14:00 · PT 45 min</b><span>Studio Nations</span></div><span class="badge">Pris</span></div>
+          </div>
+
+          <button class="btn">Réserver 12:15</button>
+          <button class="btn ghost">Rejoindre la liste d'attente de 19:30</button>
+        </div>
+        <nav class="tabbar">
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Séance</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3v8a3 3 0 0 0 6 0V3M10 11v10M17 3c-1.5 2-2 4-2 6s.5 3 2 3v9"/></svg>Nutrition</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 16v-4M12 16V8M16 16v-6"/></svg>Progrès</span>
+          <span class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Réserver</span>
+        </nav>
+      </div></div>
+      <figcaption><b>Réserver</b>Créneaux, 6 places, liste d'attente, trois lieux. SSC n'a pas cet écran</figcaption>
+    </figure>
+
+    <!-- 6. COACH -->
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="status"><span>9:41</span><span>●●● ⌁ ▮</span></div>
+        <div class="appbar"><h3>Clients<span class="who">Eric · 24 actifs</span></h3><div class="icobtn">⌕</div><div class="icobtn">✉<span class="dot">5</span></div></div>
+        <div class="body">
+          <div class="card tinted">
+            <p class="lbl">À écrire aujourd'hui</p>
+            <div class="row" style="padding-top:0"><span class="ic">!</span><div class="t"><b>Sophie L.</b><span>Aucune habitude cochée depuis 6 jours</span></div><span class="v">›</span></div>
+          </div>
+
+          <div class="card">
+            <div class="ch"><h4>Habitudes · 7 jours</h4><a href="#notes">Tout</a></div>
+            <div class="row"><div class="t"><b>Sophie L.</b><span>1 / 21</span></div><div style="width:76px"><div class="bar" style="margin:0"><i style="width:5%"></i></div></div></div>
+            <div class="row"><div class="t"><b>Thomas B.</b><span>9 / 21</span></div><div style="width:76px"><div class="bar" style="margin:0"><i style="width:43%"></i></div></div></div>
+            <div class="row"><div class="t"><b>Marie D.</b><span>19 / 21</span></div><div style="width:76px"><div class="bar" style="margin:0"><i style="width:90%"></i></div></div></div>
+          </div>
+
+          <div class="card">
+            <div class="ch"><h4>Agenda de demain</h4></div>
+            <div class="row"><div class="t"><b>12:15 · Collectif Versoix</b><span>4 inscrits sur 6</span></div><span class="badge free">Maintenu</span></div>
+            <div class="row"><div class="t"><b>19:30 · Collectif Versoix</b><span>1 inscrit sur 6</span></div><span class="badge wait">Sous le seuil</span></div>
+          </div>
+
+          <div class="card flat">
+            <div class="row" style="padding:0"><span class="ic">💳</span><div class="t"><b>2 demandes de carte</b><span>À valider après paiement SumUp</span></div><span class="v">›</span></div>
+          </div>
+        </div>
+        <nav class="tabbar">
+          <span class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 19a4 4 0 0 0-8 0M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 19a4 4 0 0 0-3-3.9M18 11a3 3 0 0 0 0-6"/></svg>Clients</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Exercices</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Fiches</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 16v-4M12 16V8M16 16v-6"/></svg>Stats</span>
+          <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Agenda</span>
+        </nav>
+      </div></div>
+      <figcaption><b>Vue coach</b>Le décrochage avant la liste. SSC montre les séances faites d'abord</figcaption>
+    </figure>
+
+  </div>
+
+  <div class="notes" id="notes">
+    <div class="note">
+      <h3>Ce que l'organisation SSC change</h3>
+      <p>SSC monte la nutrition en onglet et renvoie la messagerie dans une icône de barre haute avec pastille. Appliqué à tes cinq onglets, ça donne&nbsp;:</p>
+      <table class="map">
+        <tr><td>Accueil</td><td>Accueil</td></tr>
+        <tr><td>Séance</td><td>Séance</td></tr>
+        <tr><td>Nutrition (masquée)</td><td>Nutrition, en onglet</td></tr>
+        <tr><td>Progrès</td><td>Progrès, à trois segments</td></tr>
+        <tr><td>Réserver</td><td>Réserver</td></tr>
+        <tr><td>Messages</td><td>Icône en barre haute</td></tr>
+      </table>
+    </div>
+
+    <div class="note">
+      <h3>Ce qui se perd dans l'habillage</h3>
+      <p>Le corps passe de 18 à 16&nbsp;px et l'interlignage de 1,6 à 1,45&nbsp;: c'est l'échelle de SSC, un cran sous la tienne. Sur une cible 55-70&nbsp;ans, c'est la perte la plus coûteuse de cette maquette.</p>
+      <p>Les libellés d'onglet restent à 11&nbsp;px, contre tes 13. Les cartes perdent leur filet de crête&nbsp;: SSC ne connaît que la bordure.</p>
+      <p>En clair, la carte a la couleur du fond. Tes trois niveaux de surface se réduisent à deux.</p>
+    </div>
+
+    <div class="note warn">
+      <h3>Les trois corrections</h3>
+      <p><b>Le rouge est dédoublé.</b> Chez SSC, un seul jeton sert au texte rouge et aux aplats. En sombre il doit être clair pour se lire sur du noir, et il devient alors trop clair pour porter du blanc&nbsp;: 3,63:1. Ici <code>#ff2335</code> ne fait plus que du texte et des courbes (5,23:1 sur le fond), et les aplats portant du blanc prennent <code>#d40924</code> dans les deux thèmes (5,21:1). C'est leur propre valeur de thème clair, réutilisée.</p>
+      <p><b>Le gris secondaire passe de <code>#737373</code> à <code>#6b6b6b</code>.</b> L'ancien tenait sur fond blanc (4,74:1) et tombait à 4,35:1 dès qu'il se posait sur une carte grise. Le nouveau donne 4,89:1 dans ce pire cas. Même correction, et pour la même raison, que notre gris passé de <code>#8E8E93</code> à <code>#A1A1A6</code>.</p>
+      <p><b>La pastille « places libres » passe de <code>#009689</code> à <code>#006b62</code></b> en clair (3,17 → 5,53:1) et à <code>#2fbfae</code> en sombre (4,29 → 6,89:1). Le vert de SSC est un jeton de graphique, il n'a jamais été prévu pour porter du texte.</p>
+      <p>Tout le reste est inchangé. Les valeurs ont été mesurées sur le rendu, pas estimées.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const b = document.getElementById('t');
+b.addEventListener('click', () => {
+  const on = document.body.classList.toggle('dark-screens');
+  b.setAttribute('aria-pressed', String(on));
+  b.textContent = on ? 'Repasser les écrans en clair' : 'Passer les écrans en sombre';
+});
+</script>
+</body>
+</html>

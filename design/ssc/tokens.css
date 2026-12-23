@@ -1,0 +1,72 @@
+/* ==========================================================================
+   SSC — jetons de couleur relevés en production le 2026-12-23
+   Source : https://smart-sports-coaching.com/fr, variables CSS de :root,
+   converties de lab() en sRGB par rendu canvas (leurs valeurs natives sont
+   en lab(), c'est Tailwind v4 qui les écrit ainsi).
+
+   Ce fichier DÉCRIT le design d'un concurrent. Il n'est branché sur rien.
+   ========================================================================== */
+
+:root {
+  /* Surfaces — neutres purs, zéro teinte */
+  --ssc-background: #ffffff;
+  --ssc-card: #ffffff;        /* identique au fond : la carte se tient par sa bordure */
+  --ssc-sidebar: #fafafa;
+  --ssc-muted: #f5f5f5;
+  --ssc-secondary: #f5f5f5;
+  --ssc-accent: #f5f5f5;      /* « accent » chez shadcn = survol neutre, pas la couleur de marque */
+  --ssc-border: #e5e5e5;
+  --ssc-input: #e5e5e5;
+
+  /* Encre */
+  --ssc-foreground: #0a0a0a;             /* 19,8:1 sur blanc */
+  --ssc-muted-foreground: #737373;       /* 4,74:1 sur blanc — 4,35:1 sur #f5f5f5, SOUS le seuil */
+  --ssc-accent-foreground: #171717;
+  --ssc-secondary-foreground: #171717;
+
+  /* Marque */
+  --ssc-primary: #d40924;                /* rouge — 5,43:1 sur blanc */
+  --ssc-primary-foreground: #fafafa;     /* 5,21:1 sur le rouge : conforme en clair */
+  --ssc-ring: #d40924;                   /* l'anneau de focus EST la couleur de marque */
+  --ssc-destructive: #e7000b;            /* à 7 deltaE du primary : danger et marque se confondent */
+
+  /* Graphiques — palette shadcn d'origine, non retouchée */
+  --ssc-chart-1: #f54a00;
+  --ssc-chart-2: #009689;
+  --ssc-chart-3: #104e64;
+  --ssc-chart-4: #ffb900;
+  --ssc-chart-5: #fe9a00;
+
+  /* Forme */
+  --ssc-radius: 0.625rem;                /* 10 px — défaut shadcn « new-york », jamais touché */
+  --ssc-radius-pill: 9999px;             /* boutons et pilules de navigation */
+}
+
+.dark {
+  --ssc-background: #0a0a0a;
+  --ssc-card: #171717;
+  --ssc-sidebar: #171717;
+  --ssc-muted: #262626;
+  --ssc-secondary: #262626;
+  --ssc-accent: #262626;
+  --ssc-border: rgba(255, 255, 255, 0.10);
+  --ssc-input: rgba(255, 255, 255, 0.15);
+
+  --ssc-foreground: #fafafa;             /* 18,97:1 */
+  --ssc-muted-foreground: #a1a1a1;       /* 7,66:1 sur le fond, 6,94:1 sur la carte */
+
+  --ssc-primary: #ff2335;                /* 5,23:1 sur le fond, 4,73:1 sur la carte */
+  --ssc-primary-foreground: #fafafa;     /* ⚠ 3,63:1 SUR LE ROUGE — échec AA en texte 16 px */
+  --ssc-ring: #ff2335;
+  --ssc-destructive: #ff6467;
+
+  --ssc-chart-1: #1447e6;
+  --ssc-chart-2: #00bc7d;
+  --ssc-chart-3: #fe9a00;
+  --ssc-chart-4: #ad46ff;
+  --ssc-chart-5: #ff2056;
+}
+
+/* Teintes de section de la page d'accueil, relevées à l'œil sur capture :
+   entraînement = rosé, nutrition = vert d'eau, bilans = rosé à nouveau.
+   Posées en fond de bloc pleine largeur, pas sur les composants. */
