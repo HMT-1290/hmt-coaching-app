@@ -28,6 +28,23 @@ type Candidate = {
 };
 
 /** Proportionne un micronutriment à la quantité pesée. Absent de la source = null, pas zéro. */
+/**
+ * La photo de plat est écrite, déployée, et INACTIVE tant que les deux pièces
+ * serveur manquent : la fonction `analyse-plat` n'est pas déployée et le secret
+ * `ANTHROPIC_API_KEY` n'est pas posé. Sans elles, appuyer sur le bouton ne donne
+ * pas une estimation approximative, ça donne une erreur — et une fonctionnalité
+ * qui échoue coûte plus cher en confiance qu'une fonctionnalité absente.
+ *
+ * Pour la rallumer, dans cet ordre :
+ *   1. npx supabase functions deploy analyse-plat --project-ref mspohtleqhhgfscosobf
+ *   2. poser ANTHROPIC_API_KEY dans les secrets de la fonction (jamais dans le dépôt)
+ *   3. passer cette constante à `true`, rebâtir, redéployer
+ *
+ * L'écran `app/photo-plat.tsx` reste en place et reste atteignable par son URL :
+ * il n'y a plus de chemin pour y arriver depuis l'app, ce qui suffit ici.
+ */
+const PHOTO_PLAT_ACTIVE = false;
+
 const micro = (v: number | undefined, grams: number) => (v == null ? null : +((v * grams) / 100).toFixed(1));
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -173,9 +190,11 @@ function NutritionInner() {
           répond à « j'ai mangé ça, combien ça fait », là où les deux boutons du dessus
           répondent à « qu'est-ce que je mange ». Elle a donc sa propre ligne, et son
           propre verbe. */}
-      <Row style={{ gap: 8 }}>
-        <Button title="Photographier mon plat" icon="photo" small onPress={() => router.push('/photo-plat')} />
-      </Row>
+      {PHOTO_PLAT_ACTIVE ? (
+        <Row style={{ gap: 8 }}>
+          <Button title="Photographier mon plat" icon="photo" small onPress={() => router.push('/photo-plat')} />
+        </Row>
+      ) : null}
       <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
         <NavBtn label="‹" a11y="Jour précédent" onPress={() => shift(-1)} />
         <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>
