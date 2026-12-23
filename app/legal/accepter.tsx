@@ -13,7 +13,7 @@ function Check({ on, onPress, children }: { on: boolean; onPress: () => void; ch
   return (
     <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={onPress} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 6 }}>
       <View style={{ width: 26, height: 26, borderRadius: 6, borderWidth: 2, borderColor: on ? colors.accent : colors.muted, backgroundColor: on ? colors.accent : 'transparent', alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
-        {on ? <Text style={{ color: colors.onAccent, fontFamily: fonts.bodyBold }}>✓</Text> : null}
+        {on ? <Text style={{ color: colors.onAccent, fontFamily: fonts.bodyBold, fontWeight: '600' }}>✓</Text> : null}
       </View>
       <View style={{ flex: 1 }}>{children}</View>
     </Pressable>
@@ -43,7 +43,7 @@ export default function Accepter() {
   }
 
   const link = (label: string, path: string) => (
-    <Text style={{ color: colors.accent, fontFamily: fonts.bodyBold, textDecorationLine: 'underline' }} onPress={() => router.push(path as never)}>
+    <Text style={{ color: colors.accent, fontFamily: fonts.bodyBold, fontWeight: '600', textDecorationLine: 'underline' }} onPress={() => router.push(path as never)}>
       {t(label)}
     </Text>
   );

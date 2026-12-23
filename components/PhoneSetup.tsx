@@ -105,7 +105,9 @@ export default function PhoneSetup() {
               le bouton qu'on doit toucher. L'accent reste a l'action. */}
           <PackBand color={colors.info} style={{ borderRadius: 12, marginHorizontal: -4, paddingHorizontal: 14, paddingVertical: 12, gap: 4 }}>
             <Label>Active tes rappels</Label>
-            <Body muted>Séance du jour, messages de ton coach et petits encouragements, directement sur ton téléphone.</Body>
+            {/* Pas `muted` : le gris ne tient que 4,19:1 sur ce bandeau depuis qu'il
+                s'eclaircit au lieu de s'assombrir. Voir la note de `PackBand`. */}
+            <Body>Séance du jour, messages de ton coach et petits encouragements, directement sur ton téléphone.</Body>
           </PackBand>
           {status === 'denied' ? (
             <Body style={{ color: colors.warning }}>Les notifications sont bloquées pour HMT. Réactive-les dans les réglages de ton téléphone (Notifications › HMT).</Body>
@@ -134,7 +136,7 @@ function Step({ n, text }: { n: number; text: string }) {
   return (
     <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
       <View style={{ width: 24, height: 24, borderRadius: 8, backgroundColor: colors.tintNeutral, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontFamily: fonts.bodyBold, color: colors.accent, fontSize: 16 }}>{n}</Text>
+        <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.accent, fontSize: 16 }}>{n}</Text>
       </View>
       <Text style={{ flex: 1, fontFamily: fonts.body, color: colors.text, fontSize: 17, lineHeight: 21 }}>{text}</Text>
     </View>

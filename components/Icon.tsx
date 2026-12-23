@@ -2,24 +2,38 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 /**
  * Jeu d'icônes de l'app. Un seul trait, une seule graisse, un seul style.
- * Dessinées sur une grille 24, trait 1,8, extrémités arrondies.
+ * Dessinées sur une grille 24, trait 2, extrémités arrondies.
+ *
+ * Trait porté de 1,8 à 2 le 23.12 : c'est la graisse de SSC, et à 21 px dans une
+ * barre d'onglets l'écart se voit. Les sept icônes de navigation ont été redessinées
+ * à cette occasion dans leur grammaire — maison pleine d'angles droits, haltère à
+ * deux disques, couverts plutôt que feuille pour la nutrition, bulle arrondie pour
+ * les messages. Les autres étaient déjà de cette famille et n'ont pas bougé.
  *
  * Règle : pas d'emoji à la place d'une icône. Un emoji change de dessin selon
  * le téléphone, ne prend pas la couleur du texte, et ne s'aligne pas sur la grille.
  */
 export const ICONS: Record<string, string> = {
-  index: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
-  seance: 'M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12',
-  nutrition:
-    'M12 8c-1-3-4-3.5-5.5-2.2-2.8 2.4-1.6 9 1.3 11.8 1.5 1.4 2.7 1 4.2 0 1.5 1 2.7 1.4 4.2 0 2.9-2.8 4.1-9.4 1.3-11.8C16 4.5 13 5 12 8zM12 8c0-2 1-3.5 3-4.5',
-  progres: 'M3 20h18M6 16v-4M11 16V7M16 16v-6M21 16V5',
-  messages: 'M4 5h16v11H9l-5 4z',
+  /** Maison : toit en deux pentes, corps carré, porte centrée. */
+  index: 'M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6.5H9V21H4a1 1 0 0 1-1-1z',
+  /** Haltère : deux disques, deux colliers, une barre. */
+  seance: 'M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11',
+  /** Couverts : fourchette à trois dents et couteau. SSC met des couverts, pas une feuille. */
+  nutrition: 'M7 3v7a2 2 0 0 0 4 0V3M9 12v9M5 3v4M11 3v4M17.5 3c-1.4 2-2 4.2-2 6.3 0 1.6.7 2.7 2 2.7v9',
+  /** Colonnes : la plus haute à droite, une progression se lit de gauche à droite. */
+  progres: 'M3 21h18M7 21v-5M12 21v-9M17 21v-13',
+  /** Bulle arrondie, coin bas gauche en pointe. */
+  messages: 'M21 11.5a8 8 0 0 1-8.5 8 9 9 0 0 1-3.6-.7L4 20.5l1.8-4.6a8 8 0 0 1-.8-3.5 8 8 0 0 1 8.5-8 8 8 0 0 1 7.5 7.6z',
   exercices: 'M5 4h11l3 3v13H5zM9 11l5 3-5 3z',
-  reserver: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',
+  /** Calendrier : deux anneaux, une barre d'en-tête, et les points des jours. */
+  reserver: 'M4 6h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM3 11h18M8 3v5M16 3v5',
   paiement: 'M3 6h18v12H3zM3 10h18M7 15h4',
   ressources: 'M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z',
   /** Petit groupe : deux silhouettes côte à côte. */
   groupe: 'M8 13c-2.2 0-4 1.6-4 3.6V19h8v-2.4c0-2-1.8-3.6-4-3.6zM16 13c2.2 0 4 1.6 4 3.6V19h-5',
+  /** Deux empreintes decalees, l'une devant l'autre : la marche. Pas de bonhomme qui
+      marche — a 18 px ses bras et ses jambes se confondent en une tache. */
+  pas: 'M8.6 3.4c1.9 0 3.1 1.9 3.1 4.3s-1.2 4.8-3.1 4.8-3.1-2.4-3.1-4.8 1.2-4.3 3.1-4.3zM15.4 8.2c1.9 0 3.1 1.9 3.1 4.3s-1.2 4.8-3.1 4.8-3.1-2.4-3.1-4.8 1.2-4.3 3.1-4.3z',
   /** Coaching à distance : un téléphone. */
   mobile: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',
 
@@ -86,11 +100,17 @@ const CIRCLES: Record<string, { cx: number; cy: number; r: number }[]> = {
   ],
   /** L'objectif de l'appareil photo. */
   photo: [{ cx: 12, cy: 13, r: 3.4 }],
+  /** Les jours cochés du calendrier : trois points, comme le `calendar-days` de SSC. */
+  reserver: [
+    { cx: 8, cy: 15, r: 0.6 },
+    { cx: 12, cy: 15, r: 0.6 },
+    { cx: 16, cy: 15, r: 0.6 },
+  ],
 };
 
 export function Icon({ name, color, size = 24 }: { name: string; color: string; size?: number }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <Path d={ICONS[name] ?? ICONS.index} />
       {(CIRCLES[name] ?? []).map((c, i) => (
         <Circle key={i} cx={c.cx} cy={c.cy} r={c.r} />

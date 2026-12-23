@@ -52,7 +52,7 @@ export function VideoClassCard({ clients, me, onlyClientId }: { clients: C[]; me
       <Card>
         <Pressable accessibilityRole="button" onPress={() => setOuvert(true)} style={{ minHeight: touch.min, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <Icon name="video" size={20} color={colors.muted} />
-          <Text style={{ flex: 1, fontFamily: fonts.bodyBold, color: colors.text, ...typo.caption }}>
+          <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, ...typo.caption }}>
             {onlyClientId ? 'Appel vidéo' : 'Cours vidéo de groupe'}
           </Text>
           <Text style={{ color: colors.muted, fontSize: 20 }}>›</Text>
@@ -78,7 +78,7 @@ export function VideoClassCard({ clients, me, onlyClientId }: { clients: C[]; me
       </Row>
       {!onlyClientId ? (
         <View style={{ gap: 6 }}>
-          <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>Participants</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 16 }}>Participants</Text>
           <Row style={{ gap: 6 }}>
             <Chip label={sel.size === clients.length && clients.length > 0 ? 'Aucun' : 'Tous'} onPress={() => setSel(sel.size === clients.length ? new Set() : new Set(clients.map((c) => c.id)))} />
             {clients.map((c) => (

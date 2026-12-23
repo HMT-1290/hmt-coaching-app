@@ -251,7 +251,7 @@ export default function Frigo() {
       {budget && budget.kcal > 0 ? (
         <Card>
           <Label>Ce qu'il te reste pour ce repas</Label>
-          <Text style={{ fontFamily: fonts.bodyBold, color: colors.accent, fontSize: 18 }}>
+          <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.accent, fontSize: 18 }}>
             ≈ {Math.round(budget.kcal)} kcal · Protéines {Math.round(budget.p)} g
           </Text>
           <Body muted>
@@ -288,7 +288,7 @@ export default function Frigo() {
           const modifie = budget != null && ajuste.items.some(([id, g], i) => g !== p.recipe.items[i][1]);
           return (
             <Card key={p.recipe.id}>
-              <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 20 }}>{p.recipe.title}</Text>
+              <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 20 }}>{p.recipe.title}</Text>
               <Body muted>
                 {`${p.recipe.minutes} ${t('min')} · ${p.possede.length}/${p.possede.length + p.manque.length} ${t('ingrédients dans ton frigo')}`}
               </Body>
@@ -308,13 +308,13 @@ export default function Frigo() {
                   const u = f.unit && grams >= f.unit.grams * 0.75 ? ` (≈ ${Math.round((grams / f.unit.grams) * 2) / 2} ${t(f.unit.label)})` : '';
                   return (
                     <Text key={id} style={{ fontFamily: fonts.body, color: a ? colors.text : colors.muted, fontSize: 16 }}>
-                      {a ? '✓' : '•'} {f.name} — <Text style={{ fontFamily: fonts.bodyBold }}>{grams} g{u}</Text>
+                      {a ? '✓' : '•'} {f.name} — <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600' }}>{grams} g{u}</Text>
                     </Text>
                   );
                 })}
               </View>
 
-              <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>
+              <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 16 }}>
                 ≈ {Math.round(m.kcal)} kcal · Protéines {Math.round(m.p)} g · Glucides {Math.round(m.c)} g · Lipides {Math.round(m.f)} g
               </Text>
               {modifie ? <Body muted>Quantités ajustées à ton budget du moment.</Body> : null}

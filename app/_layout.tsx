@@ -1,6 +1,3 @@
-import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
-import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
-import { useFonts } from 'expo-font';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -80,31 +77,19 @@ export default function RootLayout() {
   useEffect(() => {
     registerServiceWorker();
   }, []);
-  // Inter seul, deux graisses, celles que lib/theme.ts declare. Cormorant Garamond
-  // et Inter Light etaient encore chargees ici sans etre utilisees nulle part :
-  // quatre fichiers de police telecharges pour rien, et surtout quatre occasions
-  // de reproduire l ecran blanc du 29.11.
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_600SemiBold,
-  });
-
-  // L'app ne doit JAMAIS dépendre du chargement des polices pour s'afficher.
-  // Le 29.11, en production, une police qui ne finissait pas de se charger laissait
-  // un écran blanc définitif : la garde bloquait tout le routeur, donc aucun écran
-  // ne se chargeait. En local le même build fonctionnait, ce qui l'avait masqué.
-  // On laisse 1,5 s aux polices, puis on affiche quoi qu'il arrive : un texte dans
-  // la police de secours vaut infiniment mieux qu'une page vide.
-  const [tropLong, setTropLong] = useState(false);
-  useEffect(() => {
-    const id = setTimeout(() => setTropLong(true), 1500);
-    return () => clearTimeout(id);
-  }, []);
-  if (!fontsLoaded && !tropLong) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+  // PLUS AUCUNE POLICE CHARGÉE, et donc plus de garde.
+  //
+  // Le 23.12, le thème est passé à la pile système de SSC (voir lib/theme.ts). Il n'y
+  // a plus de fichier de police à attendre, donc plus rien à garder : l'écran blanc du
+  // 29.11 et le passage en Times du 12.12 avaient tous deux la même cause, un fichier
+  // de police qui n'arrivait pas. Cette classe de panne n'existe plus.
+  //
+  // Si une police devait revenir un jour : remettre la garde AVEC son délai de 1,5 s,
+  // jamais bloquante, et vérifier que le fichier est réellement servi en ligne.
 
   return (
     <AuthProvider>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <Lang>
         <Gate />
       </Lang>

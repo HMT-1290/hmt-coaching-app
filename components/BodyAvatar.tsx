@@ -34,11 +34,11 @@ export function BodyAvatar({ now, startLabel, nowLabel }: { now: Shape; startLab
     <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 28 }}>
       <View style={{ alignItems: 'center', gap: 6 }}>
         <Figure shape={base} id="sil-start" light='#E7E5E4' dark='#D6D3D1' stroke={colors.muted} />
-        <Text style={{ fontFamily: fonts.bodyBold, color: colors.muted, fontSize: 16 }}>{startLabel}</Text>
+        <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.muted, fontSize: 16 }}>{startLabel}</Text>
       </View>
       <View style={{ alignItems: 'center', gap: 6 }}>
         <Figure shape={now} id="sil-now" light='#F6DCC4' dark='#EBC39C' stroke={colors.accent} />
-        <Text style={{ fontFamily: fonts.bodyBold, color: colors.accent, fontSize: 16 }}>{nowLabel}</Text>
+        <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.accent, fontSize: 16 }}>{nowLabel}</Text>
       </View>
     </View>
   );

@@ -6,7 +6,7 @@ import { Platform, Pressable, View } from 'react-native';
 import { Text, dl, t as tr } from '../lib/i18n';
 import { computeTargets, type BiodyValues, type Goal } from '../lib/biody';
 import { supabase } from '../lib/supabase';
-import { colors, fonts } from '../lib/theme';
+import { colors, fonts, touch } from '../lib/theme';
 import { Body, Button, Card, Chip, Field, Label, Notice, Row } from './ui';
 
 type Metric = {
@@ -193,7 +193,7 @@ export default function BiodyCard({ clientId, goal: initialGoal, onSaved }: { cl
   const row = (label: string, v: string, ref?: string) => (
     <Row key={label} style={{ justifyContent: 'space-between', flexWrap: 'nowrap', paddingVertical: 6, borderTopWidth: 1, borderTopColor: colors.line }}>
       <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, flex: 1 }}>{label}</Text>
-      <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{v}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 17 }}>{v}</Text>
       {ref ? <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, width: 110, textAlign: 'right' }}>{ref}</Text> : null}
     </Row>
   );
@@ -210,12 +210,12 @@ export default function BiodyCard({ clientId, goal: initialGoal, onSaved }: { cl
         </>
       ) : (
         <View style={{ gap: 12 }}>
-          <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 20 }}>
+          <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 20 }}>
             BILAN DU {values.measured_on ? new Date(values.measured_on + 'T00:00:00').toLocaleDateString(dl()) : '—'}
           </Text>
           <View>
             <Row style={{ justifyContent: 'flex-end' }}>
-              <Text style={{ fontFamily: fonts.label, color: colors.muted, fontSize: 16, width: 110, textAlign: 'right' }}>RÉFÉRENCE SAINE</Text>
+              <Text style={{ fontFamily: fonts.label, fontWeight: '600', color: colors.muted, fontSize: 16, width: 110, textAlign: 'right' }}>RÉFÉRENCE SAINE</Text>
             </Row>
             {row('Poids', fmt(values.weight_kg, 'kg'), targets?.healthy_weight_kg ? fmt(targets.healthy_weight_kg, 'kg') : undefined)}
             {row('Masse grasse', `${fmt(values.fat_pct, '%')} · ${fmt(values.fat_kg, 'kg')}`, fmt(values.fat_ref_pct, '%'))}
@@ -269,10 +269,10 @@ export default function BiodyCard({ clientId, goal: initialGoal, onSaved }: { cl
                 <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, width: 96 }}>
                   {new Date(h.measured_on + 'T00:00:00').toLocaleDateString(dl())}
                 </Text>
-                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16, flex: 1 }}>
+                <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 16, flex: 1 }}>
                   {fmt(h.weight_kg, 'kg')} · MG {fmt(h.fat_pct, '%')} · Muscle {fmt(h.muscle_kg, 'kg')}
                 </Text>
-                <Pressable accessibilityRole="button" accessibilityLabel="Supprimer ce bilan" onPress={() => setConfirmId(confirmId === h.id ? null : h.id)} style={{ minWidth: 44, minHeight: 36, alignItems: 'center', justifyContent: 'center' }}>
+                <Pressable accessibilityRole="button" accessibilityLabel="Supprimer ce bilan" onPress={() => setConfirmId(confirmId === h.id ? null : h.id)} style={{ minWidth: touch.min, minHeight: touch.min, alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ color: colors.muted, fontSize: 16 }}>✕</Text>
                 </Pressable>
               </Row>

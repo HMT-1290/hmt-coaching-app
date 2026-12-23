@@ -45,10 +45,22 @@ export const ACTIVITIES: { key: Activity; label: string; color: string; textColo
   //   3. ecart avec les etats : il a fallu DEPLACER deux etats, pas les activites. Le vert
   //      des maquettes tombait a 16,2 du vert Pilates et leur bleu a 14,7 du bleu PT, sous
   //      le seuil de 20. `success` et `info` de lib/theme.ts ont ete ecartes a 32,2 et 23,9.
-  { key: 'yoga', label: 'Yoga', color: '#A166F6', textColor: '#C3A0FA', capacity: 6, duration: 45 },
-  { key: 'pilates', label: 'Pilates', color: '#77DC64', textColor: '#9FE892', capacity: 6, duration: 45 },
-  { key: 'functional', label: 'Functional training', color: '#39D5DA', textColor: '#7BE4E8', capacity: 6, duration: 45 },
-  { key: 'pt', label: 'Personal training', color: '#4A90E2', textColor: '#8AB6E8', capacity: 1, duration: 45 },
+  // Passage au fond CLAIR le 23.12 : les quatre teintes vives etaient faites pour se
+  // poser sur du noir et tombaient entre 1,8 et 3,8:1 sur du blanc. Chacune est ici la
+  // variante la plus CLAIRE de sa propre teinte qui passe 4,6:1 sur la surface relevee
+  // #F5F5F5, le pire cas. `color` et `textColor` ont desormais la meme valeur : sur du
+  // blanc il n'y a plus de raison d'eclaircir le texte par rapport a l'aplat.
+  //
+  // Personal training a du QUITTER son bleu : l'accent de l'app est devenu le bleu du
+  // logo, et #3A70B0 n'en etait qu'a 6,7 deltaE — une pastille PT se serait lue comme
+  // la couleur de marque. Descendu au bleu de nuit #27406E, a 20,2 deltaE de l'accent,
+  // soit tout juste le seuil de 20 que ce fichier impose.
+  // Reassombries le 23.12 avec le passage au pave #E9EEF5 : elles etaient tombees a
+  // 4,30 / 4,36 / 4,41:1. Personal training garde son bleu de nuit, qui tient a 8,81.
+  { key: 'yoga', label: 'Yoga', color: '#7F51C2', textColor: '#7F51C2', capacity: 6, duration: 45 },
+  { key: 'pilates', label: 'Pilates', color: '#417736', textColor: '#417736', capacity: 6, duration: 45 },
+  { key: 'functional', label: 'Functional training', color: '#1F7578', textColor: '#1F7578', capacity: 6, duration: 45 },
+  { key: 'pt', label: 'Personal training', color: '#27406E', textColor: '#27406E', capacity: 1, duration: 45 },
 ];
 export const activityOf = (a?: string | null) => ACTIVITIES.find((x) => x.key === a) ?? ACTIVITIES[3];
 

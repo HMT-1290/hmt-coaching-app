@@ -24,39 +24,60 @@ import { colors, fonts } from '../lib/theme';
 // dessineraient alors tous le degrade du premier.
 let n = 0;
 
-export function Sheen({ radius = 0 }: { radius?: number }) {
-  const id = `sheen${n++}`;
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Svg width="100%" height="100%">
-        <Defs>
-          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.26" />
-            <Stop offset="0.52" stopColor="#FFFFFF" stopOpacity="0.03" />
-            <Stop offset="0.52" stopColor="#000000" stopOpacity="0" />
-            <Stop offset="1" stopColor="#000000" stopOpacity="0.16" />
-          </LinearGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" rx={radius} fill={`url(#${id})`} />
-      </Svg>
-    </View>
-  );
+/**
+ * NE DESSINE RIEN, et c'est le resultat de trois essais.
+ *
+ * Un voile en degre pose SUR un aplat ne sait pas faire du galbe sur une pilule.
+ * Essai 1, blanc en haut et noir en bas : le bouton bleu prenait l'air verni des
+ * boutons web de 2008. Essai 2, blanc qui s'eteint a mi-hauteur : une arete brillante
+ * en travers du bouton. Essai 3, rampe unique du haut jusqu'en bas : un lisere clair
+ * en forme de pilule, dessine a l'interieur du bouton — le rectangle SVG et le bord
+ * arrondi du bouton ne tombent jamais exactement l'un sur l'autre.
+ *
+ * Le relief d'un bouton vient donc d'ailleurs, et il y vient mieux : l'ombre COLOREE
+ * de `shadow.glow` par-dessous, et un cheveu clair sur le bord haut, pose comme une
+ * bordure et non comme une image. Voir `Button` dans `components/ui.tsx`.
+ *
+ * Le composant reste appele aux memes endroits : le jour ou un voile revient, il n'y
+ * a que ce fichier a toucher.
+ */
+export function Sheen(_props: { radius?: number }) {
+  return null;
 }
 
 /**
- * Pastille hexagonale pour un prix, telle que la maquette la pose sur les fiches payantes.
+ * Pastille hexagonale pour un prix, sur les fiches payantes.
  *
- * Trois ecarts avec la maquette, tous les trois assumes :
- *   1. Le texte est NOIR, pas blanc. Mesure sur le degrade de l'hexagone lui-meme :
- *      le noir tient 9,98:1 sur l'arret clair et 5,79:1 sur l'arret sombre, le blanc
- *      tombe a 2,10:1 et 3,62:1. Il echoue aux DEUX bouts. C'est la faute qui revient
- *      dans ce projet, et la seule regle de la charte qui ne se negocie pas.
- *   2. Le prix est a 16 px, pas a 13. C'est le plancher de l'app, pose pour une cible de
- *      55-70 ans. L'hexagone est donc plus grand que celui de la maquette : c'est le
- *      dessin qui s'adapte au texte, jamais l'inverse.
- *   3. Pas de point blanc au-dessus du prix. Dans la maquette il decore ; ici il aurait
- *      ressemble aux points d'etat des badges, qui eux veulent dire quelque chose.
+ * SES DEUX ARRETS ETAIENT RESTES ORANGE, et c'est la panne la plus instructive de la
+ * journee. Le degre allait de #FF9A4D a #E55A00 en passant par `colors.accent`. Les
+ * deux bouts etaient ecrits en DUR, seul le milieu suivait le theme : l'hexagone a
+ * donc traverse le passage au bleu puis au corail en restant rouille, avec un milieu
+ * qui changeait de couleur sous lui. Une valeur en dur au milieu de jetons ne se voit
+ * jamais tant que le theme ne bouge pas, et se voit d'un coup le jour ou il bouge.
+ *
+ * Les deux arrets DERIVENT maintenant de l'accent : la couleur pleine en haut, la meme
+ * a 74 % en bas. Si l'accent change encore, l'hexagone suit tout seul. Quiconque y
+ * remet un litteral reproduira exactement ce bug.
+ *
+ * Le texte est BLANC ici, et c'est l'inverse d'avant. Tant que l'hexagone etait orange,
+ * le blanc tombait a 2,10:1 et le noir tenait ; sur le corail c'est le noir qui echoue
+ * — 3,69:1 en haut, 2,40:1 en bas — et le blanc qui passe, 5,36:1 sur l'arret clair,
+ * 8,25:1 sur l'arret sombre. La regle n'a pas change, c'est la couleur en dessous.
+ *
+ * Deux ecarts avec la maquette d'origine, toujours valables :
+ *   — le prix est a 15 px et non 13, d'ou un hexagone plus grand que celui de la
+ *     maquette : le dessin s'adapte au texte, jamais l'inverse. Il etait a 16 tant que
+ *     l'app avait un plancher a 16 ; l'echelle du brief du 23.12 l'a pose a 15, qui
+ *     reste au-dessus du 13 de la maquette ;
+ *   — pas de point blanc au-dessus du prix, il aurait ressemble aux points d'etat des
+ *     badges, qui eux veulent dire quelque chose.
  */
+/** Assombrit une couleur du theme d'un facteur donne, a teinte constante. */
+const assombrir = (couleur: string, f: number) =>
+  '#' +
+  [1, 3, 5]
+    .map((i) => Math.round(parseInt(couleur.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0'))
+    .join('');
 export function HexBadge({ label }: { label: string }) {
   const id = `hex${n++}`;
   const L = 92;
@@ -66,14 +87,13 @@ export function HexBadge({ label }: { label: string }) {
       <Svg width={L} height={H} viewBox={`0 0 ${L} ${H}`} style={StyleSheet.absoluteFill}>
         <Defs>
           <LinearGradient id={id} x1="0" y1="0" x2="0.35" y2="1">
-            <Stop offset="0" stopColor="#FF9A4D" />
-            <Stop offset="0.45" stopColor={colors.accent} />
-            <Stop offset="1" stopColor="#E55A00" />
+            <Stop offset="0" stopColor={colors.accent} />
+            <Stop offset="1" stopColor={assombrir(colors.accent, 0.74)} />
           </LinearGradient>
         </Defs>
         <Polygon points={`${L / 2},0 ${L},${H * 0.25} ${L},${H * 0.75} ${L / 2},${H} 0,${H * 0.75} 0,${H * 0.25}`} fill={`url(#${id})`} />
       </Svg>
-      <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, color: colors.onAccent, fontSize: 16, lineHeight: 20 }}>
+      <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.onAccent, fontSize: 15, lineHeight: 20 }}>
         {t(label)}
       </Text>
     </View>
@@ -109,6 +129,18 @@ const melange = (couleur: string, f: number) => {
   return '#' + c.map((v, i) => Math.round(f * v + (1 - f) * FOND_CARTE[i]).toString(16).padStart(2, '0')).join('');
 };
 
+/**
+ * ATTENTION, LE SENS DE CE BANDEAU S'EST INVERSE LE 23.12.
+ *
+ * Il melange sa couleur a 42 % puis 18 % SUR `colors.surface`. Tant que la carte etait
+ * sombre, le melange ASSOMBRISSAIT et le texte pose dessus etait blanc. Depuis que la
+ * carte est blanche, le melange ECLAIRCIT : les quatre bandeaux sortent entre #ADC3D9
+ * et #F2DEE4, et le blanc n'y tient plus que 1,78 a 1,85:1. Autant dire rien.
+ *
+ * Le texte d'un bandeau est donc FONCE, et il l'est partout : `colors.text` y donne
+ * 15,4:1 au pire des quatre. Le gris `colors.muted` ne suffit PAS non plus — 4,19:1
+ * dans le coin le plus clair du degrade, sous le seuil de 4,5.
+ */
 export function PackBand({ color, children, style }: { color: string; children?: React.ReactNode; style?: ViewStyle }) {
   const id = `pack${n++}`;
   return (

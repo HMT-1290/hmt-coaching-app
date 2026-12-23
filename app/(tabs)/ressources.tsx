@@ -92,7 +92,7 @@ function RessourcesInner() {
           <Body muted>Vérifie le paiement dans SumUp, puis débloque la fiche : le client reçoit un message.</Body>
           {requests.map((rq) => (
             <View key={rq.id} style={{ gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.line }}>
-              <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{rq.profiles?.full_name ?? rq.profiles?.email ?? ''}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 17 }}>{rq.profiles?.full_name ?? rq.profiles?.email ?? ''}</Text>
               <Body muted>{list.find((x) => x.id === rq.resource_id)?.title ?? ''}</Body>
               <Row>
                 <Button title="Débloquer" small onPress={() => decide(rq, 'granted')} />
@@ -142,7 +142,7 @@ function RessourcesInner() {
             // d'arc-en-ciel la ou on veut juste savoir ou commence chaque section.
             <Row style={{ gap: space.sm, paddingTop: i === 0 ? 0 : space.lg }}>
               <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: couleurIndex(cats.indexOf(r.category)) }} />
-              <Text accessibilityRole="header" style={{ flex: 1, fontFamily: fonts.head, color: colors.text, ...typo.h3 }}>
+              <Text accessibilityRole="header" style={{ flex: 1, fontFamily: fonts.head, fontWeight: '600', color: colors.text, ...typo.h3 }}>
                 {r.category}
               </Text>
             </Row>
@@ -151,7 +151,7 @@ function RessourcesInner() {
             <Card>
               <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }}>
                 <View style={{ flex: 1, gap: 4 }}>
-                  <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 20 }}>{r.title}</Text>
+                  <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 20 }}>{r.title}</Text>
                   {r.summary ? <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, lineHeight: 20 }}>{r.summary}</Text> : null}
                   <Row style={{ gap: space.sm }}>
                     {/* Le PRIX a quitte cette rangee : il est devenu l'hexagone a droite

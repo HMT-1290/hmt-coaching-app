@@ -64,7 +64,7 @@ export default function MonthCalendar({
       onPress={() => onMonth(addMonths(first, dir))}
       style={{ width: 40, height: 40, borderRadius: radius.button, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface2, opacity: on ? 1 : 0.35 }}
     >
-      <Text style={{ color: colors.text, fontFamily: fonts.bodyBold, fontSize: 18 }}>{dir < 0 ? '‹' : '›'}</Text>
+      <Text style={{ color: colors.text, fontFamily: fonts.bodyBold, fontWeight: '600', fontSize: 18 }}>{dir < 0 ? '‹' : '›'}</Text>
     </Pressable>
   );
 
@@ -72,7 +72,7 @@ export default function MonthCalendar({
     <View style={{ ...relief.card, padding: space.md, gap: space.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Arrow dir={-1} on={canPrev} />
-        <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 18, textTransform: 'capitalize' }}>{title}</Text>
+        <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 18, textTransform: 'capitalize' }}>{title}</Text>
         <Arrow dir={1} on={canNext} />
       </View>
       {/* Deux corrections ici. Cette ligne n'avait PAS le `gap: 4` des lignes de jours
@@ -86,7 +86,7 @@ export default function MonthCalendar({
         {weekdays.map((w) => (
           <Text
             key={w}
-            style={{ flex: 1, textAlign: 'center', fontFamily: fonts.label, color: colors.muted, ...typo.columnHeader, textTransform: 'uppercase' }}
+            style={{ flex: 1, textAlign: 'center', fontFamily: fonts.label, fontWeight: '600', color: colors.muted, ...typo.columnHeader, textTransform: 'uppercase' }}
           >
             {w}
           </Text>
@@ -127,7 +127,7 @@ export default function MonthCalendar({
               >
                 {/* Le voile passe sous le chiffre et sous les points d'activite. */}
                 {isSel ? <Sheen radius={8} /> : null}
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: isSel ? colors.onAccent : enabled ? colors.text : colors.muted }}>
+                <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', fontSize: 16, color: isSel ? colors.onAccent : enabled ? colors.text : colors.muted }}>
                   {Number(d.slice(8))}
                 </Text>
                 {enabled ? (

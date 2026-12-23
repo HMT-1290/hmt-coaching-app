@@ -212,7 +212,7 @@ export default function Exercices() {
                   />
                 ) : null}
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{exName(e)}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 17 }}>{exName(e)}</Text>
                   <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
                     {[e.category, e.equipment].filter(Boolean).join(' · ')}
                   </Text>

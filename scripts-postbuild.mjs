@@ -23,20 +23,20 @@ if (!h.includes('rel="manifest"')) h = h.replace('</head>', tags + '\n</head>');
 // défilement sur iPhone. Sur un thème sombre, ces éclairs blancs se voient.
 const fond = `
 <style id="hmt-fond">
-html,body,#root{background-color:#040B17;}
+html,body,#root{background-color:#F0F3F8;}
 body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
-::selection{background:rgba(255,102,0,0.32);color:#FFFFFF;}
-:focus-visible{outline:2px solid #FF6600;outline-offset:2px;border-radius:4px;}
+::selection{background:rgba(240,68,80,0.22);color:#202124;}
+:focus-visible{outline:2px solid #C23741;outline-offset:2px;border-radius:4px;}
 /* Le clavier seul montre l'anneau ; au doigt et à la souris il n'apporte rien. */
 :focus:not(:focus-visible){outline:none;}
 /* Pas de reflet bleu au tapotement sur iPhone : l'appui est déjà signalé par l'opacité. */
 *{-webkit-tap-highlight-color:transparent;}
 /* Barre de défilement discrète, aux couleurs de l'app plutôt qu'au gris du système. */
-*{scrollbar-width:thin;scrollbar-color:#2A3545 transparent;}
+*{scrollbar-width:thin;scrollbar-color:#CFCFCF transparent;}
 ::-webkit-scrollbar{width:10px;height:10px;}
 ::-webkit-scrollbar-track{background:transparent;}
-::-webkit-scrollbar-thumb{background:#2A3545;border-radius:999px;border:2px solid #040B17;}
-::-webkit-scrollbar-thumb:hover{background:#38383A;}
+::-webkit-scrollbar-thumb{background:#CFCFCF;border-radius:999px;border:2px solid #F0F3F8;}
+::-webkit-scrollbar-thumb:hover{background:#B3B3B3;}
 </style>`;
 if (!h.includes('hmt-fond')) h = h.replace('</head>', fond + '\n</head>');
 h = h.replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">');
@@ -81,8 +81,18 @@ if (existsSync(racine)) {
   console.log(`polices et images sorties de node_modules (${touches} fichier(s) reecrit(s))`);
 }
 
-// Garde-fou : si une police reste introuvable, le build est casse et il faut le
-// savoir MAINTENANT, pas en regardant le site en Times trois jours plus tard.
+// Garde-fou des polices.
+//
+// Depuis le 23.12, l'app n'embarque PLUS AUCUNE police : le theme est passe a la pile
+// systeme de SSC. Zero police dans dist/ est donc l'etat NORMAL, et non plus le
+// symptome d'un build casse. La garde d'origine, qui jetait dans ce cas, refusait
+// desormais tous les builds.
+//
+// Ce qu'elle verifie maintenant, et qui reste vital : SI une police revient un jour,
+// elle ne doit pas rester sous un chemin `node_modules`. `wrangler pages deploy` exclut
+// ces chemins en silence ; cote serveur le fichier n'existe pas, la regle SPA renvoie
+// `index.html` a sa place, `FontFace` recoit du HTML, et toute l'app tombe en Times.
+// Le symptome est invisible en local. C'est ce qui est arrive le 12.12.
 const polices = [];
 const chercher = (d) => {
   for (const n of readdirSync(d)) {
@@ -92,8 +102,7 @@ const chercher = (d) => {
   }
 };
 chercher('dist');
-if (!polices.length) throw new Error('postbuild : aucune police dans dist/, le site sortirait en Times');
 if (polices.some((f) => f.includes('node_modules'))) throw new Error('postbuild : une police est restee sous node_modules, wrangler ne la televersera pas');
-console.log(`polices verifiees : ${polices.length}`);
+console.log(polices.length ? `polices verifiees : ${polices.length}` : 'aucune police embarquee (pile systeme) : rien a verifier');
 
 console.log('postbuild ok');

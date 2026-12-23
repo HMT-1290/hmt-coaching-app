@@ -212,7 +212,7 @@ export default function KinventImport({ clientId, onEnregistre }: { clientId: st
             alignItems: 'center',
           }}
         >
-          <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, ...typo.body, textAlign: 'center' }}>
+          <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, ...typo.body, textAlign: 'center' }}>
             Glisse ici l’export Kinvent en PDF
           </Text>
           <Body muted>
@@ -257,7 +257,7 @@ export default function KinventImport({ clientId, onEnregistre }: { clientId: st
               {nouveauTest ? (
                 <Text
                   style={{
-                    fontFamily: fonts.bodyBold,
+                    fontFamily: fonts.bodyBold, fontWeight: '600',
                     color: colors.text,
                     ...typo.body,
                     marginTop: i === 0 ? 0 : 10,
@@ -279,7 +279,7 @@ export default function KinventImport({ clientId, onEnregistre }: { clientId: st
                 }}
               >
                 <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, ...typo.body, flex: 1 }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, ...typo.body, flex: 1 }}>
                     {l.metric || l.test_type}
                   </Text>
                   <Pressable
@@ -289,7 +289,7 @@ export default function KinventImport({ clientId, onEnregistre }: { clientId: st
                     onPress={() => setLignes((ls) => (ls ?? []).map((x) => (x.id === l.id ? { ...x, garder: !x.garder } : x)))}
                     style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}
                   >
-                    <Text style={{ color: l.garder ? colors.accent : colors.muted, ...typo.caption, fontFamily: fonts.bodyBold }}>
+                    <Text style={{ color: l.garder ? colors.accent : colors.muted, ...typo.caption, fontFamily: fonts.bodyBold, fontWeight: '600' }}>
                       {l.garder ? '✓ à enregistrer' : 'ignoré'}
                     </Text>
                   </Pressable>

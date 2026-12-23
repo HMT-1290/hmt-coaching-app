@@ -104,10 +104,10 @@ export function BiodyProgress({
         <Label>{`${t('Évolution · bilans Biody')} (${rows.length})`}</Label>
         <Body muted>{rows.length > 1 ? `${d(first.measured_on)} → ${d(last.measured_on)}` : `${t('Premier bilan le')} ${d(first.measured_on)}`}</Body>
         <View style={{ flexDirection: 'row', paddingVertical: 6 }}>
-          <Text style={{ flex: 1.6, fontFamily: fonts.label, ...typo.columnHeader, color: colors.muted }}> </Text>
-          {rows.length > 1 ? <Text style={{ flex: 1, fontFamily: fonts.label, ...typo.columnHeader, color: colors.muted, textAlign: 'right', paddingLeft: 6 }}>{t('PREMIER')}</Text> : null}
-          <Text style={{ flex: 1, fontFamily: fonts.label, ...typo.columnHeader, color: colors.muted, textAlign: 'right', paddingLeft: 6 }}>{t('DERNIER')}</Text>
-          {rows.length > 1 ? <Text style={{ flex: 1, fontFamily: fonts.label, ...typo.columnHeader, color: colors.muted, textAlign: 'right', paddingLeft: 6 }}>{t('ÉCART')}</Text> : null}
+          <Text style={{ flex: 1.6, fontFamily: fonts.label, fontWeight: '600', ...typo.columnHeader, color: colors.muted }}> </Text>
+          {rows.length > 1 ? <Text style={{ flex: 1, fontFamily: fonts.label, fontWeight: '600', ...typo.columnHeader, color: colors.muted, textAlign: 'right', paddingLeft: 6 }}>{t('PREMIER')}</Text> : null}
+          <Text style={{ flex: 1, fontFamily: fonts.label, fontWeight: '600', ...typo.columnHeader, color: colors.muted, textAlign: 'right', paddingLeft: 6 }}>{t('DERNIER')}</Text>
+          {rows.length > 1 ? <Text style={{ flex: 1, fontFamily: fonts.label, fontWeight: '600', ...typo.columnHeader, color: colors.muted, textAlign: 'right', paddingLeft: 6 }}>{t('ÉCART')}</Text> : null}
         </View>
         {ROWS.filter((r) => last[r.key] != null || first[r.key] != null).map((r) => {
           const a = first[r.key] as number | null;
@@ -121,11 +121,11 @@ export function BiodyProgress({
               {rows.length > 1 ? (
                 <Text style={{ flex: 1, fontFamily: fonts.body, color: colors.muted, fontSize: 16, textAlign: 'right' }}>{fmt(a, r.d ?? 1)}</Text>
               ) : null}
-              <Text style={{ flex: 1, fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16, textAlign: 'right' }}>
+              <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 16, textAlign: 'right' }}>
                 {fmt(b, r.d ?? 1)} {r.unit}
               </Text>
               {rows.length > 1 ? (
-                <Text style={{ flex: 1, fontFamily: fonts.bodyBold, color, fontSize: 16, textAlign: 'right' }}>
+                <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontWeight: '600', color, fontSize: 16, textAlign: 'right' }}>
                   {diff == null ? '—' : `${diff > 0 ? '+' : ''}${fmt(diff, r.d ?? 1)}`}
                 </Text>
               ) : null}

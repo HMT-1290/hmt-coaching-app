@@ -42,7 +42,7 @@ type Ligne = {
 function Stat({ valeur, libelle, teinte }: { valeur: string; libelle: string; teinte: string }) {
   return (
     <View style={{ flex: 1, gap: 1 }}>
-      <Text style={{ fontFamily: fonts.head, color: teinte, fontSize: 19 }}>{valeur}</Text>
+      <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: teinte, fontSize: 19 }}>{valeur}</Text>
       {/* 13 px : l'exception « en-tetes de colonnes » de la charte. Ces libelles SONT
           les en-tetes, simplement poses sous leur chiffre au lieu d'au-dessus. */}
       <Text numberOfLines={1} style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 13 }}>{t(libelle)}</Text>
@@ -142,10 +142,10 @@ export function Habitudes() {
             >
               <Row style={{ gap: space.sm }}>
                 <Avatar name={l.client.full_name ?? l.client.email} size={36} index={i} />
-                <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.bodyBold, color: colors.text, ...typo.caption }}>
+                <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, ...typo.caption }}>
                   {l.client.full_name ?? l.client.email}
                 </Text>
-                <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 13 }}>
+                <Text style={{ fontFamily: fonts.body, color: colors.muted, ...typo.caption }}>
                   {l.remplis}/{JOURS[periode]} {t('jours saisis')}
                 </Text>
               </Row>

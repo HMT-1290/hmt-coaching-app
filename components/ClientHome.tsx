@@ -18,7 +18,10 @@ import { useAuth } from '../lib/auth';
 import { DAYS, phaseFor } from '../lib/data';
 import { useCurrentWeek } from '../lib/useProgram';
 import { colors, fonts, radius, shadow, space, typo } from '../lib/theme';
-import { Body, Button, Card, EmptyState, Label, ProgressBar, Row, Screen, Section, SectionHead, Skeleton, Title } from './ui';
+import { useUnread } from '../lib/unread';
+import { usePending } from '../lib/pending';
+import { NutritionCard, TapCard } from './HomeCards';
+import { Body, Button, Card, EmptyState, Label, ProgressBar, RoundButton, Row, Screen, Section, SectionHead, Skeleton, Title } from './ui';
 
 import { COACH_WHATSAPP } from '../lib/config';
 
@@ -33,6 +36,8 @@ export default function ClientHome() {
   const phase = phaseFor(week);
   const [anamneseDone, setAnamneseDone] = useState(true);
   const unlocked = useUnlocked();
+  const nonLus = useUnread(session?.user.id);
+  const attentes = usePending(session?.user.id);
   useFocusEffect(
     useCallback(() => {
       refreshProfile();
@@ -55,13 +60,36 @@ export default function ClientHome() {
       <View style={{ alignItems: 'flex-end' }}>
         <LangSwitch />
       </View>
+      {/* La ligne de marque de l'app SSC : l'identite a gauche, les boutons ronds a
+          droite. C'est le seul endroit de l'app ou l'on accede aux messages sans
+          passer par la barre d'onglets, et c'est la que la pastille de non-lus se
+          voit depuis n'importe quel ecran d'accueil.
+
+          Pas de cloche a cote : SSC en a une, HMT n'a pas d'ecran de notifications
+          ou l'envoyer. Un disque qui ne mene nulle part est pire que pas de disque. */}
       <Row style={{ justifyContent: 'space-between' }}>
         <Image source={require('../assets/favicon.png')} style={{ width: 44, height: 44 }} accessibilityLabel="Health & Mobility Training" />
+        <RoundButton icon="messages" label="Messages" badge={nonLus} onPress={() => router.push('/messages')} />
       </Row>
+      {/* Titre « Accueil » et nom du client en sous-titre : c'est ce que demande le
+          brief, au mot pres. Le « Bonjour Eric. On continue. » d'avant etait plus
+          chaleureux ; si Eric le regrette, une ligne suffit a le remettre. */}
       <View style={{ gap: 6 }}>
         <Body muted>{today.charAt(0).toUpperCase() + today.slice(1)}</Body>
-        <Title accent="On continue.">{`Bonjour ${firstName}.`}</Title>
+        <Title sub={profile?.full_name ?? firstName}>Accueil</Title>
       </View>
+
+      {/* La carte des bilans du brief. Elle ne s'affiche QUE s'il y a quelque chose a
+          faire : pas de « 0 bilan a remplir » pour meubler. */}
+      {unlocked && attentes.length ? (
+        <TapCard
+          icon="document"
+          tint={colors.tintOrange}
+          title={`${attentes.length} ${attentes.length > 1 ? t('bilans à remplir') : t('bilan à remplir')}`}
+          sub={attentes.map((a) => t(a.libelle)).join(' · ')}
+          onPress={() => router.push(attentes[0].route as never)}
+        />
+      ) : null}
 
       {/* L'écran s'ouvrait sur un réglage, puis la notice d'installation, puis les réseaux
           sociaux et les mentions légales — et seulement après, l'anamnèse qui bloque tout
@@ -107,7 +135,7 @@ export default function ClientHome() {
                   « Ta semaine » qui ne disait rien de plus qu'eux. */}
               <SectionHead title="Ta semaine" count={`${t(program.title)} · ${t('semaine')} ${week}/${program.weeks}`} />
               <Card>
-                <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 24 }}>Phase · <Text style={{ fontFamily: fonts.headItalic, color: colors.accent }}>{phase}</Text></Text>
+                <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 24 }}>Phase · <Text style={{ fontFamily: fonts.headItalic, fontWeight: '600', color: colors.accent }}>{phase}</Text></Text>
                 <ProgressBar pct={(week / program.weeks) * 100} />
                 <Body muted>
                   {doneIds.size} / {workouts.length} séance(s) faite(s) cette semaine
@@ -128,14 +156,14 @@ export default function ClientHome() {
                    ce qui empeche le voile de deborder les coins arrondis. */
                 <View style={{ backgroundColor: colors.accent, borderRadius: radius.card, padding: space.xl, gap: space.md, overflow: 'hidden', ...shadow.glow }}>
                   <Sheen radius={radius.card} />
-                  <Text style={{ fontFamily: fonts.label, color: 'rgba(0,0,0,0.75)', ...typo.label, fontSize: 14 }}>
+                  <Text style={{ fontFamily: fonts.label, fontWeight: '600', color: 'rgba(255,255,255,0.82)', ...typo.label }}>
                     {next ? `${t('PROCHAINE SÉANCE')} · ${t(DAYS[next.day - 1]).toUpperCase()}` : t('SEMAINE TERMINÉE')}
                   </Text>
-                  <Text style={{ fontFamily: fonts.head, color: colors.onAccent, fontSize: 28, lineHeight: 30 }}>
+                  <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.onAccent, fontSize: 28, lineHeight: 30 }}>
                     {next ? next.title : t('Semaine complète à 100 % !')}
                   </Text>
                   {next?.duration_min ? (
-                    <Text style={{ fontFamily: fonts.body, color: 'rgba(0,0,0,0.85)', fontSize: 16 }}>{next.duration_min} min</Text>
+                    <Text style={{ fontFamily: fonts.body, color: 'rgba(255,255,255,0.88)', fontSize: 16 }}>{next.duration_min} min</Text>
                   ) : null}
                   {next ? (
                     <Button title="Commencer la séance" variant="onAccent" onPress={() => router.push(`/seance?w=${next.id}`)} />
@@ -152,8 +180,10 @@ export default function ClientHome() {
         </>
       )}
 
+      {unlocked && session ? <NutritionCard clientId={session.user.id} /> : null}
+
       {unlocked && session ? (
-        <Section title="Ton quotidien">
+        <Section title="Habitudes du jour">
           <DailyTracker
             clientId={session.user.id}
             waterGoal={(profile as { water_goal_ml?: number } | null)?.water_goal_ml ?? 2000}
@@ -162,10 +192,21 @@ export default function ClientHome() {
         </Section>
       ) : null}
 
+      {/* Progres a quitte la barre d'onglets le 23.12 pour y faire entrer Nutrition.
+          Cette carte est sa porte, et elle n'est pas optionnelle : un ecran que plus
+          rien ne pointe est un ecran mort. */}
+      <TapCard
+        icon="progres"
+        tint={colors.tintSante}
+        title="Mes progrès"
+        sub="Mesures, silhouette, bilans Biody"
+        onPress={() => router.push('/progres')}
+      />
+
       <Section title="Aussi dans ton espace">
         <Row>
-          <Button title="Nutrition" variant="secondary" small icon="nutrition" onPress={() => router.push('/nutrition')} />
           <Button title="Fiches" variant="secondary" small icon="ressources" onPress={() => router.push('/ressources')} />
+          <Button title="Réserver" variant="secondary" small icon="reserver" onPress={() => router.push('/reserver')} />
         </Row>
       </Section>
 

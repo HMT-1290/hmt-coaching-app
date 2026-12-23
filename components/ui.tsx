@@ -4,6 +4,7 @@ import { Text, TextInput, t } from '../lib/i18n';
 import { Icon } from './Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Sheen } from './Relief';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { colors, fonts, radius, relief, shadow, space, touch, typo } from '../lib/theme';
 
 /**
@@ -14,6 +15,34 @@ import { colors, fonts, radius, relief, shadow, space, touch, typo } from '../li
 function useHover() {
   const [hovered, setHovered] = useState(false);
   return { hovered, hoverProps: { onHoverIn: () => setHovered(true), onHoverOut: () => setHovered(false) } };
+}
+
+/**
+ * Le LAVIS du haut de page.
+ *
+ * Dans l'app de SSC le fond n'est pas d'un gris uniforme : le haut de l'ecran est
+ * legerement plus teinte et se fond vers le fond de page sur ~260 px. C'est discret
+ * au point qu'on ne le voit pas en le cherchant, et tres visible quand il manque —
+ * sans lui, l'en-tete et le titre flottent sur du vide.
+ *
+ * Chez eux le lavis est rose, parce que leur marque est rouge. Ici il est bleu.
+ * Opacite max 0,07 : assez pour exister, trop peu pour toucher un contraste.
+ */
+function Lavis() {
+  const id = 'lavis-haut';
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 260 }}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={colors.accent} stopOpacity="0.07" />
+            <Stop offset="1" stopColor={colors.accent} stopOpacity="0" />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
+    </View>
+  );
 }
 
 export function Screen({ children, wide }: { children: ReactNode; wide?: boolean }) {
@@ -27,8 +56,77 @@ export function Screen({ children, wide }: { children: ReactNode; wide?: boolean
       ]}
       keyboardShouldPersistTaps="handled"
     >
+      <Lavis />
       {children}
     </ScrollView>
+  );
+}
+
+/**
+ * Bouton rond de l'en-tete, tel que l'app SSC le pose en haut a droite : un disque
+ * BLANC de la meme matiere que les cartes, une icone au trait, et une pastille de
+ * compte quand il y a quelque chose a voir.
+ *
+ * La pastille est rouge chez eux et le reste ici : c'est le seul endroit de l'app ou
+ * une couleur d'alerte sert a compter, et la confondre avec le bleu de marque ferait
+ * passer « 3 messages non lus » pour une decoration. Son texte est blanc sur
+ * `danger`, 6,02:1.
+ */
+export function RoundButton({
+  icon,
+  onPress,
+  label,
+  badge,
+}: {
+  icon: string;
+  onPress: () => void;
+  /** Lu par les lecteurs d'ecran : un disque avec une icone ne dit rien sans lui. */
+  label: string;
+  badge?: number;
+}) {
+  const { hovered, hoverProps } = useHover();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t(label)}
+      onPress={onPress}
+      {...hoverProps}
+      style={({ pressed }) => ({
+        width: touch.min,
+        height: touch.min,
+        borderRadius: radius.pill,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: hovered && !pressed ? colors.hover : colors.surface,
+        opacity: pressed ? 0.7 : 1,
+        ...shadow.card,
+      })}
+    >
+      <Icon name={icon} color={colors.text} size={22} />
+      {badge ? (
+        <View
+          style={{
+            position: 'absolute',
+            top: 2,
+            right: 0,
+            minWidth: 20,
+            height: 20,
+            paddingHorizontal: 5,
+            borderRadius: radius.pill,
+            backgroundColor: colors.danger,
+            alignItems: 'center',
+            justifyContent: 'center',
+            // Le liseré blanc détache la pastille du disque quand les deux se touchent.
+            borderWidth: 2,
+            borderColor: colors.surface,
+          }}
+        >
+          <Text style={{ fontFamily: fonts.label, fontWeight: '600', color: '#FFFFFF', fontSize: 11, lineHeight: 14 }}>
+            {badge > 9 ? '9+' : String(badge)}
+          </Text>
+        </View>
+      ) : null}
+    </Pressable>
   );
 }
 
@@ -173,7 +271,13 @@ export function Card({
  * possibles ont ete compares : celui-ci donne 59,6 d'ecart minimum entre voisines,
  * contre 43,0 pour l'ordre par hasard d'ou il est parti. Ne pas reordonner a la main.
  */
-export const PALETTE = ['#A78BFA', '#5EC9D8', '#F0A6C8', '#9FD17A', '#60A5FA', '#E8B36B'] as const;
+// Fond clair depuis le 23.12. Les six pastels portaient du texte sur du noir ; sur du
+// blanc ils tombaient entre 1,77 et 2,72:1. Chacun est ici la variante la plus claire
+// de sa teinte qui passe 4,6:1 sur la surface relevee #F5F5F5.
+// Reassombries le 23.12 : le pave est passe de #F5F5F5 a #E9EEF5 avec la palette du
+// brief, et les six valeurs sont tombees entre 4,30 et 4,42:1 — toutes sous le seuil.
+// Chacune est la plus claire de sa teinte qui repasse 4,6:1 sur ce nouveau pave.
+export const PALETTE = ['#715EAA', '#35737B', '#885E71', '#577243', '#3E6CA3', '#83653C'] as const;
 
 /** La teinte d'un element d'apres sa POSITION dans sa liste. Voir `couleurAvatar`. */
 export const couleurIndex = (i: number) => PALETTE[((i % PALETTE.length) + PALETTE.length) % PALETTE.length];
@@ -225,8 +329,8 @@ export function StatRow({ items }: { items: { valeur: number | string; libelle: 
                   {it.icone}
                 </View>
               ) : null}
-              <Text style={{ fontFamily: fonts.head, color: c, fontSize: 28, lineHeight: 34 }}>{String(it.valeur)}</Text>
-              <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 14, lineHeight: 18, textAlign: 'center' }}>{t(it.libelle)}</Text>
+              <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: c, fontSize: 28, lineHeight: 34 }}>{String(it.valeur)}</Text>
+              <Text style={{ fontFamily: fonts.body, color: colors.muted, ...typo.caption, textAlign: 'center' }}>{t(it.libelle)}</Text>
             </View>
           );
         })}
@@ -258,7 +362,7 @@ export function Avatar({ name, size = 44, url, index }: { name: string | null | 
         overflow: 'hidden',
       }}
     >
-      <Text style={{ fontFamily: fonts.head, color: teinte, fontSize: Math.round(size * 0.38) }}>{initiales}</Text>
+      <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: teinte, fontSize: Math.round(size * 0.38) }}>{initiales}</Text>
       {url && !rate ? (
         <Image
           source={{ uri: url }}
@@ -287,9 +391,26 @@ export function BackLink({ label, onPress }: { label: string; onPress: () => voi
     <Pressable
       accessibilityRole="link"
       onPress={onPress}
-      style={({ pressed }) => ({ minHeight: touch.min, justifyContent: 'center', alignSelf: 'flex-start', opacity: pressed ? 0.7 : 1 })}
+      // Dans l'app SSC, le retour n'est pas un lien pose sur le fond : c'est une
+      // PASTILLE BLANCHE en haut a gauche, de la meme matiere que les cartes. Sur un
+      // fond teinte un lien nu n'a rien pour se detacher ; la pastille lui donne un
+      // corps, et la cible tactile de 48 px avec.
+      style={({ pressed }) => ({
+        minHeight: touch.min,
+        justifyContent: 'center',
+        alignSelf: 'flex-start',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.sm,
+        paddingHorizontal: space.lg,
+        backgroundColor: colors.surface,
+        borderRadius: radius.pill,
+        opacity: pressed ? 0.7 : 1,
+        ...shadow.card,
+      })}
     >
-      <Text style={{ fontFamily: fonts.bodyBold, color: colors.accent, fontSize: 17 }}>{`\u2039 ${t(label)}`}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 19, lineHeight: 22 }}>{'\u2039'}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, ...typo.caption }}>{t(label)}</Text>
     </Pressable>
   );
 }
@@ -305,7 +426,7 @@ export function Badge({ label, kind = 'neutral' }: { label: string; kind?: 'neut
     ok: [colors.success, colors.successTint, colors.successLine],
     warn: [colors.warning, colors.warningTint, colors.warningLine],
     error: [colors.danger, colors.dangerTint, colors.dangerLine],
-    accent: [colors.accent, colors.accentTint, colors.accentLine],
+    accent: [colors.accentInk, colors.accentTint, colors.accentLine],
     info: [colors.info, colors.infoTint, colors.infoLine],
   } as const;
   const [fg, bg, bord] = map[kind];
@@ -368,12 +489,12 @@ export function Badge({ label, kind = 'neutral' }: { label: string; kind?: 'neut
       <Sheen radius={radius.pill} />
       {/* Le filet de crete : un cheveu clair sur le bord haut, c'est lui qui fait que la
           pastille parait bombee plutot que posee a plat. */}
-      {plein ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.45)' }} /> : null}
+      {plein ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.22)' }} /> : null}
       {/* Le point n'est pas un ornement : il donne au badge une SECONDE lecture, en
           forme et pas seulement en couleur. Un daltonien distingue « plein » de « vide »
           là où il ne distingue pas le rouge du vert. Le neutre n'en a pas : il ne dit
           aucun état, et un point gris ferait croire le contraire. */}
-      {pointEtat ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: plein ? 'rgba(0,0,0,0.45)' : fg }} /> : null}
+      {pointEtat ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: plein ? 'rgba(255,255,255,0.65)' : fg }} /> : null}
       <Text style={[styles.badgeText, { color: plein ? colors.onAccent : cercle ? fg : colors.text }]} numberOfLines={1}>
         {t(label)}
       </Text>
@@ -410,7 +531,7 @@ export function SectionHead({
   return (
     <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text accessibilityRole="header" style={{ fontFamily: fonts.head, color: colors.text, ...typo.h3 }}>
+        <Text accessibilityRole="header" style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, ...typo.h3 }}>
           {t(title)}
         </Text>
         {count ? <Text style={{ fontFamily: fonts.body, color: colors.muted, ...typo.caption }}>{t(count)}</Text> : null}
@@ -423,7 +544,7 @@ export function SectionHead({
           style={{ minHeight: touch.min, flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.sm }}
         >
           {actionIcon ? <Icon name={actionIcon} color={hovered ? colors.accentHover : colors.accent} size={18} /> : null}
-          <Text style={{ fontFamily: fonts.bodyBold, color: hovered ? colors.accentHover : colors.accent, ...typo.caption }}>{t(actionLabel)}</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: hovered ? colors.accentHover : colors.accent, ...typo.caption }}>{t(actionLabel)}</Text>
         </Pressable>
       ) : null}
     </Row>
@@ -561,6 +682,10 @@ export function Button({
         // elle n'aurait rien a eclairer, et sur un bouton desactive elle promettrait
         // une action qui n'est pas la.
         !inactive && plein && (small ? shadow.glowSmall : shadow.glow),
+        // Le cheveu clair sur le bord HAUT : c'est lui qui bombe le bouton. Pose en
+        // bordure et non en degre, il epouse exactement la pilule — un voile en image
+        // ne le fait jamais, et laisse un liseré de travers. Voir `Sheen`.
+        !inactive && plein && { borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.34)' },
         { opacity: inactive && !plein ? 0.45 : pressed ? 0.86 : 1 },
       ]}
     >
@@ -686,13 +811,11 @@ export function Chip({ label, active, onPress, teinte }: { label: string; active
         // identiques. L'ACTIVE reste orange quoi qu'il arrive — dans toute l'app
         // l'orange veut dire « c'est celui-ci qui est choisi », et une pastille active
         // violette casserait cette lecture partout ailleurs.
-        !active && teinte ? { backgroundColor: `${teinte}24`, borderColor: `${teinte}8C` } : null,
-        active && shadow.glowSmall,
+        !active && teinte ? { backgroundColor: `${teinte}1F` } : null,
         !active && hovered && { backgroundColor: colors.hover },
       ]}
     >
-      {active ? <Sheen radius={radius.pill} /> : null}
-      <Text numberOfLines={1} style={[styles.chipText, { color: active ? colors.onAccent : teinte ?? colors.text }]}>{label}</Text>
+      <Text numberOfLines={1} style={[styles.chipText, { color: active ? colors.accentInk : teinte ?? colors.muted }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -774,25 +897,31 @@ export function Loading() {
 }
 
 const styles = StyleSheet.create({
-  screen: { padding: space.xl, paddingBottom: space.xxxl, gap: space.xl, width: '100%', alignSelf: 'center' },
-  title: { fontFamily: fonts.head, color: colors.text },
-  titleAccent: { fontFamily: fonts.head, color: colors.accent },
+  // 120 px en bas, et non 48 : depuis que la barre d'onglets FLOTTE au-dessus du
+  // contenu (position absolue, voir app/(tabs)/_layout.tsx), la derniere carte de
+  // chaque page passait dessous. 76 de barre + 16 de marge + la zone sure.
+  screen: { padding: space.lg, paddingBottom: 120, gap: space.lg, width: '100%', alignSelf: 'center' },
+  title: { fontFamily: fonts.head, fontWeight: '600', color: colors.text },
+  titleAccent: { fontFamily: fonts.head, fontWeight: '600', color: colors.accent },
   titleSub: { fontFamily: fonts.body, color: colors.muted, ...typo.body },
-  sectionTitle: { fontFamily: fonts.head, color: colors.text, ...typo.h3 },
+  sectionTitle: { fontFamily: fonts.head, fontWeight: '600', color: colors.text, ...typo.h3 },
   // Libellé de section : gris, pas orange. L'orange redevient ce qu'il annonce être,
   // un accent — bouton principal, état actif, le chiffre qui compte. Soixante-dix-huit
   // libellés orange faisaient de l'accent la couleur la plus courante de l'app.
-  label: { fontFamily: fonts.label, ...typo.label, color: colors.muted },
+  label: { fontFamily: fonts.label, fontWeight: '600', ...typo.label, color: colors.muted },
   body: { fontFamily: fonts.body, color: colors.text, ...typo.body },
   caption: { fontFamily: fonts.body, color: colors.muted, ...typo.caption },
-  figure: { fontFamily: fonts.headStrong, color: colors.accent, ...typo.figure, fontVariant: ['tabular-nums'] },
-  figureUnit: { fontFamily: fonts.bodyMedium, color: colors.muted, ...typo.h3 },
+  figure: { fontFamily: fonts.headStrong, fontWeight: '600', color: colors.accent, ...typo.figure, fontVariant: ['tabular-nums'] },
+  figureUnit: { fontFamily: fonts.bodyMedium, fontWeight: '500', color: colors.muted, ...typo.h3 },
   card: {
     padding: space.xl,
     gap: space.lg,
     ...shadow.card,
   },
-  divider: { height: 1, backgroundColor: colors.line, marginVertical: space.xs },
+  // Filet le plus leger du theme : dans l'app SSC les lignes d'une liste sont separees
+  // par du vide et par leurs paves gris, pas par des traits. Il reste la ou deux blocs
+  // doivent se distinguer dans une meme carte.
+  divider: { height: 1, backgroundColor: colors.lineSoft, marginVertical: space.sm },
   badge: {
     alignSelf: 'flex-start',
     // `flexShrink` est ce qui l'empêche de pousser le chevron hors de la ligne quand
@@ -809,7 +938,7 @@ const styles = StyleSheet.create({
     // 6:1 au pire cas, donc très au-dessus du seuil de 3:1 d'un élément graphique.
     borderWidth: 1,
   },
-  badgeText: { fontFamily: fonts.bodyBold, ...typo.caption },
+  badgeText: { fontFamily: fonts.bodyBold, fontWeight: '600', ...typo.caption },
   button: {
     // `overflow: hidden` existe pour le voile de `Sheen` : sans lui, le degre deborde
     // les coins arrondis et le bouton retrouve des angles droits.
@@ -827,10 +956,16 @@ const styles = StyleSheet.create({
   // trois quarts etaient des boutons. A 12 px elles en demandent 296 et tiennent
   // ensemble. La hauteur, elle, ne bouge pas : la cible tactile reste a 48 px.
   buttonSmall: { minHeight: touch.min, paddingHorizontal: space.md },
-  buttonGhost: { borderWidth: 1, borderColor: colors.lineSoft },
-  buttonSecondary: { borderWidth: 1, borderColor: colors.line },
-  buttonText: { fontFamily: fonts.label, ...typo.button },
-  fieldLabel: { fontFamily: fonts.bodyBold, color: colors.text, ...typo.caption },
+  // `ghost` n'a plus de cadre : sur un fond clair, un bouton cercle de gris ressemble
+  // a un champ de saisie vide. Il se tient par son pave. `secondary` est la pastille
+  // blanche de leur en-tete, posee sur le fond teinte.
+  // Pave gris ET filet : le pave seul suffit DANS une carte blanche, mais pose sur le
+  // fond teinte il n'en est qu'a 1,04:1 et le bouton disparaissait. Le filet le tient
+  // dans les deux cas.
+  buttonGhost: { backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.line },
+  buttonSecondary: {},
+  buttonText: { fontFamily: fonts.label, fontWeight: '600', ...typo.button },
+  fieldLabel: { fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, ...typo.caption },
   input: {
     minHeight: 56,
     borderRadius: radius.input,
@@ -856,12 +991,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  chipOn: { backgroundColor: colors.accent },
-  chipOff: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineSoft },
-  chipText: { fontFamily: fonts.bodyBold, ...typo.caption },
+  // Le segment actif de SSC n'est pas un aplat plein : c'est une pastille TEINTEE,
+  // la meme matiere que la pastille de l'onglet actif. Son encre est `accentInk`,
+  // parce que l'accent ordinaire tombe a 4,49:1 sur cette teinte.
+  // L'inactif n'a plus de bordure : sur un fond clair elle redessinait une grille.
+  chipOn: { backgroundColor: colors.accentTint },
+  chipOff: { backgroundColor: colors.surface2 },
+  chipText: { fontFamily: fonts.bodyBold, fontWeight: '600', ...typo.caption },
   barTrack: { height: 8, borderRadius: radius.pill, backgroundColor: colors.surface2, overflow: 'hidden' },
   barFill: { height: '100%', borderRadius: radius.pill },
   empty: { paddingVertical: space.xxl, paddingHorizontal: space.lg, alignItems: 'center', gap: space.md },
-  emptyTitle: { fontFamily: fonts.head, color: colors.text, ...typo.h3, textAlign: 'center' },
+  emptyTitle: { fontFamily: fonts.head, fontWeight: '600', color: colors.text, ...typo.h3, textAlign: 'center' },
   skelLine: { height: 18, borderRadius: radius.input, backgroundColor: colors.surface2 },
 });

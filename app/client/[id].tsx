@@ -316,8 +316,8 @@ export default function ClientDetail() {
               <Chip key={w} label={`S${w}${filledWeeks.has(w) ? ' •' : ''}`} active={w === week} onPress={() => setWeek(w)} />
             ))}
           </Row>
-          <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 22 }}>
-            Semaine {week} · <Text style={{ color: colors.accent, fontFamily: fonts.headItalic }}>{phaseFor(week)}</Text>
+          <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 22 }}>
+            Semaine {week} · <Text style={{ color: colors.accent, fontFamily: fonts.headItalic, fontWeight: '600' }}>{phaseFor(week)}</Text>
           </Text>
 
           {weekWorkouts.length === 0 ? <Body muted>Aucune séance cette semaine.</Body> : null}
@@ -336,9 +336,9 @@ export default function ClientDetail() {
                 opacity: pressed ? 0.75 : 1,
               })}
             >
-              <Text style={{ fontFamily: fonts.head, color: colors.muted, fontSize: 18, width: 44 }}>{t(DAYS[w.day - 1])}</Text>
+              <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.muted, fontSize: 18, width: 44 }}>{t(DAYS[w.day - 1])}</Text>
               <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{w.title}</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 17 }}>{w.title}</Text>
                 <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
                   {w.workout_exercises?.[0]?.count ?? 0} exercice(s){w.duration_min ? ` · ${w.duration_min} min` : ''}
                 </Text>
@@ -380,13 +380,13 @@ export default function ClientDetail() {
         {logs.map((l) => (
           <Row key={l.id} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontFamily: fonts.bodyBold, color: colors.text }}>{l.workouts?.title ?? 'Séance'}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text }}>{l.workouts?.title ?? 'Séance'}</Text>
               <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
                 {new Date(l.performed_on + 'T00:00:00').toLocaleDateString(dl())}
                 {l.notes ? ` · « ${l.notes} »` : ''}
               </Text>
             </View>
-            <Text style={{ fontFamily: fonts.head, color: colors.accent, fontSize: 18 }}>{l.rpe ? `RPE ${l.rpe}` : ''}</Text>
+            <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.accent, fontSize: 18 }}>{l.rpe ? `RPE ${l.rpe}` : ''}</Text>
           </Row>
         ))}
       </Card>

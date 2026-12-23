@@ -99,8 +99,8 @@ export function ClientSummary({ me }: { me: string }) {
         <Card>
           <Row style={{ justifyContent: 'space-between' }}>
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontFamily: fonts.label, color: colors.muted, ...typo.label, fontSize: 13 }}>TA PROCHAINE SÉANCE</Text>
-              <Text style={{ fontFamily: fonts.head, color: colors.text, ...typo.h3 }}>{fmtSlot(suivante.slots)}</Text>
+              <Text style={{ fontFamily: fonts.label, fontWeight: '600', color: colors.muted, ...typo.label }}>TA PROCHAINE SÉANCE</Text>
+              <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, ...typo.h3 }}>{fmtSlot(suivante.slots)}</Text>
             </View>
             {suivante.status === 'pending' ? <Badge label="À confirmer" kind="warn" /> : <Badge label="Confirmée" kind="ok" />}
           </Row>

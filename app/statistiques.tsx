@@ -21,7 +21,7 @@ const active = (b: B) => b.status === 'confirmed' || b.status === 'pending';
 function Kpi({ value, label, color = colors.text }: { value: string; label: string; color?: string }) {
   return (
     <View style={{ flexGrow: 1, flexBasis: 140, backgroundColor: colors.surface2, borderRadius: 10, padding: 14, gap: 4 }}>
-      <Text style={{ fontFamily: fonts.head, color, fontSize: 28 }}>{value}</Text>
+      <Text style={{ fontFamily: fonts.head, fontWeight: '600', color, fontSize: 28 }}>{value}</Text>
       <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{t(label)}</Text>
     </View>
   );
@@ -31,7 +31,7 @@ function Bar({ label, value, max, color, right }: { label: string; value: number
   return (
     <View style={{ gap: 4 }}>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{t(label)}</Text>
+        <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 16 }}>{t(label)}</Text>
         <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{right}</Text>
       </Row>
       <View style={{ height: 10, borderRadius: 5, backgroundColor: colors.surface2, overflow: 'hidden' }}>
@@ -166,7 +166,7 @@ export default function Statistiques() {
                   </View>
                   {DAYS.map((d, di) => (
                     <View key={d} style={{ flexDirection: 'row', gap: 3, alignItems: 'center' }}>
-                      <Text style={{ width: 36, fontFamily: fonts.bodyBold, ...typo.columnHeader, color: colors.muted }}>{t(d)}</Text>
+                      <Text style={{ width: 36, fontFamily: fonts.bodyBold, fontWeight: '600', ...typo.columnHeader, color: colors.muted }}>{t(d)}</Text>
                       {HOURS.map((h) => {
                         const v = st.heat.get(`${di}-${h}`) ?? 0;
                         return (
@@ -208,7 +208,7 @@ export default function Statistiques() {
                 {st.clients.slice(0, 8).map((c, i) => (
                   <Row key={c.name + i} style={{ justifyContent: 'space-between' }}>
                     <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 16 }}>{`${i + 1}. ${c.name}`}</Text>
-                    <Text style={{ fontFamily: fonts.bodyBold, color: colors.accent, fontSize: 16 }}>{c.n}</Text>
+                    <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.accent, fontSize: 16 }}>{c.n}</Text>
                   </Row>
                 ))}
               </Card>

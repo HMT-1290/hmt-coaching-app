@@ -280,7 +280,7 @@ export default function PhotoPlat() {
               est.aliments.map((a, i) => (
                 <Row key={`${a.nom}-${i}`} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
                   <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 16, flexShrink: 1 }}>{a.nom}</Text>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.muted, fontSize: 16 }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.muted, fontSize: 16 }}>
                     {Math.round(a.grammes)} g
                   </Text>
                 </Row>

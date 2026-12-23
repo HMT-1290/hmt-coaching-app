@@ -3,6 +3,7 @@ import { MODES } from '../lib/modes';
 import { VideoClassCard } from './VideoClassCard';
 import { LangSwitch } from './LangSwitch';
 import { useFocusEffect, useRouter } from 'expo-router';
+import { useUnread } from '../lib/unread';
 import { useCallback, useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { Text, t } from '../lib/i18n';
@@ -14,7 +15,7 @@ import { currentWeek, type ClientRow } from '../lib/data';
 import { signerAvatars } from '../lib/avatars';
 import { supabase } from '../lib/supabase';
 import { colors, fonts, space, touch, typo } from '../lib/theme';
-import { Avatar, Badge, Body, Button, Card, Chip, Divider, EmptyState, Field, Label, Notice, Row, Screen, SearchBox, Section, SectionHead, Skeleton, StatRow, StatusDot, Title } from './ui';
+import { Avatar, Badge, Body, Button, Card, Chip, Divider, EmptyState, Field, Label, Notice, RoundButton, Row, Screen, SearchBox, Section, SectionHead, Skeleton, StatRow, StatusDot, Title } from './ui';
 
 /**
  * Ce que la liste dit d'un client, rendu par la RPC `clients_overview` en un seul appel.
@@ -88,10 +89,10 @@ function LigneDirecte({ n, label, detail, onPress }: { n: number; label: string;
           aujourd'hui » s'y repliait sur quatre lignes pendant que « prochaine 16:00 »
           tenait au large a cote. Meme faute que sur la carte de creneau de l'agenda,
           meme correction : le detail descend SOUS le libelle, qui reprend la largeur. */}
-      <Text style={{ fontFamily: fonts.head, color: colors.accent, ...typo.h2, minWidth: 36, textAlign: 'right' }}>{String(n)}</Text>
+      <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.accent, ...typo.h2, minWidth: 36, textAlign: 'right' }}>{String(n)}</Text>
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={{ fontFamily: fonts.body, color: colors.text, ...typo.caption }}>{t(label)}</Text>
-        {detail ? <Text style={{ fontFamily: fonts.bodyBold, color: colors.muted, ...typo.caption }}>{detail}</Text> : null}
+        {detail ? <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.muted, ...typo.caption }}>{detail}</Text> : null}
       </View>
       <Text style={{ color: colors.muted, fontSize: 20 }}>›</Text>
     </Pressable>
@@ -111,6 +112,7 @@ function vuQuand(iso: string | null): { texte: string; recent: boolean } {
 export default function CoachHome() {
   const { profile, signOut, session } = useAuth();
   const router = useRouter();
+  const nonLus = useUnread(session?.user.id);
   const [clients, setClients] = useState<ClientRow[] | null>(null);
   const [photos, setPhotos] = useState<Map<string, string>>(new Map());
   const [apercu, setApercu] = useState<Map<string, Apercu>>(new Map());
@@ -270,9 +272,19 @@ export default function CoachHome() {
       <View style={{ alignItems: 'flex-end' }}>
         <LangSwitch />
       </View>
+      {/* La ligne de marque de l'app SSC : l'identite a gauche, les boutons ronds a
+          droite. C'est le seul endroit de l'app ou l'on accede aux messages sans
+          passer par la barre d'onglets, et c'est la que la pastille de non-lus se
+          voit depuis n'importe quel ecran d'accueil.
+
+          Pas de cloche a cote : SSC en a une, HMT n'a pas d'ecran de notifications
+          ou l'envoyer. Un disque qui ne mene nulle part est pire que pas de disque. */}
       <Row style={{ justifyContent: 'space-between' }}>
         <Image source={require('../assets/favicon.png')} style={{ width: 44, height: 44 }} accessibilityLabel="Health & Mobility Training" />
-        <Text style={{ fontFamily: fonts.label, color: colors.muted, letterSpacing: 1.5, fontSize: 16 }}>ESPACE COACH</Text>
+        <Row style={{ gap: space.md, alignItems: 'center' }}>
+          <Text style={{ fontFamily: fonts.label, fontWeight: '600', color: colors.muted, letterSpacing: 1.5, fontSize: 16 }}>ESPACE COACH</Text>
+          <RoundButton icon="messages" label="Messages" badge={nonLus} onPress={() => router.push('/messages')} />
+        </Row>
       </Row>
       <Title accent={clients ? `${clients.length} client${clients.length > 1 ? 's' : ''}.` : undefined}>
         {`Bonjour ${(profile?.full_name ?? 'coach').split(' ')[0]}.`}
@@ -339,15 +351,15 @@ export default function CoachHome() {
             <View style={{ flex: 1, gap: 4 }}>
               <Row style={{ gap: space.sm }}>
                 <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: activityOf(prochaine.activity).color }} />
-                <Text style={{ fontFamily: fonts.label, color: colors.muted, ...typo.label, fontSize: 13 }}>TA PROCHAINE SÉANCE</Text>
+                <Text style={{ fontFamily: fonts.label, fontWeight: '600', color: colors.muted, ...typo.label }}>TA PROCHAINE SÉANCE</Text>
               </Row>
               {/* L'heure et l'activite etaient sur UNE ligne : a 375 px « Personal
                   training » cassait en deux et le mot « training » se retrouvait seul
                   sous l'heure. Elles sont maintenant sur deux lignes assumees. */}
-              <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 26, lineHeight: 32 }}>
+              <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 26, lineHeight: 32 }}>
                 {new Date(prochaine.starts_at).toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit' })}
               </Text>
-              <Text style={{ fontFamily: fonts.head, color: activityOf(prochaine.activity).textColor, fontSize: 20, lineHeight: 26 }}>
+              <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: activityOf(prochaine.activity).textColor, fontSize: 20, lineHeight: 26 }}>
                 {t(activityOf(prochaine.activity).label)}
               </Text>
               {/* La ligne grise ne repete plus l'heure, qui est en 26 px juste au-dessus :
@@ -357,10 +369,10 @@ export default function CoachHome() {
               </Text>
             </View>
             <View style={{ alignItems: 'flex-end', gap: 2 }}>
-              <Text style={{ fontFamily: fonts.head, color: prochaine.taken ? colors.text : colors.muted, fontSize: 22 }}>
+              <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: prochaine.taken ? colors.text : colors.muted, fontSize: 22 }}>
                 {prochaine.taken}/{prochaine.capacity}
               </Text>
-              <Text style={{ fontFamily: fonts.label, color: colors.muted, ...typo.label, fontSize: 13 }}>INSCRITS</Text>
+              <Text style={{ fontFamily: fonts.label, fontWeight: '600', color: colors.muted, ...typo.label }}>INSCRITS</Text>
             </View>
           </Row>
         </Card>
@@ -496,7 +508,7 @@ export default function CoachHome() {
                     liste le 11.12 : sur douze personnes qu'Eric connaît toutes, il ne lui
                     apprenait rien et occupait la seule ligne qui pouvait dire où en est le
                     client. Il reste sur la fiche du client, où il sert vraiment. */}
-                <Text style={{ fontFamily: fonts.head, color: colors.text, ...typo.h3 }}>{c.full_name ?? c.email}</Text>
+                <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, ...typo.h3 }}>{c.full_name ?? c.email}</Text>
                 {!apercuPret ? (
                   // Cette ligne de repli ne devrait pas exister : elle n'est la que tant
                   // que la vue clients_overview n'est pas creee en base. Une adresse

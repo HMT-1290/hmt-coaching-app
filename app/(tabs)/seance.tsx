@@ -126,11 +126,11 @@ function SeanceInner() {
           <Body style={{ textAlign: 'center', fontSize: 17, lineHeight: 25 }}>{celebration.text}</Body>
           {celebration.extra ? (
             <Card style={{ borderColor: colors.accent, alignSelf: 'stretch' }}>
-              <Body style={{ textAlign: 'center', color: colors.accent, fontFamily: fonts.bodyBold }}>{celebration.extra}</Body>
+              <Body style={{ textAlign: 'center', color: colors.accent, fontFamily: fonts.bodyBold, fontWeight: '600' }}>{celebration.extra}</Body>
             </Card>
           ) : null}
           <Card style={{ alignSelf: 'stretch', alignItems: 'center' }}>
-            <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 44 }}>{celebration.total}</Text>
+            <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 44 }}>{celebration.total}</Text>
             <Body muted>séance{celebration.total > 1 ? 's' : ''} réalisée{celebration.total > 1 ? 's' : ''} depuis le début</Body>
           </Card>
           <View style={{ alignSelf: 'stretch' }}>
@@ -190,7 +190,7 @@ function SeanceInner() {
 
       {current ? (
         <View style={{ gap: 4 }}>
-          <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 26 }}>{current.title}</Text>
+          <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 26 }}>{current.title}</Text>
           <Body muted>
             {current.duration_min ? `${current.duration_min} min · ` : ''}
             {doneSets} / {totalSets} séries faites
@@ -219,7 +219,7 @@ function SeanceInner() {
                 />
               ) : null}
               <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 19 }}>
+                <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 19 }}>
                   {String(idx + 1).padStart(2, '0')} · {exName(i.exercise)}
                 </Text>
                 <Body muted>
@@ -234,7 +234,7 @@ function SeanceInner() {
                   onPress={() => setOpenVideo(openVideo === i.id ? null : i.id)}
                   style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 8, backgroundColor: colors.accentTint, justifyContent: 'center' }}
                 >
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.accent }}>{openVideo === i.id ? 'Fermer' : '▶ Vidéo'}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.accent }}>{openVideo === i.id ? 'Fermer' : '▶ Vidéo'}</Text>
                 </Pressable>
               ) : null}
             </Row>
@@ -252,7 +252,7 @@ function SeanceInner() {
               </Row>
               {(sets[i.id] ?? []).map((s, k) => (
                 <Row key={k} style={{ flexWrap: 'nowrap' }}>
-                  <Text style={{ width: 52, fontFamily: fonts.head, color: colors.muted, fontSize: 18 }}>{k + 1}</Text>
+                  <Text style={{ width: 52, fontFamily: fonts.head, fontWeight: '600', color: colors.muted, fontSize: 18 }}>{k + 1}</Text>
                   <TextInput
                     accessibilityLabel={`Charge série ${k + 1}`}
                     value={s.weight}
@@ -287,7 +287,7 @@ function SeanceInner() {
                       borderColor: colors.muted,
                     }}
                   >
-                    <Text style={{ color: colors.onAccent, fontSize: 18, fontFamily: fonts.bodyBold }}>{s.done ? '✓' : ''}</Text>
+                    <Text style={{ color: colors.onAccent, fontSize: 18, fontFamily: fonts.bodyBold, fontWeight: '600' }}>{s.done ? '✓' : ''}</Text>
                   </Pressable>
                 </Row>
               ))}
@@ -313,7 +313,7 @@ function SeanceInner() {
   );
 }
 
-const headCell = { fontFamily: fonts.label, color: colors.muted, ...typo.columnHeader } as const;
+const headCell = { fontFamily: fonts.label, fontWeight: '600', color: colors.muted, ...typo.columnHeader } as const;
 const cell = {
   flex: 1,
   minWidth: 0,

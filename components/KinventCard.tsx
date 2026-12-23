@@ -4,7 +4,7 @@ import { Platform, Pressable, View } from 'react-native';
 import { Text, dl } from '../lib/i18n';
 import { todayISO } from '../lib/data';
 import { supabase } from '../lib/supabase';
-import { colors, fonts } from '../lib/theme';
+import { colors, fonts, touch } from '../lib/theme';
 import { Body, Button, Card, Chip, DateField, Field, Label, Notice, Row } from './ui';
 import { KINVENT_TESTS } from '../lib/kinvent-tests';
 import KinventImport from './KinventImport';
@@ -144,8 +144,8 @@ export default function KinventCard({ clientId }: { clientId: string }) {
               <Field label={`Gauche${unit ? ` (${unit})` : ''}`} value={left} onChangeText={setLeft} keyboardType="decimal-pad" />
               <Field label={`Droite${unit ? ` (${unit})` : ''}`} value={right} onChangeText={setRight} keyboardType="decimal-pad" />
               <View style={{ flexGrow: 1, flexBasis: 140, gap: 6 }}>
-                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>Asymétrie</Text>
-                <Text style={{ fontFamily: fonts.head, color: colors.accent, fontSize: 26 }}>
+                <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 16 }}>Asymétrie</Text>
+                <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.accent, fontSize: 26 }}>
                   {asymmetry(num(left), num(right)) != null ? `${fmt(asymmetry(num(left), num(right)))} %` : '—'}
                 </Text>
               </View>
@@ -181,20 +181,20 @@ export default function KinventCard({ clientId }: { clientId: string }) {
         return (
           <View key={t.id} style={{ padding: 12, borderRadius: 8, backgroundColor: colors.surface2, gap: 4 }}>
             <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-              <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17, flex: 1 }}>
+              <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 17, flex: 1 }}>
                 {t.test_type}
                 {t.metric ? ` · ${t.metric}` : ''}
               </Text>
               <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{new Date(t.tested_on + 'T00:00:00').toLocaleDateString(dl())}</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel="Supprimer ce test" onPress={() => remove(t.id)} style={{ width: 44, height: 32, alignItems: 'center', justifyContent: 'center' }}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Supprimer ce test" onPress={() => remove(t.id)} style={{ width: touch.min, height: touch.min, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ color: colors.muted }}>✕</Text>
               </Pressable>
             </Row>
             {t.value != null ? (
-              <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 22 }}>
+              <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 22 }}>
                 {fmt(t.value)} {t.unit}
                 {prev?.value != null ? (
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.text }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', fontSize: 16, color: colors.text }}>
                     {'  '}
                     {t.value - prev.value >= 0 ? '+' : ''}
                     {fmt(t.value - prev.value)} vs précédent
@@ -204,11 +204,11 @@ export default function KinventCard({ clientId }: { clientId: string }) {
             ) : (
               <Row style={{ gap: 16 }}>
                 <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 17 }}>
-                  G <Text style={{ fontFamily: fonts.head, fontSize: 20 }}>{fmt(t.left_value)}</Text> · D{' '}
-                  <Text style={{ fontFamily: fonts.head, fontSize: 20 }}>{fmt(t.right_value)}</Text> {t.unit}
+                  G <Text style={{ fontFamily: fonts.head, fontWeight: '600', fontSize: 20 }}>{fmt(t.left_value)}</Text> · D{' '}
+                  <Text style={{ fontFamily: fonts.head, fontWeight: '600', fontSize: 20 }}>{fmt(t.right_value)}</Text> {t.unit}
                 </Text>
                 {asym != null ? (
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: asym > 15 ? colors.danger : asym > 10 ? colors.accent : colors.success }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', fontSize: 16, color: asym > 15 ? colors.danger : asym > 10 ? colors.accent : colors.success }}>
                     Asymétrie {fmt(asym)} %
                     {prevAsym != null ? ` (avant ${fmt(prevAsym)} %)` : ''}
                   </Text>

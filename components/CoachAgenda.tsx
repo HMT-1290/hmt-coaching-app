@@ -452,7 +452,7 @@ export default function CoachAgenda() {
                   <Row style={{ gap: 10 }}>
                     <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: def?.color ?? colors.muted }} />
                     <View style={{ flex: 1 }}>
-                      <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>
+                      <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 17 }}>
                         {def?.label ?? a.activity}
                       </Text>
                       <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
@@ -555,7 +555,7 @@ export default function CoachAgenda() {
           const enAttente = waiting.get(s.id)?.length ?? 0;
           return (
             <View key={s.id} style={{ gap: space.sm }}>
-              {newDay ? <Text style={{ fontFamily: fonts.label, color: colors.muted, ...typo.label, paddingTop: space.sm }}>{fmtDay(s.starts_at).toUpperCase()}</Text> : null}
+              {newDay ? <Text style={{ fontFamily: fonts.label, fontWeight: '600', color: colors.muted, ...typo.label, paddingTop: space.sm }}>{fmtDay(s.starts_at).toUpperCase()}</Text> : null}
               <View style={{ ...relief.card, padding: space.md, gap: space.sm, borderColor: editing === s.id ? colors.focus : undefined }}>
                 {/* La carte etait illisible et la cause tenait en une ligne : le texte et
                     les trois boutons se partageaient la MEME rangee. A 390 px, il restait
@@ -571,8 +571,8 @@ export default function CoachAgenda() {
                 <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', gap: space.md }}>
                   <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: activityOf(s.activity).color }} />
                   <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 26, lineHeight: 30 }}>{fmtTime(s.starts_at)}</Text>
-                    <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 18 }}>{t(activityOf(s.activity).label)}</Text>
+                    <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 26, lineHeight: 30 }}>{fmtTime(s.starts_at)}</Text>
+                    <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 18 }}>{t(activityOf(s.activity).label)}</Text>
                     <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, lineHeight: 21 }}>
                       {s.duration_min} min · {t(s.location)}
                     </Text>
@@ -580,10 +580,10 @@ export default function CoachAgenda() {
                   {/* Le remplissage en statistique : le chiffre porte, le libelle explique.
                       Il etait noye en tete d'une ligne grise qui continuait sur les prenoms. */}
                   <View style={{ alignItems: 'flex-end' }}>
-                    <Text style={{ fontFamily: fonts.head, color: list.length >= s.capacity ? colors.accent : colors.text, fontSize: 24, lineHeight: 28 }}>
+                    <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: list.length >= s.capacity ? colors.accent : colors.text, fontSize: 24, lineHeight: 28 }}>
                       {`${list.length}/${s.capacity}`}
                     </Text>
-                    <Text style={{ fontFamily: fonts.label, color: colors.muted, ...typo.label }}>{t('INSCRITS')}</Text>
+                    <Text style={{ fontFamily: fonts.label, fontWeight: '600', color: colors.muted, ...typo.label }}>{t('INSCRITS')}</Text>
                   </View>
                 </Row>
                 {list.length || enAttente ? (
@@ -739,7 +739,7 @@ export default function CoachAgenda() {
           <Body muted>Vérifie le paiement dans SumUp, puis active la carte : les séances sont créditées et le client est prévenu.</Body>
           {pendingPasses.map((p) => (
             <View key={p.id} style={{ gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.line }}>
-              <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{p.profiles?.full_name ?? p.profiles?.email ?? ''}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 17 }}>{p.profiles?.full_name ?? p.profiles?.email ?? ''}</Text>
               <Body muted>{p.kind === 'subscription' ? `${t(p.label)} · ${t('abonnement')}` : `${p.label} · ${p.total} ${t('séance(s)')}`}</Body>
               <Row>
                 <Button title={p.kind === 'subscription' ? 'Activer l’abonnement' : 'Activer la carte'} small loading={busy === p.id} onPress={() => activatePass(p, true)} />
@@ -779,7 +779,7 @@ export default function CoachAgenda() {
             <View key={p.id} style={{ gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.line }}>
               <Row style={{ justifyContent: 'space-between' }}>
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{p.profiles?.full_name ?? p.profiles?.email ?? ''}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 17 }}>{p.profiles?.full_name ?? p.profiles?.email ?? ''}</Text>
                   <Body muted>
                     {`${t(p.label)} · ${p.kind === 'subscription' ? t('abonnement') : `${p.remaining}/${p.total} ${t('séance(s)')}`}${p.valid_until ? ` · ${t('jusqu’au')} ${new Date(p.valid_until).toLocaleDateString(dl())}` : ''}`}
                   </Body>
@@ -822,7 +822,7 @@ export default function CoachAgenda() {
         <Label>{`Demandes à valider (${pending.length})`}</Label>
         {pending.map((b) => (
           <View key={b.id} style={{ gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.line }}>
-            <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{who(b)}</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 17 }}>{who(b)}</Text>
             <Body muted>{b.slots ? fmtSlot(b.slots) : ''}</Body>
             <Row>
               <Button title="Valider" small loading={busy === b.id} onPress={() => decide(b, 'confirmed')} />

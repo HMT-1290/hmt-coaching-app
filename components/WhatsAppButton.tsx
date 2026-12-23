@@ -15,7 +15,9 @@ import { Icon } from './Icon';
  * Le vert reste celui de WhatsApp : c'est le texte qui change, pas la marque.
  */
 const WA = '#25D366';
-const WA_INK = colors.onAccent;
+// NOIR en dur, et non `colors.onAccent` : depuis le 23.12 celui-ci vaut du blanc, qui
+// sur le vert WhatsApp #25D366 donne 1,9:1. Le noir y donne 10,59:1.
+const WA_INK = '#000000';
 
 export const waDigits = (phone: string | null | undefined) => (phone ?? '').replace(/\D/g, '').replace(/^00/, '');
 
@@ -54,7 +56,7 @@ export function WhatsAppButton({
       })}
     >
       <Icon name={icon} color={outline ? WA : WA_INK} size={18} />
-      <Text style={{ fontFamily: fonts.bodyBold, color: outline ? WA : WA_INK, fontSize: 16 }}>{t(label)}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: outline ? WA : WA_INK, fontSize: 16 }}>{t(label)}</Text>
     </Pressable>
   );
 }
@@ -91,7 +93,7 @@ export function JoinCallButton({ url }: { url: string }) {
       })}
     >
       <Icon name="video" color={WA_INK} size={20} />
-      <Text style={{ fontFamily: fonts.bodyBold, color: WA_INK, fontSize: 17 }}>{t('Rejoindre le cours vidéo')}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: WA_INK, fontSize: 17 }}>{t('Rejoindre le cours vidéo')}</Text>
     </Pressable>
   );
 }

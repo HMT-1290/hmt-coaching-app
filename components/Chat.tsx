@@ -56,7 +56,7 @@ function mmss(s: number) {
 
 function VoiceNote({ url, mine }: { url: string; mine: boolean }) {
   const fg = mine ? colors.onAccent : colors.text;
-  const piste = mine ? 'rgba(0,0,0,0.25)' : colors.surface2;
+  const piste = mine ? 'rgba(255,255,255,0.30)' : colors.surface2;
   const jauge = mine ? colors.onAccent : colors.accent;
   const audio = useRef<HTMLAudioElement | null>(null);
   const [joue, setJoue] = useState(false);
@@ -117,7 +117,7 @@ function VoiceNote({ url, mine }: { url: string; mine: boolean }) {
           borderRadius: 22,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: mine ? 'rgba(0,0,0,0.18)' : colors.surface2,
+          backgroundColor: mine ? 'rgba(255,255,255,0.22)' : colors.surface2,
         }}
       >
         {joue ? (
@@ -195,7 +195,7 @@ function Attachment({ m, mine }: { m: Message; mine: boolean }) {
       style={{ minHeight: touch.min, flexDirection: 'row', alignItems: 'center', gap: 10 }}
     >
       <Icon name={ico} color={fg} size={20} />
-      <Text style={{ color: fg, fontFamily: fonts.bodyBold, textDecorationLine: 'underline' }}>
+      <Text style={{ color: fg, fontFamily: fonts.bodyBold, fontWeight: '600', textDecorationLine: 'underline' }}>
         {label}
         {m.body ? ` · ${m.body}` : ''}
       </Text>
@@ -431,9 +431,9 @@ export default function Chat({ clientId, header }: { clientId: string; header?: 
           );
         })}
       </ScrollView>
-      {error ? <Text style={{ color: colors.danger, fontFamily: fonts.bodyMedium, paddingHorizontal: 16, paddingBottom: 6, textAlign: 'center' }}>{error}</Text> : null}
+      {error ? <Text style={{ color: colors.danger, fontFamily: fonts.bodyMedium, fontWeight: '500', paddingHorizontal: 16, paddingBottom: 6, textAlign: 'center' }}>{error}</Text> : null}
       {recording ? (
-        <Text style={{ color: colors.accent, fontFamily: fonts.bodyBold, textAlign: 'center', paddingBottom: 6 }}>● Enregistrement… appuie à nouveau pour envoyer</Text>
+        <Text style={{ color: colors.accent, fontFamily: fonts.bodyBold, fontWeight: '600', textAlign: 'center', paddingBottom: 6 }}>● Enregistrement… appuie à nouveau pour envoyer</Text>
       ) : null}
       <View style={{ borderTopWidth: 1, borderTopColor: colors.line, padding: 12 }}>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', maxWidth: 720, width: '100%', alignSelf: 'center' }}>

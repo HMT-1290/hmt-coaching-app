@@ -111,8 +111,8 @@ function ProgresInner() {
               { v: stats.weeks, l: 'SEMAINES À 100 %' },
             ].map((c, i) => (
               <View key={c.l} style={{ flex: 1, alignItems: 'center', gap: 4, borderLeftWidth: i ? 1 : 0, borderLeftColor: colors.line }}>
-                <Text style={{ fontFamily: fonts.head, color: c.v > 0 ? colors.accent : colors.muted, fontSize: 40, lineHeight: 46 }}>{c.v}</Text>
-                <Text style={{ fontFamily: fonts.label, color: colors.muted, ...typo.label, textAlign: 'center' }}>{t(c.l)}</Text>
+                <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: c.v > 0 ? colors.accent : colors.muted, fontSize: 40, lineHeight: 46 }}>{c.v}</Text>
+                <Text style={{ fontFamily: fonts.label, fontWeight: '600', color: colors.muted, ...typo.label, textAlign: 'center' }}>{t(c.l)}</Text>
               </View>
             ))}
           </Row>
@@ -128,7 +128,7 @@ function ProgresInner() {
             const a = asymmetry(t.left_value, t.right_value);
             return (
               <View key={t.id} style={{ paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line, gap: 2 }}>
-                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>
+                <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 17 }}>
                   {t.test_type}
                   {t.metric ? ` · ${t.metric}` : ''}
                 </Text>
@@ -151,7 +151,7 @@ function ProgresInner() {
             <Pressable key={d.id} accessibilityRole="link" onPress={() => openDoc(d)} style={{ minHeight: 44, justifyContent: 'center', borderTopWidth: 1, borderTopColor: colors.line }}>
               <Row style={{ gap: 10, flexWrap: 'nowrap' }}>
               <Icon name="document" color={colors.accent} size={20} />
-              <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17, flex: 1 }}>{d.title}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 17, flex: 1 }}>{d.title}</Text>
             </Row>
             </Pressable>
           ))}

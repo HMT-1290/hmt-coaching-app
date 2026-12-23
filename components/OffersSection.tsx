@@ -32,7 +32,8 @@ type Offer = {
  * famille de couleurs que la charte autorise a cote de l'orange.
  */
 const couleurPack = (o: Offer) =>
-  o.credit_kind === 'pt' ? '#D8577E' : o.credit_kind === 'group' ? (Number(o.price_chf) >= 200 ? '#8A9A3F' : '#C9941F') : colors.accent;
+  // Reassombries le 23.12 avec le pave #E9EEF5 : 4,37 / 4,30 / 4,37:1 avant correction.
+  o.credit_kind === 'pt' ? '#AE4666' : o.credit_kind === 'group' ? (Number(o.price_chf) >= 200 ? '#65702E' : '#876415') : colors.accent;
 const famillePack = (o: Offer) =>
   o.credit_kind === 'pt' ? 'PERSONAL TRAINING' : o.credit_kind === 'group' ? (Number(o.price_chf) >= 200 ? 'CARTE DE COURS' : 'COURS À L’UNITÉ') : 'COACHING EN LIGNE';
 
@@ -105,16 +106,18 @@ export function OffersSection() {
               donnait envie. Chaque famille a maintenant SA couleur, tiree de la palette
               d'activites deja actee, et le prix devient le chiffre heros du bandeau. */}
           <PackBand color={couleurPack(o)} style={{ padding: space.lg, gap: space.xs }}>
-            <Text style={{ fontFamily: fonts.label, color: 'rgba(255,255,255,0.78)', ...typo.label }}>{t(famillePack(o))}</Text>
+            {/* FONCE, et non blanc : sur le bandeau devenu clair, le blanc tombait a 1,85:1.
+                Voir la note de `PackBand`. */}
+            <Text style={{ fontFamily: fonts.label, fontWeight: '600', color: colors.text, ...typo.label }}>{t(famillePack(o))}</Text>
             <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', rowGap: space.xs }}>
               <View style={{ flexGrow: 1, flexBasis: 150, gap: 2 }}>
-                <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 22, lineHeight: 27 }}>{o.title}</Text>
-                {o.period ? <Text style={{ fontFamily: fonts.body, color: 'rgba(255,255,255,0.80)', fontSize: 16 }}>{o.period}</Text> : null}
+                <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 22, lineHeight: 27 }}>{o.title}</Text>
+                {o.period ? <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 16 }}>{o.period}</Text> : null}
               </View>
-              {/* Le prix en blanc et non dans la couleur du pack : sur un bandeau deja
-                  colore, un chiffre de la meme famille se noie. Le blanc tient 7,89:1
-                  au pire des quatre bandeaux. */}
-              {price(o) ? <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 30, lineHeight: 34 }}>{price(o)}</Text> : null}
+              {/* Le prix dans l'encre du theme et non dans la couleur du pack : sur un
+                  bandeau deja colore, un chiffre de la meme famille se noie. 15,4:1 au
+                  pire des quatre bandeaux. */}
+              {price(o) ? <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 30, lineHeight: 34 }}>{price(o)}</Text> : null}
             </Row>
           </PackBand>
           <View style={{ padding: space.lg, gap: space.md }}>
@@ -128,7 +131,7 @@ export function OffersSection() {
             <Body muted>{coach ? t('Ajoute le lien de paiement pour activer le bouton « Payer ».') : t('Le paiement en ligne sera bientôt disponible. Contacte ton coach.')}</Body>
           )}
           {coach ? (
-            <Text style={{ fontFamily: fonts.bodyBold, color: o.active ? colors.success : colors.muted, fontSize: 16 }}>{o.active ? t('● Visible par les clients') : t('● Masquée')}</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: o.active ? colors.success : colors.muted, fontSize: 16 }}>{o.active ? t('● Visible par les clients') : t('● Masquée')}</Text>
           ) : null}
           {coach ? <Button title="Modifier" variant="ghost" small onPress={() => setEditing(o)} /> : null}
           </View>

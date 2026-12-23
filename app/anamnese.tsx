@@ -136,7 +136,7 @@ export default function Anamnese() {
           onPress={() => setOpen(isOpen ? null : s.key)}
           style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}
         >
-          <Text style={{ fontFamily: fonts.head, color: coach ? colors.accent : colors.text, fontSize: 19, flex: 1 }}>{s.title}</Text>
+          <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: coach ? colors.accent : colors.text, fontSize: 19, flex: 1 }}>{s.title}</Text>
           <Text style={{ color: colors.muted, fontSize: 18 }}>{isOpen ? '−' : '+'}</Text>
         </Pressable>
         {isOpen ? (
@@ -214,7 +214,7 @@ export default function Anamnese() {
           <Check label="J'accepte les conditions ci-dessus et l'utilisation de photos/vidéos de suivi (usage interne)" on={consentInternal} onPress={() => setConsentInternal(!consentInternal)} />
           <Check label="J'accepte l'usage de mes photos/vidéos à des fins marketing (facultatif)" on={consentMarketing} onPress={() => setConsentMarketing(!consentMarketing)} />
           <View style={{ gap: 6 }}>
-            <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>Signature : tape ton prénom et ton nom</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 16 }}>Signature : tape ton prénom et ton nom</Text>
             <TextInput
               accessibilityLabel="Signature : prénom et nom"
               value={signedName}
@@ -267,7 +267,7 @@ function Check({ label, on, onPress }: { label: string; on: boolean; onPress: ()
           borderColor: colors.muted,
         }}
       >
-        <Text style={{ color: colors.onAccent, fontFamily: fonts.bodyBold }}>{on ? '✓' : ''}</Text>
+        <Text style={{ color: colors.onAccent, fontFamily: fonts.bodyBold, fontWeight: '600' }}>{on ? '✓' : ''}</Text>
       </View>
       <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 17, flex: 1 }}>{label}</Text>
     </Pressable>

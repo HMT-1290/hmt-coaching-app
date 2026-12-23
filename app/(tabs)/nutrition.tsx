@@ -197,7 +197,7 @@ function NutritionInner() {
       ) : null}
       <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
         <NavBtn label="‹" a11y="Jour précédent" onPress={() => shift(-1)} />
-        <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>
+        <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 16 }}>
           {isToday ? "Aujourd'hui" : day.toLocaleDateString(dl(), { weekday: 'long', day: 'numeric', month: 'long' })}
         </Text>
         <NavBtn label="›" a11y="Jour suivant" onPress={() => shift(1)} />
@@ -215,7 +215,7 @@ function NutritionInner() {
             <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>Calculé depuis ton bilan Biody</Text>
           </Row>
           <Text>
-            <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 34 }}>{Math.round(eaten.kcal).toLocaleString(dl())}</Text>
+            <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 34 }}>{Math.round(eaten.kcal).toLocaleString(dl())}</Text>
             <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 17 }}>
               {' '}
               / {targets.kcal.toLocaleString(dl())} kcal · reste {Math.max(0, Math.round(targets.kcal - eaten.kcal)).toLocaleString(dl())}
@@ -229,9 +229,9 @@ function NutritionInner() {
           ].map(([l, v, t]) => (
             <View key={l as string} style={{ gap: 6 }}>
               <Row style={{ justifyContent: 'space-between' }}>
-                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{l}</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 16 }}>{l}</Text>
                 <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
-                  <Text style={{ color: colors.text, fontFamily: fonts.bodyBold }}>{Math.round(v as number)}</Text> / {t} g
+                  <Text style={{ color: colors.text, fontFamily: fonts.bodyBold, fontWeight: '600' }}>{Math.round(v as number)}</Text> / {t} g
                 </Text>
               </Row>
               <ProgressBar pct={((v as number) / Math.max(1, t as number)) * 100} color={colors.muted} />
@@ -249,7 +249,7 @@ function NutritionInner() {
               { l: 'Vitamine D', v: eaten.vd, u: 'µg', cible: 20 },
             ].map((x) => (
               <View key={x.l} style={{ gap: 4, flexGrow: 1, flexBasis: 90 }}>
-                <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 22 }}>
+                <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 22 }}>
                   {Math.round(x.v)}
                   <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{` ${x.u}`}</Text>
                 </Text>
@@ -273,18 +273,18 @@ function NutritionInner() {
         return (
           <Card key={m.key}>
             <Row style={{ justifyContent: 'space-between' }}>
-              <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 20 }}>{m.label}</Text>
-              <Text style={{ fontFamily: fonts.bodyBold, color: kcal ? colors.accent : colors.muted, fontSize: 16 }}>
+              <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 20 }}>{m.label}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: kcal ? colors.accent : colors.muted, fontSize: 16 }}>
                 {Math.round(kcal)} {pm ? `/ ${pm.target.kcal}` : ''} kcal
               </Text>
             </Row>
 
             {pm && mine.length === 0 ? (
               <View style={{ gap: 6, padding: 12, borderRadius: 8, backgroundColor: colors.surface2 }}>
-                <Text style={{ fontFamily: fonts.label, color: colors.muted, fontSize: 16, letterSpacing: 1 }}>PROPOSITION DE TON PLAN</Text>
+                <Text style={{ fontFamily: fonts.label, fontWeight: '600', color: colors.muted, fontSize: 16, letterSpacing: 1 }}>PROPOSITION DE TON PLAN</Text>
                 {pm.items.map((it) => (
                   <Text key={it.food.id} style={{ fontFamily: fonts.body, color: colors.text, fontSize: 16 }}>
-                    • {it.food.name} — <Text style={{ fontFamily: fonts.bodyBold }}>{portionLabel(it)}</Text>
+                    • {it.food.name} — <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600' }}>{portionLabel(it)}</Text>
                   </Text>
                 ))}
                 <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
@@ -314,7 +314,7 @@ function NutritionInner() {
                   />
                 ) : null}
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{e.name}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 16 }}>{e.name}</Text>
                   <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
                     {e.grams ? `${e.grams} g · ` : ''}
                     {Math.round(e.kcal ?? 0) + ' kcal · P ' + Math.round(e.protein_g ?? 0) + ' · G ' + Math.round(e.carbs_g ?? 0) + ' · L ' + Math.round(e.fat_g ?? 0)}
@@ -421,7 +421,7 @@ function AddFood({ onAdd, onCancel }: { onAdd: (c: Candidate, grams: number) => 
     const m = macrosFor(sel.per100, g);
     return (
       <View style={{ gap: 10, padding: 12, borderRadius: 8, backgroundColor: colors.surface2 }}>
-        <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{sel.name}</Text>
+        <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 17 }}>{sel.name}</Text>
         <Row style={{ alignItems: 'center' }}>
           <TextInput
             accessibilityLabel="Quantité en grammes"
@@ -480,7 +480,7 @@ function AddFood({ onAdd, onCancel }: { onAdd: (c: Candidate, grams: number) => 
           }}
           style={({ pressed }) => ({ padding: 10, borderRadius: 8, backgroundColor: colors.surface2, opacity: pressed ? 0.75 : 1 })}
         >
-          <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{c.name}</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 16 }}>{c.name}</Text>
           <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>
             {c.per100.kcal} kcal / 100 g ·{' '}
             {c.source === 'hmt' ? 'liste HMT' : c.source === 'osav' ? 'base suisse OSAV' : 'Open Food Facts'}

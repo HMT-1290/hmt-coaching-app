@@ -92,7 +92,7 @@ export default function Bienvenue() {
 
         <Appear delay={350}>
           <View style={{ alignItems: 'center', gap: 8, maxWidth: 520 }}>
-            <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 30, textAlign: 'center', lineHeight: 36 }}>
+            <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 30, textAlign: 'center', lineHeight: 36 }}>
               {t('Bouge mieux.')} <Text style={{ color: colors.accent }}>{t('Vis plus fort.')}</Text>
             </Text>
             <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, textAlign: 'center', lineHeight: 23 }}>
@@ -109,9 +109,9 @@ export default function Bienvenue() {
                   <Icon name={o.icon} color={o.color} size={24} />
                 </View>
                 <View style={{ flex: 1, gap: 3 }}>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{t(o.title)}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 16 }}>{t(o.title)}</Text>
                   <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, lineHeight: 19 }}>{t(o.text)}</Text>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: o.color, fontSize: 16 }}>{t(o.price)}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: o.color, fontSize: 16 }}>{t(o.price)}</Text>
                 </View>
               </View>
             </Appear>
@@ -123,7 +123,7 @@ export default function Bienvenue() {
             {POINTS.map((p) => (
               <View key={p} style={{ paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.tintNeutral }}>
                 <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 16 }}>
-                  <Text style={{ color: colors.accent, fontFamily: fonts.bodyBold }}>✓ </Text>
+                  <Text style={{ color: colors.accent, fontFamily: fonts.bodyBold, fontWeight: '600' }}>✓ </Text>
                   {t(p)}
                 </Text>
               </View>
@@ -166,7 +166,7 @@ export default function Bienvenue() {
             {/* Plus de fusée : un emoji dans le bouton principal d'une app de coaching sportif
                 sonne « application gratuite ». Ce bouton est déjà le seul aplat orange de
                 l'écran, il n'a besoin de rien de plus pour être vu. */}
-            <Text style={{ fontFamily: fonts.bodyBold, color: colors.onAccent, fontSize: 18, letterSpacing: 0.2 }}>
+            <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.onAccent, fontSize: 18, letterSpacing: 0.2 }}>
               {t('Allons-y, c’est parti !')}
             </Text>
           </Pressable>

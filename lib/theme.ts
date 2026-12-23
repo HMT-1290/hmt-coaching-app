@@ -1,310 +1,308 @@
-// Thème HMT — fond noir, encre blanche, accent orange. Pas de bleu.
+// Theme HMT — palette du brief « suivi sante premium », corail sur gris-bleu.
 //
-// Le bleu a été retiré le 2026-12-09 à la demande d'Eric, sur la base d'une maquette
-// qu'il a choisie : noir, blanc, gris, orange. L'app perd le bleu clair qui portait
-// ~86 textes et le bleu du logo qui portait les aplats et les courbes. Le logo lui-même
-// reste bleu : c'est sa marque, elle ne se redessine pas depuis un fichier de thème.
+// Troisieme etat du theme en un jour, et le dernier en date : parti du noir/orange,
+// passe au clair/bleu le matin (dessin de l'app SSC), repris le 23.12 au soir sur un
+// brief ecrit qu'Eric a valide point par point. Quatre arbitrages, poses par lui :
+// corail a la place du bleu, Nutrition dans la barre d'onglets, les blocs absents
+// branches sur les donnees reelles plutot qu'inventes, et l'echelle 14/12 du brief.
 //
-// Quatre règles qui gouvernent ce fichier :
-//   1. Fond noir, encre blanche. Les cartes se détachent par leur bordure et par leur
-//      clarté, pas par une ombre : sur du noir une ombre ne se voit pas.
-//   2. L'orange ne porte JAMAIS de texte blanc — 2,94:1, illisible. Le texte posé sur
-//      un aplat orange est NOIR (`onAccent`), 7,15:1. C'est la règle la plus fragile
-//      de la palette, parce que blanc-sur-orange a l'air juste et ne l'est pas.
-//   3. L'orange est un accent, pas une couleur de texte. Il porte le chiffre qui compte,
-//      le lien, l'état actif, le bouton principal. Le texte courant est blanc, le texte
-//      secondaire gris. Un écran où tout est orange n'a plus rien en avant.
-//   4. Cible 55-70 ans : 18 px pour le texte courant, 16 px plancher, cibles de 48 px.
-//      Rien de tout ça ne dépend de la couleur du fond.
+// CE QUE LE BRIEF DEMANDAIT ET QUI NE TENAIT PAS TEL QUEL.
+// Deux de ses couleurs echouent en contraste, et les deux ont ete corrigees au plus
+// pres plutot qu'abandonnees :
+//   — le corail #F04450 ne fait que 3,72:1 sur blanc. Inutilisable en texte, et le
+//     blanc pose DESSUS ne fait pas mieux : 3,72:1 aussi. C'est une couleur d'aplat
+//     decoratif, pas une couleur de marque lisible.
+//   — le gris #85888F tombe a 3,05:1 sur le fond secondaire.
+// Voir `accent` et `muted` pour ce qui a ete retenu a la place.
 //
-// Contrastes mesurés (seuil AA 4,5:1 pour le texte, 3:1 pour le graphique). Le pire cas
-// n'est pas le fond noir mais la carte relevée #2C2C2E, et c'est lui qui est donné ici :
-//   blanc 13,9:1 · gris 5,4:1 · orange 4,8:1 · danger 6,1:1 · succès 8,3:1 · warning 7,7:1
-//   noir sur orange 7,15:1 · noir sur orange survolé 8,4:1
-// Le gris est passé de #8E8E93 (celui de la maquette) à #A1A1A6 : sur une carte relevée
-// le premier tombait à 4,27:1, sous le seuil. Une couleur relevée sur une image n'est
-// pas une couleur vérifiée.
+// Contrastes mesures, pire cas = le pave #E9EEF5 :
+//   encre 13,81:1 · gris 4,64:1 · accent 4,60:1 · danger 8,06:1 · succes 5,49:1
+//   warning 5,03:1 · info 5,54:1 · blanc sur accent 5,36:1
 
 export const colors = {
-  // --- Surfaces : noir, puis deux crans de gris très sombre
-  bg: '#040B17', // fond de page — bleu nuit des maquettes du 15.12, releve par decodage des PNG
-  surface: '#0A1420', // cartes, encarts, tableaux — 1,14:1 sur le fond : ici la BORDURE fait tout le travail
+  // --- Surfaces. Les trois valeurs sont celles du brief, au chiffre pres.
+  /** Fond de page. La carte ne s'en detache qu'a 1,11:1 : c'est l'ombre qui la pose. */
+  bg: '#F0F3F8',
+  surface: '#FFFFFF',
   /**
-   * Un cran au-dessus de la carte. Deux rôles, une seule valeur, et c'est volontaire :
-   * les champs de saisie et la carte qui porte l'action du jour sont tous deux « posés
-   * sur » une carte. Inventer deux gris séparés par 2 % ne ferait pas deux niveaux,
-   * juste deux valeurs à maintenir.
+   * « Fond secondaire » du brief : pave interne, champ de saisie, piste de barre de
+   * progression, segment inactif. Un cran sous la carte, un cran sous le fond.
+   */
+  surface2: '#E9EEF5',
+  surfaceRaised: '#E9EEF5',
+  hover: '#E3E9F2',
+
+  // --- Encre
+  text: '#202124', // 16,10:1 sur carte, 13,81:1 sur pave
+  /**
+   * Le brief ecrit #85888F. Mesure : 3,55:1 sur carte, 3,05:1 sur le pave — il echoue
+   * partout. Assombri a teinte constante jusqu'a passer au pire cas : #686A70, soit
+   * 5,41 / 4,86 / 4,64:1. C'est la meme correction que celles deja faites sur le gris
+   * du theme sombre puis sur celui de SSC. Un gris de maquette n'est jamais lisible
+   * tel quel, c'est la regularite la plus fiable de ce projet.
+   */
+  muted: '#686A70',
+  line: '#E7EAF0', // « bordures » du brief
+  lineSoft: '#ECEEF2', // « separateurs » du brief, pour les filets entre lignes
+  /** Cheveu de crete sur le bord HAUT des cartes. Avec l'ombre basse, il donne l'epaisseur. */
+  lineHi: 'rgba(32,33,36,0.08)',
+  focus: '#C23741',
+
+  /**
+   * --- LES DEUX CORAILS, et il faut savoir lequel on prend.
    *
-   * Les champs sont RELEVÉS et non en creux : sur du noir, un champ plus sombre que sa
-   * carte disparaît — il n'y a plus rien en dessous. Testé à #141416, 1,08:1 contre la
-   * carte, le contour était le seul indice qu'un champ existait.
-   */
-  surface2: '#121B2A',
-  surfaceRaised: '#121B2A',
-  /** Survol d'une carte ou d'une ligne cliquable. Web seulement, le tactile n'a pas de survol. */
-  hover: '#182236',
-
-  // --- Texte
-  text: '#FFFFFF', // 21:1 sur le fond, 13,9:1 au pire cas
-  /**
-   * Gris secondaire. 8,16:1 sur le fond, 5,42:1 sur une carte relevée. La maquette
-   * utilisait #8E8E93, qui tombait à 4,27:1 dans ce dernier cas : sous le seuil, donc
-   * écarté. L'écart avec le blanc reste franc, le rôle secondaire se lit toujours.
-   */
-  muted: '#8A94A6', // gris BLEUTE des maquettes — 5,65:1 sur la carte relevee, 6,45:1 sur le fond
-  line: '#2A3545', // séparateur franc : filets de tableau, pied de carte, divisions
-  /**
-   * Bordure de carte au repos. Ne pas descendre plus bas : à ce niveau le bord est déjà
-   * discret, et la cible 55-70 ans perd un contour avant un œil de 30 ans. La discrétion
-   * se prend sur le filet de crête et la hiérarchie des surfaces, pas sur la visibilité
-   * du contour.
-   */
-  lineSoft: '#1E2938',
-  /**
-   * Filet de crête, posé sur le bord HAUT d'une carte uniquement. Un pixel plus clair en
-   * haut et l'œil lit un volume éclairé par le dessus — c'est tout le relief, et il ne
-   * coûte ni ombre ni calque. Jamais sur les quatre côtés : ce serait un contour.
-   */
-  lineHi: 'rgba(255,255,255,0.10)',
-  /**
-   * Anneau de focus clavier. Il est orange et non blanc : sur du noir, un anneau blanc
-   * se confond avec le texte qu'il entoure. 7,15:1 sur le fond, 4,75:1 sur un champ.
-   */
-  focus: '#FF6600',
-
-  /**
-   * --- Accent orange
-   * La seule couleur de marque qui reste. Bouton principal, état actif, lien, puce
-   * sélectionnée, le chiffre qui compte, les courbes de graphique.
+   * Le brief donne #F04450. Mesure : 3,72:1 sur blanc, et le blanc pose dessus fait
+   * 3,72:1 lui aussi. Il ne peut donc ni etre du texte, ni en porter. Le prendre tel
+   * quel pour tout aurait rendu illisibles le bouton principal, les liens « Voir tout »
+   * et « Plan du coach », et les chiffres d'accent.
    *
-   * Toujours `onAccent` dessus, JAMAIS de blanc : 2,94:1.
-   */
-  accent: '#FF6600',
-  /**
-   * Orange de survol, web seulement. Il éclaircit au lieu d'assombrir : un bouton qui
-   * s'assombrit au passage du curseur se lit comme désactivé. Le noir posé dessus monte
-   * à 8,4:1, donc la règle « jamais de blanc sur l'orange » tient aussi ici.
-   */
-  accentHover: '#FF8124',
-  /** Le NOIR, et non le bleu nuit d'avant : c'est le texte posé sur un aplat orange. */
-  onAccent: '#000000',
-  accentTint: 'rgba(255,102,0,0.16)',
-  accentTintSoft: 'rgba(255,102,0,0.10)',
-  /** Bordure de la pilule orange, pour la symetrie avec les autres etats. */
-  accentLine: 'rgba(255,102,0,0.38)',
-  /**
-   * Teinte neutre : fond d'un avatar à initiales, d'un encart d'information, d'une
-   * pastille sans état. Elle remplace les teintes bleues, qui n'avaient pas d'équivalent
-   * orange sans que tout l'écran se mette à crier.
-   */
-  tintNeutral: 'rgba(255,255,255,0.06)',
-
-  /**
-   * Bordures des pastilles d'etat, posees le 15.12 avec le passage au bleu nuit.
-   * La maquette dessine ses badges en PILULES CERCLEES : fond teinte a 12 %, bordure
-   * a 38 %, texte dans la couleur vive. Mesure sur la nouvelle carte #121B2A :
-   * success 7,32:1 · warning 6,70:1 · danger 6,24:1 · info 6,46:1.
+   * `accent` est donc le corail LISIBLE, #C23741 : 5,36:1 sur carte, 4,60:1 au pire
+   * cas, et le blanc dessus 5,36:1. A l'oeil c'est le meme rouge ; a la mesure il
+   * passe. C'est lui que portent le texte, les boutons pleins, les icones actives.
    *
-   * success et info ne sont PAS les verts et bleus releves sur les maquettes : mesures,
-   * ils tombaient a 16,2 du vert Pilates et 14,7 du bleu Personal training en deltaE,
-   * sous le seuil de 20 que lib/agenda.ts impose. Une pastille d'activite se serait lue
-   * comme un etat. Ils ont ete ecartes a 32,2 et 23,9.
+   * `accentBright` est le corail du brief, #F04450, garde pour ce qui ne porte AUCUN
+   * texte : anneau de calories, barres de progression, pastille de compte, points.
+   * Ne jamais ecrire dessus, ni en blanc ni en noir.
    */
-  successLine: 'rgba(52,211,153,0.38)',
-  warningLine: 'rgba(240,163,60,0.38)',
-  dangerLine: 'rgba(255,138,122,0.38)',
-  infoLine: 'rgba(138,182,232,0.38)',
-  /** Le bleu d'information des maquettes : lieux, prix, reperes neutres. 6,40:1. */
-  info: '#8AB6E8',
-  infoTint: 'rgba(138,182,232,0.12)',
-
-  // --- États
-  danger: '#FF8A7A', // 8,61:1 sur le fond, 7,54:1 au pire cas
-  success: '#34D399', // 8,98:1 au pire cas — ECARTE du vert Pilates des maquettes, voir lib/agenda.ts
-  warning: '#F0A33C', // 9,39:1 / 8,23:1 — l ambre des maquettes
-  dangerHover: '#FFA294', // survol du bouton destructeur
+  accent: '#C23741',
+  accentBright: '#F04450',
+  accentHover: '#A62F39',
+  /** Le texte pose sur un aplat d'accent est BLANC, 5,36:1. */
+  onAccent: '#FFFFFF',
+  accentTint: 'rgba(240,68,80,0.12)',
+  accentTintSoft: 'rgba(240,68,80,0.07)',
+  accentLine: 'rgba(194,55,65,0.38)',
   /**
-   * Aplats d'état pour les pastilles de statut : « payé », « en attente », « annulé ».
-   * Le texte posé dessus reste la couleur pleine ci-dessus, qui garde son contraste
-   * puisque la teinte ne change le fond que de quelques pour cent.
+   * Corail pose SUR une teinte de corail : pastille d'onglet actif, encart corail.
+   * `accent` n'y tient pas (3,99:1 sur le pave teinte), celui-ci donne 5,06:1.
    */
-  dangerTint: 'rgba(255,138,122,0.12)',
-  successTint: 'rgba(52,211,153,0.12)',
-  warningTint: 'rgba(240,163,60,0.12)',
+  accentInk: '#A62F39',
+  tintNeutral: 'rgba(32,33,36,0.05)',
+
+  /**
+   * --- Les trois teintes d'icone du brief, pour les carres de couleur poses devant
+   * un titre : bleu sante pour le sommeil, bleu plus franc pour l'eau, orange pour
+   * les bilans. Elles ne portent que des pictogrammes et de l'encre #202124, qui y
+   * tient entre 8,94 et 13,58:1. Elles ne se suffisent jamais a elles-memes : contre
+   * la carte blanche elles ne font que 1,19 a 1,80:1, donc le sens est toujours porte
+   * par l'icone et le libelle, jamais par la couleur du carre.
+   */
+  tintSante: '#DCEEFF',
+  tintBleu: '#8AC8F5',
+  tintOrange: '#FFB64D',
+
+  /**
+   * --- Etats.
+   *
+   * `danger` a du S'ELOIGNER du rouge. Quand la marque elle-meme est rouge, « rouge =
+   * attention » cesse de fonctionner : un #C01025 de suppression ne serait qu'a 16,7
+   * deltaE de l'accent, sous le seuil de 20 que ce projet s'impose. Il est donc passe
+   * au bordeaux profond #7A1230, a 27,4 deltaE. Il reste que la distinction est plus
+   * faible qu'avant : ce qui protege vraiment une suppression, c'est sa confirmation,
+   * pas sa couleur.
+   */
+  danger: '#7A1230', // 10,73:1 sur carte
+  dangerHover: '#650F28',
+  success: '#006B62',
+  warning: '#845E00',
+  info: '#1F6391',
+  dangerTint: 'rgba(122,18,48,0.10)',
+  successTint: 'rgba(0,107,98,0.10)',
+  warningTint: 'rgba(132,94,0,0.10)',
+  infoTint: 'rgba(31,99,145,0.10)',
+  dangerLine: 'rgba(122,18,48,0.30)',
+  successLine: 'rgba(0,107,98,0.30)',
+  warningLine: 'rgba(132,94,0,0.30)',
+  infoLine: 'rgba(31,99,145,0.30)',
 };
 
-
 /**
- * Une seule famille : Inter, en deux graisses.
+ * Aucune police chargée.
  *
- * Figtree était prévu pour les titres par la plateforme de marque, et a été retiré
- * le 29.11 après avoir mis l'app en production en écran blanc : Cloudflare Pages
- * n'envoie pas les fichiers dont le chemin contient `node_modules`, donc la police
- * renvoyait du HTML au lieu d'un TTF, `useFonts` ne se résolvait jamais et le routeur
- * restait bloqué. Seules les graisses déjà servies en production sont utilisées ici.
+ * SSC n'en embarque aucune : sa pile est `ui-sans-serif, system-ui, sans-serif`,
+ * donc SF Pro sur iPhone, Segoe UI sur Windows, Roboto sur Android. Inter est
+ * retirée, et avec elle la classe de panne qui a mis l'app en écran blanc le 29.11
+ * puis en Times le 12.12 : un fichier de police qui n'arrive pas ne peut plus rien
+ * casser s'il n'y a pas de fichier.
  *
- * Avant de réintroduire une police : vérifier qu'elle est réellement servie en ligne,
- * pas seulement en local. `curl -I` sur le fichier doit rendre un type `font/...`.
+ * Contrepartie assumée : l'app n'a plus de voix typographique propre, elle emprunte
+ * celle du téléphone.
+ *
+ * Toutes les clés valent la même pile. La graisse ne passe plus par le nom de la
+ * famille mais par `fontWeight`, puisqu'une pile système n'a pas de nom par graisse.
  */
+const STACK = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 export const fonts = {
-  body: 'Inter_400Regular',
-  bodyMedium: 'Inter_400Regular',
-  bodyBold: 'Inter_600SemiBold',
-  head: 'Inter_600SemiBold',
-  headStrong: 'Inter_600SemiBold',
-  headItalic: 'Inter_600SemiBold',
-  label: 'Inter_600SemiBold',
+  body: STACK,
+  bodyMedium: STACK,
+  bodyBold: STACK,
+  head: STACK,
+  headStrong: STACK,
+  headItalic: STACK,
+  label: STACK,
 };
 
+/** Graisses. SSC n'en utilise que deux : 400 pour le texte, 600 pour les titres. */
+export const weights = { normal: '400', medium: '500', bold: '600' } as const;
+
 /**
- * Échelle typographique. Chaque entrée porte sa taille ET son interlignage :
- * sur cette cible, un interlignage à 1,6 fait autant pour la lisibilité que la taille.
+ * Échelle typographique de SSC, relevée sur leur rendu.
+ *
+ * Corps 16 px, interlignage 1,45. C'est un cran SOUS les 18 px / 1,6 que portait
+ * l'ancienne échelle pour la cible 55-70 ans, et c'est un choix d'Eric, acté le
+ * 23.12 : il voulait l'échelle de SSC, pas une approximation. Le plancher de 16 px
+ * disparaît avec elle — les libellés d'onglets descendent à 11 px, comme chez eux.
  */
 export const typo = {
-  // Le crénage négatif ne commence qu'à partir de 24 px : en dessous il ferme les
-  // contre-formes d'Inter et coûte en lisibilité au lieu d'en gagner.
-  display: { fontSize: 40, lineHeight: 44, letterSpacing: -1.2 },
-  h1: { fontSize: 30, lineHeight: 36, letterSpacing: -0.8 },
-  h2: { fontSize: 24, lineHeight: 30, letterSpacing: -0.5 },
-  h3: { fontSize: 20, lineHeight: 26 },
-  bodyLarge: { fontSize: 20, lineHeight: 32 },
-  body: { fontSize: 18, lineHeight: 29 }, // 1,6 — le défaut
-  caption: { fontSize: 16, lineHeight: 24 }, // plancher : jamais moins
-  /**
-   * Libellé de section. L'interlettrage est passé de 1,2 à 0,5 : à 1,2 le mot se
-   * disloque en lettres isolées et attire l'œil plus que le contenu qu'il annonce.
-   * Un libellé nomme, il ne réclame pas.
-   */
-  label: { fontSize: 16, lineHeight: 20, letterSpacing: 0.5 },
-  /**
-   * Texte de bouton. Plus de capitales forcées : `BOUTON ENVOYER` était un reste de
-   * la v0. En casse normale, le libellé se lit d'un coup au lieu d'être épelé, et les
-   * accents français restent corrects — les capitales les perdent souvent.
-   */
-  button: { fontSize: 17, lineHeight: 22, letterSpacing: 0.2 },
-  /**
-   * Colonnes de chiffres de bilan : elles doivent s'aligner. `tabularNums` force des
-   * chiffres de largeur fixe, sans quoi un 1 est plus étroit qu'un 8 et une colonne de
-   * poids semaine après semaine ondule. Inter sait le faire.
-   */
-  figure: { fontSize: 28, lineHeight: 32, letterSpacing: -0.6 },
-  /**
-   * Libellés de la barre d'onglets. **Seule exception au plancher de 16 px**, et elle est
-   * assumée : à 375 px de large, cinq onglets laissent 75 px chacun, soit 65 utiles.
-   * « Messages », le plus long, mesure 64 px à 13 px — et 79 px à 16 px. Même après le
-   * raccourcissement de « Ressources » en « Fiches » le 04.12, le plancher de 16 px ne
-   * repasse pas ici. Un libellé coupé est moins lisible qu'un libellé petit : l'icône porte
-   * le sens, le texte le confirme. iOS lui-même descend à 10 pt.
-   */
-  tabLabel: { fontSize: 13, lineHeight: 16 },
-  /**
-   * En-têtes de colonnes d'un tableau de chiffres. Deuxième exception assumée au plancher :
-   * à 375 px, trois colonnes de valeurs laissent ~70 px chacune, et « PREMIER » à 16 px
-   * les fait se toucher — on lit « PREMIERDERNIER ». Ce sont des étiquettes de repérage,
-   * pas du texte à lire : les valeurs en dessous, elles, restent à 16 px.
-   */
-  columnHeader: { fontSize: 13, lineHeight: 16, letterSpacing: 0.6 },
+  display: { fontSize: 34, lineHeight: 40, letterSpacing: -0.8 },
+  /** Titre de page. 30 px bold, comme le brief. */
+  h1: { fontSize: 30, lineHeight: 36, letterSpacing: -0.6 },
+  h2: { fontSize: 22, lineHeight: 28, letterSpacing: -0.4 },
+  /** Titre de section, 17 px semibold. */
+  h3: { fontSize: 17, lineHeight: 23, letterSpacing: -0.2 },
+  bodyLarge: { fontSize: 16, lineHeight: 23 },
+  /** Texte courant, 14 px. */
+  body: { fontSize: 14, lineHeight: 20 },
+  /** Informations secondaires, 12 px. */
+  caption: { fontSize: 12, lineHeight: 16 },
+  /** Titre de carte, 15 px semibold. */
+  cardTitle: { fontSize: 15, lineHeight: 20, letterSpacing: -0.1 },
+  /** Surtitre en capitales. */
+  label: { fontSize: 11, lineHeight: 15, letterSpacing: 1 },
+  button: { fontSize: 15, lineHeight: 20, letterSpacing: 0 },
+  /** Le grand chiffre : calories restantes, compteurs. */
+  figure: { fontSize: 30, lineHeight: 34, letterSpacing: -0.8 },
+  tabLabel: { fontSize: 11, lineHeight: 14 },
+  columnHeader: { fontSize: 11, lineHeight: 14, letterSpacing: 0.6 },
 };
 
-/**
- * Espacements. Groupes serrés, séparations généreuses.
- *
- * `section` est le seul ajout de la refonte : l'air entre deux blocs qui ne parlent pas
- * de la même chose. Avant, tout l'écran respirait à `xl` — en-tête, cartes, pied — donc
- * rien ne se regroupait et rien ne se séparait. Règle de lecture : à l'intérieur d'une
- * carte on reste sous `lg`, entre deux cartes `xl`, entre deux sections `section`.
- */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48, section: 40 };
 
 /**
- * Rayons. Relevés d'un cran : à 12 px une carte de 560 px de large paraît carrée, à 16
- * elle paraît posée. `button` passe de 8 à 12 pour rester en accord avec elle — un bouton
- * plus anguleux que la carte qui le contient se lit comme un élément d'un autre jeu.
- * `pill` est réservé aux puces de choix et aux jauges.
- *
- * Relevés une seconde fois le 11.12 (16 → 18, 12 → 14), sur la maquette « Coach Pro »
- * qu'Eric a choisie comme référence : elle pose ses cartes à 18 px et ses champs à 14 px.
- * Les trois valeurs montent ENSEMBLE, c'est tout l'intérêt : un champ resté à 12 dans une
- * carte à 18 se lit comme un morceau rapporté d'une autre app.
+ * Rayons de SSC : 10 px (`--radius: .625rem`) sur tout ce qui contient, et la
+ * PILULE sur tout ce qui se clique. C'est leur signature de forme la plus nette.
  */
-export const radius = { card: 22, button: 18, input: 16, pill: 999 };
+/**
+ * Rayons. Partis des 10 px du site de SSC, passes a 18 pour ceux de leur app, puis
+ * ouverts a 22 le 23.12 sur demande d'Eric : des cartes plus rondes.
+ *
+ * A 22 px on quitte SSC pour se rapprocher des listes groupees d'iOS, et c'est
+ * coherent avec le reste du choix — fond teinte, cartes blanches sans bordure, ombre
+ * basse. Le pave interne suit a 16 : garder 12 dans une carte a 22 donnerait deux
+ * courbes qui se contredisent.
+ *
+ * La pilule reste sur tout ce qui se clique.
+ */
+export const radius = {
+  /** Grandes cartes : le brief dit 22 a 26. */
+  card: 24,
+  /**
+   * Boutons : 18 a 24 selon le brief, donc 20. Ce n'est PLUS la pilule.
+   * Les pastilles, les puces d'etat et la capsule d'onglet gardent `pill`.
+   */
+  button: 20,
+  input: 16,
+  pill: 999,
+  /** La barre de navigation du brief : 35 px, et c'est une valeur a elle seule. */
+  nav: 35,
+};
 
 /**
- * Relief, à composer dans un style de carte. Il n'y a pas d'ombre ici (voir `shadow`) :
- * le volume vient d'un filet de crête clair sur le bord HAUT uniquement, l'œil complétant
- * une lumière venue du dessus. `raised` ajoute une surface plus claire, pour la seule
- * carte qui porte l'action du moment.
+ * Une carte de l'app SSC : blanche, rayon 18, AUCUNE bordure, aucune ombre.
+ * Elle n'existe que par le contraste avec le fond teinte. Ajouter une bordure ici
+ * rendrait l'app au dessin du site, qui n'est pas celui qu'Eric a choisi.
+ *
+ * `raised` est le pave interne : gris, rayon 12, sans bordure non plus.
  */
 export const relief = {
   card: {
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.lineSoft,
+    borderWidth: 0,
+    // Le cheveu de crete, sur le bord HAUT seulement. C'est le detail qui separe une
+    // carte posee d'un rectangle blanc : l'ombre la decolle par le bas, ce filet lui
+    // donne une arete par le haut.
+    borderTopWidth: 1,
+    borderColor: 'transparent',
     borderTopColor: colors.lineHi,
     borderRadius: radius.card,
   },
   raised: {
     backgroundColor: colors.surfaceRaised,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderTopColor: colors.lineHi,
-    borderRadius: radius.card,
+    borderWidth: 0,
+    borderColor: 'transparent',
+    borderTopColor: 'transparent',
+    borderRadius: radius.input,
   },
 } as const;
 
 /**
- * Pas d'ombre portée NOIRE. Sur un fond noir elle ne se verrait pas de toute façon :
- * les cartes se tiennent par leur bordure et par leur clarté. Les entrées `card` et
- * `raised` restent déclarées et vides pour ne pas casser les appels existants.
+ * LES OMBRES SONT REVENUES, le 23.12, sur demande d'Eric : « les vignettes manquent
+ * de profondeur, le design est trop plat ».
  *
- * `glow` est l'exception, ajoutée le 11.12 sur la seconde maquette d'Eric. Ce n'est PAS
- * un retour de l'ombre portée, et la nuance décide de tout : une ombre noire sur du noir
- * est invisible, une lueur ORANGE sur du noir se voit parfaitement. Elle ne sert donc
- * jamais à poser une carte — elle n'a rien à poser — mais à faire rayonner les deux
- * seules surfaces oranges de l'app, le bouton principal et la pastille active. Posée
- * ailleurs, elle rendrait l'orange banal, qui est tout ce qu'il ne doit pas être.
+ * Elles avaient ete videes deux fois, et pour deux raisons differentes. Sur le fond
+ * NOIR, une ombre portee ne se voit pas : du noir sur du noir. Les cartes se tenaient
+ * par leur bordure et par un filet de crete clair. Puis, en reprenant le dessin de
+ * SSC, par la seule teinte du fond — eux n'en declarent aucune.
+ *
+ * Sur un fond CLAIR l'ombre redevient le bon outil, et c'est meme le seul qui reste :
+ * les cartes n'ont plus de bordure, et elles ne ressortent du fond qu'a 1,11:1. C'est
+ * l'ombre qui fait la difference entre une carte posee et un aplat decoupe.
+ *
+ * Elles sont basses et larges, jamais dures : decalage vertical seul, rayon trois a
+ * quatre fois le decalage, opacite 0,18 pour une carte et 0,22 pour ce qui passe devant, appuyees deux fois le
+ * 23.12. Une ombre qu'on remarque reste une ombre
+ * ratee. Et elle ne porte jamais d'information : tout ce qui compte se lit encore si
+ * le telephone ne les rend pas.
  */
 export const shadow = {
-  card: {},
-  raised: {},
+  /** Toutes les cartes. Le lift minimum qui decolle du fond teinte. */
+  card: {
+    shadowColor: '#0B1726',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.18,
+    shadowRadius: 30,
+    elevation: 7,
+  },
+  /** Ce qui doit passer DEVANT une carte : feuille, encart releve, carte du jour. */
+  raised: {
+    shadowColor: '#0B1726',
+    shadowOffset: { width: 0, height: 18 },
+    shadowOpacity: 0.22,
+    shadowRadius: 44,
+    elevation: 12,
+  },
+  /**
+   * Le bouton plein. L'ombre prend la COULEUR DE L'ACCENT et non du gris : un bouton
+   * bleu dont l'ombre est grise a l'air colle sur la page, le meme avec une ombre
+   * bleutee a l'air pose dessus. C'est ce qui remplace la lueur orange d'avant.
+   */
   glow: {
-    shadowColor: '#FF6600',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.38,
-    shadowRadius: 18,
-    elevation: 8,
+    shadowColor: '#3B70A5',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.44,
+    shadowRadius: 26,
+    elevation: 10,
   },
   glowSmall: {
-    shadowColor: '#FF6600',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
+    shadowColor: '#3B70A5',
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.36,
+    shadowRadius: 14,
     elevation: 5,
   },
 } as const;
 
 /**
- * Le dégradé, fabriqué SANS bibliothèque.
+ * Reflet pose sur les aplats pleins.
  *
- * La maquette pose `linear-gradient(180deg, #ff8c33, #ff6b00, #e65c00)` plus un voile
- * blanc sur la moitié haute. React Native ne connaît pas les dégradés CSS, et installer
- * `expo-linear-gradient` pour deux surfaces était une dépendance de plus à maintenir et
- * à charger. Deux calques suffisent et donnent exactement l'effet recherché : un voile
- * clair en haut, un voile sombre en bas, posés sur l'aplat d'accent.
- *
- * Les deux valeurs sont des BLANCS et des NOIRS transparents, jamais une couleur :
- * posées sur l'orange elles l'éclaircissent et l'assombrissent sans le faire virer.
- *
- * Mesuré, et pas estimé — ma première version de ce commentaire donnait deux chiffres
- * faux et inversés. Le voile produit #FF8E42 en haut et #D65600 en bas. Le texte NOIR y
- * tient 9,20:1 et 5,19:1, au-dessus du seuil de 4,5:1 aux deux extrémités. Le texte
- * blanc de la maquette, lui, tombe à 2,28:1 en haut et 4,05:1 en bas : il échoue aux
- * DEUX bouts de son propre dégradé, et c'est la raison pour laquelle il n'est pas repris.
+ * La version d'avant avait un bas SOMBRE autant que son haut etait clair, et c'est ce
+ * bas qui donnait au bouton bleu son air verni de 2008. Le galbe vient du haut seul :
+ * une lumiere faible qui s'eteint a mi-hauteur, et plus rien dessous.
  */
 export const sheen = {
-  haut: 'rgba(255,255,255,0.22)',
-  bas: 'rgba(0,0,0,0.14)',
+  haut: 'rgba(255,255,255,0.16)',
+  bas: 'rgba(255,255,255,0)',
 } as const;
 
-/** Cible tactile minimale. 48 px et non 44 : la cible a 55-70 ans. */
+/** Cible tactile. SSC tient 48 px sur ses boutons d'action, on garde 48. */
 export const touch = { min: 48 };

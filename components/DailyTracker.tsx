@@ -5,10 +5,10 @@ import { dl, Text, t } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
 import { Icon } from './Icon';
 import { colors, fonts, radius } from '../lib/theme';
-import { Body, Card, Label, Row } from './ui';
+import { Body, Card, Field, Label, Row } from './ui';
 
 // Suivi quotidien de l'hydratation et du sommeil (saisi par le client, visible par le coach).
-type Log = { day: string; water_ml: number; sleep_hours: number | null; sleep_quality: number | null };
+type Log = { day: string; water_ml: number; sleep_hours: number | null; sleep_quality: number | null; steps: number | null };
 /**
  * Deux couleurs par thème, pas une. C'est le partage que fait déjà `lib/agenda.ts` :
  * `fill` est l'aplat (jauge, pastille sélectionnée), `text` est la version éclaircie
@@ -19,12 +19,27 @@ type Log = { day: string; water_ml: number; sleep_hours: number | null; sleep_qu
  * Le violet est maintenant RÉELLEMENT celui du Yoga dans l'agenda : l'ancien commentaire
  * l'affirmait déjà, mais `#6B4E9B` n'a jamais été `#7C3AED`.
  */
-const WATER = { fill: '#0891B2', text: '#5FD3E8' }; // aplat 5,2:1 · texte 9,5:1
-const SLEEP = { fill: '#7C3AED', text: '#C4A5FF' }; // violet nuit · texte 8,1:1
+// Fond clair depuis le 23.12 : les textes clairs (#5FD3E8, #C4A5FF) etaient faits pour
+// du noir et tombaient sous 2:1 sur du blanc. Le texte prend desormais une valeur
+// FONCEE de la meme teinte — eau 4,67:1 et sommeil 5,23:1 sur la surface relevee.
+const WATER = { fill: '#077490', text: '#077490' }; // 4,61:1 sur le pave #E9EEF5
+const SLEEP = { fill: '#7C3AED', text: '#7C3AED' }; // 5,23:1 au pire cas
 // L'eau et le sommeil gardent leur cyan et leur violet alors que le bleu a quitté le
 // reste de l'app : ce sont les deux seules couleurs qui disent CE QU'ELLES MESURENT.
 // De l'eau orange ne veut rien dire. Le violet ne vient plus de Yoga, qui est passé
 // au chaud le 09.12 — il ne faut donc plus les changer ensemble.
+/**
+ * Les pas. Vert, parce qu'il fallait une TROISIEME couleur qui ne se confonde ni avec
+ * l'eau ni avec le sommeil : 40,7 de deltaE avec le cyan, 134 avec le violet. 6,14:1
+ * sur la carte blanche, 5,26:1 sur le pave.
+ */
+const STEPS = { fill: '#2A6E48', text: '#2A6E48' };
+/**
+ * L'objectif est le meme pour tout le monde, decide le 23.12 : 10 000, le chiffre du
+ * brief. L'eau et le sommeil, eux, se reglent par client dans `profiles` — si les pas
+ * doivent suivre un jour, c'est une colonne `step_goal` et rien d'autre a changer ici.
+ */
+const STEP_GOAL = 10000;
 const QUALITY = ['😫', '😕', '😐', '🙂', '😴'];
 
 const lastDays = (n: number) =>
@@ -67,7 +82,7 @@ function Step({ label, onPress, color }: { label: string; onPress: () => void; c
       onPress={onPress}
       style={({ pressed }) => ({ paddingVertical: 10, paddingHorizontal: 14, borderRadius: radius.button, borderWidth: 1, borderColor: color, opacity: pressed ? 0.7 : 1, minWidth: 64, alignItems: 'center' })}
     >
-      <Text style={{ fontFamily: fonts.bodyBold, color, fontSize: 16 }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color, fontSize: 16 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -76,22 +91,34 @@ export function DailyTracker({ clientId, readOnly, waterGoal = 2000, sleepGoal =
   const days = lastDays(7);
   const today = days[6];
   const [logs, setLogs] = useState<Map<string, Log>>(new Map());
+  /** Le texte tape dans le champ des pas, tant qu'il n'est pas valide. */
+  const [saisiePas, setSaisiePas] = useState('');
 
   const load = useCallback(async () => {
-    const { data } = await supabase.from('daily_logs').select('day, water_ml, sleep_hours, sleep_quality').eq('client_id', clientId).gte('day', days[0]).order('day');
+    const { data } = await supabase.from('daily_logs').select('day, water_ml, sleep_hours, sleep_quality, steps').eq('client_id', clientId).gte('day', days[0]).order('day');
     setLogs(new Map(((data as Log[]) ?? []).map((l) => [l.day, { ...l, sleep_hours: l.sleep_hours != null ? Number(l.sleep_hours) : null }])));
   }, [clientId]);
   useEffect(() => {
     load();
   }, [load]);
 
-  const cur: Log = logs.get(today) ?? { day: today, water_ml: 0, sleep_hours: null, sleep_quality: null };
+  const cur: Log = logs.get(today) ?? { day: today, water_ml: 0, sleep_hours: null, sleep_quality: null, steps: null };
+
+  // Le champ se remplit avec ce qui est deja en base au chargement, sinon le client
+  // rouvre l'app, voit « 7 432 » au-dessus et un champ vide en dessous, et croit que
+  // sa saisie est perdue. La comparaison sur la valeur ANALYSEE, et non sur le texte,
+  // est ce qui empeche l'effet d'ecraser « 7 4 » pendant qu'il tape.
+  useEffect(() => {
+    const tape = parseInt(saisiePas.replace(/[^0-9]/g, ''), 10);
+    if (cur.steps != null && cur.steps !== (Number.isFinite(tape) ? tape : NaN)) setSaisiePas(String(cur.steps));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cur.steps]);
 
   async function save(patch: Partial<Log>) {
     const next = { ...cur, ...patch };
     setLogs(new Map(logs).set(today, next));
     await supabase.from('daily_logs').upsert(
-      { client_id: clientId, day: today, water_ml: next.water_ml, sleep_hours: next.sleep_hours, sleep_quality: next.sleep_quality, updated_at: new Date().toISOString() },
+      { client_id: clientId, day: today, water_ml: next.water_ml, sleep_hours: next.sleep_hours, sleep_quality: next.sleep_quality, steps: next.steps, updated_at: new Date().toISOString() },
       { onConflict: 'client_id,day' }
     );
   }
@@ -103,6 +130,15 @@ export function DailyTracker({ clientId, readOnly, waterGoal = 2000, sleepGoal =
   };
   const avgWater = avg((l) => l.water_ml);
   const avgSleep = avg((l) => l.sleep_hours);
+  const avgSteps = avg((l) => l.steps);
+  const stepsPct = Math.min(100, ((cur.steps ?? 0) / STEP_GOAL) * 100);
+
+  /** Enregistre ce qui est tape dans le champ des pas. Un champ vide efface la valeur. */
+  const valider = () => {
+    const n = parseInt(saisiePas.replace(/[^0-9]/g, ''), 10);
+    if (saisiePas.trim() === '') return save({ steps: null });
+    if (Number.isFinite(n)) return save({ steps: Math.min(200000, n) });
+  };
 
   return (
     <Card>
@@ -112,8 +148,8 @@ export function DailyTracker({ clientId, readOnly, waterGoal = 2000, sleepGoal =
       <View style={{ gap: 8 }}>
         <Row style={{ justifyContent: 'space-between' }}>
           <Icon name="eau" color={WATER.text} size={18} />
-          <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{t('Eau')}</Text>
-          <Text style={{ fontFamily: fonts.bodyBold, color: WATER.text, fontSize: 16 }}>
+          <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 16 }}>{t('Eau')}</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: WATER.text, fontSize: 16 }}>
             {(cur.water_ml / 1000).toFixed(2).replace(/0$/, '')} / {(waterGoal / 1000).toFixed(1)} L
           </Text>
         </Row>
@@ -138,8 +174,8 @@ export function DailyTracker({ clientId, readOnly, waterGoal = 2000, sleepGoal =
       <View style={{ gap: 8, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 12 }}>
         <Row style={{ justifyContent: 'space-between' }}>
           <Icon name="lune" color={SLEEP.text} size={18} />
-          <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>{t('Sommeil de la nuit dernière')}</Text>
-          <Text style={{ fontFamily: fonts.bodyBold, color: SLEEP.text, fontSize: 16 }}>{cur.sleep_hours != null ? `${String(cur.sleep_hours).replace('.', ',')} h` : '—'}</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 16 }}>{t('Sommeil de la nuit dernière')}</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: SLEEP.text, fontSize: 16 }}>{cur.sleep_hours != null ? `${String(cur.sleep_hours).replace('.', ',')} h` : '—'}</Text>
         </Row>
         {!readOnly ? (
           <>
@@ -166,6 +202,45 @@ export function DailyTracker({ clientId, readOnly, waterGoal = 2000, sleepGoal =
         ) : null}
         <Bars data={days.map((d) => ({ day: d, v: logs.get(d)?.sleep_hours ?? null }))} goal={sleepGoal} color={SLEEP.fill} unit={(v) => `${v} h`} />
         {avgSleep ? <Body muted>{`${t('Moyenne')} : ${avgSleep.toFixed(1).replace('.', ',')} h ${t('par nuit')} · ${t('objectif')} ${sleepGoal} h`}</Body> : null}
+      </View>
+
+      {/* Pas */}
+      <View style={{ gap: 8, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 12 }}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <Icon name="pas" color={STEPS.text} size={18} />
+          <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 16 }}>{t('Pas aujourd’hui')}</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: STEPS.text, fontSize: 16, fontVariant: ['tabular-nums'] }}>
+            {cur.steps != null ? `${cur.steps.toLocaleString('fr-CH').replace(/\u202f|,/g, ' ')} / 10 000` : '—'}
+          </Text>
+        </Row>
+        {!readOnly ? (
+          <>
+            <View style={{ height: 12, borderRadius: 6, backgroundColor: colors.surface2, overflow: 'hidden' }}>
+              <View style={{ width: `${stepsPct}%`, height: 12, backgroundColor: STEPS.fill }} />
+            </View>
+            {/* Un champ libre, pas des boutons « + 1 000 ». On ne fait pas des pas par
+                paquets de mille : on lit un chiffre sur son telephone et on le recopie.
+                L'ecriture part quand on QUITTE le champ, pas a chaque chiffre tape.
+
+                `onBlur`, et surtout pas `onEndEditing` : sur react-native-web ce dernier
+                n'est jamais appele. Teste a l'ecran — le champ gardait « 7432 », le
+                compteur au-dessus restait a « — », et rien n'allait en base. Le bug ne
+                se voit que si on regarde le chiffre du haut, pas le champ. */}
+            <Field
+              label="Pas comptés par ton téléphone"
+              value={saisiePas}
+              onChangeText={setSaisiePas}
+              onBlur={valider}
+              onSubmitEditing={valider}
+              keyboardType="number-pad"
+              inputMode="numeric"
+              placeholder="7 432"
+            />
+            {(cur.steps ?? 0) >= STEP_GOAL ? <Body style={{ color: STEPS.text }}>{t('Objectif atteint, bravo ! 🎉')}</Body> : null}
+          </>
+        ) : null}
+        <Bars data={days.map((d) => ({ day: d, v: logs.get(d)?.steps ?? null }))} goal={STEP_GOAL} color={STEPS.fill} unit={(v) => `${v} pas`} />
+        {avgSteps ? <Body muted>{`${t('Moyenne')} : ${Math.round(avgSteps).toLocaleString('fr-CH').replace(/\u202f|,/g, ' ')} ${t('pas par jour')}`}</Body> : null}
       </View>
     </Card>
   );

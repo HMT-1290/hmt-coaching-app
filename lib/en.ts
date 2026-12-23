@@ -1634,6 +1634,21 @@ export const EN: Record<string, string> = {
   'Free Exercise DB (domaine public)': 'Free Exercise DB (public domain)',
   'Aucune image libre ne correspond à ce mouvement. C\'est attendu pour la mobilité et le conditionnement : dépose la tienne quand tu l\'auras.': 'No royalty-free image matches this movement. That is expected for mobility and conditioning work: upload your own when you have it.',
 
+  // Accueil client redessiné sur le brief du 23.12 : carte des bilans, carte nutrition.
+  'bilans à remplir': 'check-ins to fill in',
+  'bilan à remplir': 'check-in to fill in',
+  'Ton anamnèse': 'Your health questionnaire',
+  'Ton relevé du jour': 'Today\'s log',
+  'Tes mesures du mois': 'This month\'s measurements',
+  'Mes progrès': 'My progress',
+  'Mesures, silhouette, bilans Biody': 'Measurements, body shape, Biody reports',
+  'Plan du coach': 'Coach plan',
+  'Ajouter un repas': 'Add a meal',
+  'Habitudes du jour': 'Today\'s habits',
+  'Pas aujourd’hui': 'Steps today',
+  'Pas comptés par ton téléphone': 'Steps counted by your phone',
+  'pas par jour': 'steps a day',
+
 };
 
 /** Chaînes dynamiques : motif français → remplacement anglais. */

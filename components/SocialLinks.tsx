@@ -3,10 +3,23 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Text, t } from '../lib/i18n';
 import { colors, fonts, radius } from '../lib/theme';
 
-/** Réseaux sociaux HMT (liens repris du site healthandmobilitytraining.ch). */
+/**
+ * Réseaux sociaux HMT (liens repris du site healthandmobilitytraining.ch).
+ *
+ * Les aplats ne sont PAS les couleurs de marque exactes, et c'est voulu : le libellé posé
+ * dessus est blanc, en 16 px gras, ce qui n'est pas du « grand texte » au sens WCAG
+ * (le seuil est 18,66 px gras). Le seuil applicable est donc 4,5:1, et les couleurs
+ * officielles échouaient — Instagram `#E1306C` à 4,34:1, Facebook `#1877F2` à 4,23:1.
+ * C'est la faute blanc-sur-aplat que `lib/theme.ts` interdit, entrée par la porte des
+ * couleurs de marque, qui échappent au thème.
+ *
+ * Assombries à teinte constante : 5,33:1 et 5,67:1. LinkedIn passait déjà (5,69:1) et
+ * n'a pas bougé. Le noir n'était pas une sortie : sur LinkedIn il tombe à 3,69:1, et il
+ * aurait fallu deux règles de texte au lieu d'une.
+ */
 export const SOCIALS = [
-  { key: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/health_and_mobility_studios_/', color: '#E1306C' },
-  { key: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/profile.php?id=100084131037182', color: '#1877F2' },
+  { key: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/health_and_mobility_studios_/', color: '#C9285C' },
+  { key: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/profile.php?id=100084131037182', color: '#1263CE' },
   { key: 'linkedin', label: 'LinkedIn · Eric Domi', url: 'https://www.linkedin.com/in/eric-domi-75b653111', color: '#0A66C2' },
 ] as const;
 
@@ -55,7 +68,7 @@ export default function SocialLinks() {
           })}
         >
           <Icon k={s.key} />
-          <Text style={{ fontFamily: fonts.bodyBold, color: '#fff', fontSize: 16 }}>{t(s.label)}</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: '#fff', fontSize: 16 }}>{t(s.label)}</Text>
         </Pressable>
       ))}
     </View>
@@ -65,7 +78,7 @@ export default function SocialLinks() {
 export function SocialCard() {
   return (
     <View style={{ backgroundColor: colors.surface, borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, padding: 16, gap: 10 }}>
-      <Text style={{ fontFamily: fonts.label, color: colors.muted, fontSize: 16, letterSpacing: 1.6 }}>{t('Suis HMT').toUpperCase()}</Text>
+      <Text style={{ fontFamily: fonts.label, fontWeight: '600', color: colors.muted, fontSize: 16, letterSpacing: 1.6 }}>{t('Suis HMT').toUpperCase()}</Text>
       <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>{t('Conseils, coulisses des studios et nouveautés : retrouve-nous sur les réseaux.')}</Text>
       <SocialLinks />
     </View>

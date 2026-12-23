@@ -77,7 +77,7 @@ export default function NutritionSummary({ clientId, kcalTarget, proteinTarget }
               {new Date(d.date + 'T00:00:00').toLocaleDateString(dl(), { weekday: 'short', day: 'numeric', month: 'numeric' })}
             </Text>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontFamily: fonts.bodyBold, color, fontSize: 16 }}>
+              <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color, fontSize: 16 }}>
                 {Math.round(d.kcal)} kcal{pct != null ? ` (${pct} %)` : ''}
               </Text>
             </View>

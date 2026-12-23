@@ -72,19 +72,19 @@ export default function Idees() {
         const m = ideaMacros(idea);
         return (
           <Card key={idea.title}>
-            <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 20 }}>{idea.title}</Text>
+            <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 20 }}>{idea.title}</Text>
             <View style={{ gap: 4 }}>
               {idea.items.map(([id, grams]) => {
                 const f = foodById(id);
                 const u = f.unit && grams >= f.unit.grams * 0.75 ? ` (≈ ${Math.round((grams / f.unit.grams) * 2) / 2} ${t(f.unit.label)})` : '';
                 return (
                   <Text key={id} style={{ fontFamily: fonts.body, color: colors.text, fontSize: 16 }}>
-                    • {f.name} — <Text style={{ fontFamily: fonts.bodyBold }}>{grams} g{u}</Text>
+                    • {f.name} — <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600' }}>{grams} g{u}</Text>
                   </Text>
                 );
               })}
             </View>
-            <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16 }}>
+            <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 16 }}>
               ≈ {Math.round(m.kcal)} kcal · Protéines {Math.round(m.p)} g · Glucides {Math.round(m.c)} g · Lipides {Math.round(m.f)} g
             </Text>
             {idea.tip ? <Body style={{ color: colors.muted }}>{idea.tip}</Body> : null}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
 import { Text, dl, t } from '../lib/i18n';
-import { colors, fonts } from '../lib/theme';
+import { colors, fonts, typo } from '../lib/theme';
 
 /**
  * Un aplat par mesure, repris du logiciel Body Manager d'Eric : la courbe remplie, la
@@ -76,14 +76,14 @@ export function AreaChart({
 
   const entete = (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-      <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 17 }}>{label}</Text>
       {dernier == null ? (
-        <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 20 }}>
+        <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 20 }}>
           {nb(actuel)}
           {unit ? ' ' + unit : ''}
         </Text>
       ) : (
-        <Text style={{ fontFamily: fonts.bodyBold, color: teinte(dernier), fontSize: 16 }}>
+        <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: teinte(dernier), fontSize: 16 }}>
           {dernier >= 0 ? '+' : '−'}
           {nb(Math.abs(dernier))}
           {unit ? ' ' + unit : ''}
@@ -135,10 +135,10 @@ export function AreaChart({
           le texte ne se mesure pas avant le rendu, et une valeur placee a l'interieur
           sortait du cadre des que le nombre passait a cinq caracteres. */}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 13 }}>
+        <Text style={{ fontFamily: fonts.body, color: colors.muted, ...typo.caption }}>
           {jour(points[0].date)} · {nb(premier)}
         </Text>
-        <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 13 }}>
+        <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, ...typo.caption }}>
           {jour(points[points.length - 1].date)} · {nb(actuel)}
           {unit ? ' ' + unit : ''}
         </Text>
@@ -205,11 +205,11 @@ export function DeltaStrip({ items }: { items: { label: string; delta: number | 
       <View style={{ flexDirection: 'row', marginTop: -34 }}>
         {vus.map((i, k) => (
           <View key={k} style={{ flex: 1, gap: 1 }}>
-            <Text style={{ textAlign: 'center', fontFamily: fonts.bodyBold, color: colors.text, fontSize: 15 }}>
+            <Text style={{ textAlign: 'center', fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, ...typo.caption }}>
               {i.delta >= 0 ? '+' : '−'}
               {nb(Math.abs(i.delta))}
             </Text>
-            <Text style={{ textAlign: 'center', fontFamily: fonts.body, color: colors.muted, fontSize: 13 }}>{t(i.label)}</Text>
+            <Text numberOfLines={2} style={{ textAlign: 'center', fontFamily: fonts.body, color: colors.muted, ...typo.caption }}>{t(i.label)}</Text>
           </View>
         ))}
       </View>

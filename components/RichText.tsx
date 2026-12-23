@@ -10,7 +10,7 @@ function inline(line: string, base: object) {
   const parts = line.split(/(\*\*[^*]+\*\*)/g);
   return parts.map((p, i) =>
     p.startsWith('**') && p.endsWith('**') ? (
-      <Text key={i} style={[base, { fontFamily: fonts.bodyBold }]}>
+      <Text key={i} style={[base, { fontFamily: fonts.bodyBold, fontWeight: '600' }]}>
         {p.slice(2, -2)}
       </Text>
     ) : (
@@ -30,7 +30,7 @@ export function RichText({ text }: { text: string }) {
     if (!line.trim()) return;
     if (line.startsWith('# ')) {
       blocks.push(
-        <Text key={i} style={{ fontFamily: fonts.head, color: colors.text, fontSize: 20, marginTop: 12 }}>
+        <Text key={i} style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 20, marginTop: 12 }}>
           {line.slice(2)}
         </Text>
       );

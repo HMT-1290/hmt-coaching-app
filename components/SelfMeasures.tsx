@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { dl, t, Text } from '../lib/i18n';
 import { daysUntilNext, FIELDS, type Frequency, type Measure, type MeasureKey, todayISO } from '../lib/measures';
 import { supabase } from '../lib/supabase';
-import { colors, fonts } from '../lib/theme';
+import { colors, fonts, touch } from '../lib/theme';
 import { BodyAvatar, type Shape } from './BodyAvatar';
 import { LineChart } from './LineChart';
 import { Body, Button, Card, DateField, EmptyState, Field, Label, Notice, Row } from './ui';
@@ -126,7 +126,7 @@ export function SelfMeasures({ clientId, frequency, tape, coach }: { clientId: s
             <Card>
               <Label>Ta silhouette</Label>
               <BodyAvatar now={shape} startLabel={fmtDate(first.measured_on)} nowLabel={fmtDate(last.measured_on)} />
-              <Text style={{ fontFamily: fonts.head, color: tapeLost > 0 ? colors.success : colors.text, fontSize: 20, textAlign: 'center' }}>
+              <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: tapeLost > 0 ? colors.success : colors.text, fontSize: 20, textAlign: 'center' }}>
                 {tapeLost > 0
                   ? `−${fmt(tapeLost)} cm ${t('au total')}`
                   : tapeLost < 0
@@ -147,10 +147,10 @@ export function SelfMeasures({ clientId, frequency, tape, coach }: { clientId: s
               return (
                 <View key={f.key} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line }}>
                   <Text style={{ flex: 1.6, fontFamily: fonts.body, color: colors.text, fontSize: 16 }}>{t(f.label)}</Text>
-                  <Text style={{ flex: 1, fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16, textAlign: 'right' }}>
+                  <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 16, textAlign: 'right' }}>
                     {fmt(b)} {f.unit}
                   </Text>
-                  <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, textAlign: 'right', color: d == null || Math.abs(d) < 0.05 || f.key === 'arm_cm' ? colors.muted : d < 0 ? colors.success : colors.warning }}>
+                  <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontWeight: '600', fontSize: 16, textAlign: 'right', color: d == null || Math.abs(d) < 0.05 || f.key === 'arm_cm' ? colors.muted : d < 0 ? colors.success : colors.warning }}>
                     {d == null || rows.length < 2 ? '' : `${d > 0 ? '+' : ''}${fmt(d)}`}
                   </Text>
                 </View>
@@ -177,14 +177,14 @@ export function SelfMeasures({ clientId, frequency, tape, coach }: { clientId: s
             {[...rows].reverse().map((r) => (
               <View key={r.id} style={{ borderTopWidth: 1, borderTopColor: colors.line, paddingVertical: 6, gap: 6 }}>
                 <Row style={{ flexWrap: 'nowrap', justifyContent: 'space-between' }}>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 16, width: 100 }}>{fmtDate(r.measured_on)}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 16, width: 100 }}>{fmtDate(r.measured_on)}</Text>
                   <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16, flex: 1 }}>
                     {fields
                       .filter((f) => r[f.key] != null)
                       .map((f) => `${t(f.label).replace(/^Tour de |^Tour du /, '')} ${fmt(r[f.key])}`)
                       .join(' · ')}
                   </Text>
-                  <Pressable accessibilityRole="button" accessibilityLabel="Supprimer" onPress={() => setConfirm(confirm === r.id ? null : r.id)} style={{ minWidth: 40, minHeight: 36, alignItems: 'center', justifyContent: 'center' }}>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Supprimer" onPress={() => setConfirm(confirm === r.id ? null : r.id)} style={{ minWidth: touch.min, minHeight: touch.min, alignItems: 'center', justifyContent: 'center' }}>
                     <Text style={{ color: colors.muted }}>✕</Text>
                   </Pressable>
                 </Row>

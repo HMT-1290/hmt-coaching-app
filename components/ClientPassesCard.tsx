@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Text, dl, t } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
-import { colors, fonts, space } from '../lib/theme';
+import { colors, fonts, space, typo } from '../lib/theme';
 import { Badge, Body, Button, Card, Chip, DateField, Field, Label, Notice, ProgressBar, Row, SectionHead, Skeleton } from './ui';
 
 /**
@@ -314,7 +314,7 @@ function PassCard({
     <View style={pale ? { opacity: 0.68 } : undefined}>
       <Card>
         <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-          <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 22, lineHeight: 27, flex: 1 }}>{p.label}</Text>
+          <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 22, lineHeight: 27, flex: 1 }}>{p.label}</Text>
           <Badge label={t(e.label)} kind={e.kind} />
         </Row>
 
@@ -324,12 +324,12 @@ function PassCard({
             confirmé. Pour une carte posée au studio, les deux sont le même instant. */}
         <Row style={{ gap: space.xl }}>
           <View style={{ gap: 2 }}>
-            <Text style={{ fontFamily: fonts.label, color: colors.muted, fontSize: 13 }}>{t('SOUSCRITE LE')}</Text>
-            <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{jour(p.activated_at ?? p.created_at)}</Text>
+            <Text style={{ fontFamily: fonts.label, fontWeight: '600', color: colors.muted, ...typo.label }}>{t('SOUSCRITE LE')}</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 17 }}>{jour(p.activated_at ?? p.created_at)}</Text>
           </View>
           <View style={{ gap: 2 }}>
-            <Text style={{ fontFamily: fonts.label, color: colors.muted, fontSize: 13 }}>{t('VALABLE JUSQU’AU')}</Text>
-            <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{jour(p.valid_until)}</Text>
+            <Text style={{ fontFamily: fonts.label, fontWeight: '600', color: colors.muted, ...typo.label }}>{t('VALABLE JUSQU’AU')}</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 17 }}>{jour(p.valid_until)}</Text>
           </View>
         </Row>
 
@@ -339,7 +339,7 @@ function PassCard({
           <>
             {/* Le chiffre qui compte prend l'accent, et c'est le seul orange de la carte. */}
             <Row style={{ alignItems: 'baseline', gap: space.sm }}>
-              <Text style={{ fontFamily: fonts.head, color: colors.accent, fontSize: 34, lineHeight: 38 }}>{p.remaining}</Text>
+              <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.accent, fontSize: 34, lineHeight: 38 }}>{p.remaining}</Text>
               {/* Une seule chaîne déjà traduite, pas trois enfants : `Text` joint ses
                   enfants texte AVANT de chercher la traduction, donc une phrase coupée
                   par une valeur dynamique ne trouve jamais sa clé et reste en français

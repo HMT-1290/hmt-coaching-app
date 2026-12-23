@@ -39,11 +39,11 @@ export function LineChart({
   return (
     <View style={{ gap: 6 }} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>{label}</Text>
-        <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 22 }}>
+        <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 17 }}>{label}</Text>
+        <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 22 }}>
           {last.toLocaleString(dl(), { maximumFractionDigits: 1 })} {unit}
           {points.length > 1 ? (
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.accent }}>
+            <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', fontSize: 16, color: colors.accent }}>
               {'  '}
               {diff >= 0 ? '+' : ''}
               {diff.toLocaleString(dl(), { maximumFractionDigits: 1 })}

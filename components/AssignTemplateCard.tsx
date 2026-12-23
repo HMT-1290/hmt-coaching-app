@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Text } from '../lib/i18n';
 import { todayISO } from '../lib/data';
 import { supabase } from '../lib/supabase';
-import { colors, fonts } from '../lib/theme';
+import { colors, fonts, typo } from '../lib/theme';
 import { Body, Button, Card, Chip, DateField, Field, Label, Notice, Row, Skeleton } from './ui';
 
 /**
@@ -127,7 +127,7 @@ export function AssignTemplateCard({
           Les {list.length} modèles sont en base mais tous désactivés, donc aucun n'est proposé ici.
           Pour les réactiver, dans le SQL Editor de Supabase :
         </Body>
-        <Text style={{ fontFamily: fonts.body, color: colors.text, fontSize: 15 }}>
+        <Text style={{ fontFamily: fonts.body, color: colors.text, ...typo.caption }}>
           update program_templates set active = true;
         </Text>
         <Body muted>
@@ -189,7 +189,7 @@ export function AssignTemplateCard({
               ) : null}
               {confirming ? (
                 <View style={{ gap: 8 }}>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 17 }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontWeight: '600', color: colors.text, fontSize: 17 }}>
                     Assigner « {selected.title} » à partir du {start} ?
                   </Text>
                   <Row style={{ gap: 8 }}>

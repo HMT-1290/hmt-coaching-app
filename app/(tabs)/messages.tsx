@@ -47,7 +47,7 @@ function ChatCoach({ clientId }: { clientId: string }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Avatar name="Eric Domi" url={photo} />
           <View style={{ flex: 1 }}>
-            <Text style={{ fontFamily: fonts.head, color: colors.text, fontSize: 20 }}>ERIC DOMI</Text>
+            <Text style={{ fontFamily: fonts.head, fontWeight: '600', color: colors.text, fontSize: 20 }}>ERIC DOMI</Text>
             <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 16 }}>Ton coach HMT</Text>
           </View>
         </View>
@@ -171,7 +171,7 @@ function Conversations() {
                   <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm }}>
                     {/* 18 px et non 20 comme dans la liste de clients : ici le nom partage
                         sa ligne avec l'heure, et à 375 px « Ilaria GARGIULO » se coupait. */}
-                    <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.head, color: colors.text, ...typo.body }}>
+                    <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.head, fontWeight: '600', color: colors.text, ...typo.body }}>
                       {c.full_name ?? c.email}
                     </Text>
                     <Text style={{ fontFamily: fonts.body, color: colors.muted, ...typo.caption }}>{quand(c.last?.created_at)}</Text>
