@@ -26,38 +26,67 @@ npx wrangler pages deploy dist --project-name hmt-coaching   # ou upload de dist
 - **Thème** (`lib/theme.ts`) — l'app est **l'exception de la charte graphique** du vault,
   `~/HMT-Brain/01-marque/charte-graphique.md` **§ 10**. Les sections 1 à 9 de la charte valent
   pour tout le reste, pas pour l'app.
-  - **Fond noir, pas de bleu**, acté par Eric le 09.12 sur une maquette qu'il a choisie.
-    Remplace le bleu nuit du 04.12. Fond `#000000`, carte `#1C1C1E`, carte relevée et champs
-    `#2C2C2E`, bordure `#303032`, filet `#38383A`, texte blanc, gris `#A1A1A6`.
+  - **Fond CLAIR et corail**, acté par Eric le 23.12 sur un brief qu'il a fourni. Remplace
+    le fond noir du 09.12, qui remplaçait le bleu nuit du 04.12. Fond `#F0F3F8`, carte
+    `#FFFFFF`, surface secondaire et champs `#E9EEF5`, bordure `#E7EAF0`, filet `#ECEEF2`,
+    texte `#202124`, gris `#686A70`.
   - **Le logo reste bleu** : c'est sa marque, elle ne se redessine pas depuis un thème. C'est
     la seule tache bleue de l'app, avec les couleurs d'activité de `lib/agenda.ts`.
-  - **La règle de contraste à ne jamais enfreindre** : pas de blanc sur l'orange `#FF6600`
-    (2,94:1). Le texte posé sur un aplat orange est `onAccent`, c'est-à-dire **noir** (7,15:1).
-    Blanc-sur-orange a l'air juste et ne l'est pas : c'est la faute qui revient.
-  - Jetons : `accent` = `#FF6600` + `onAccent` = `#000000` · `focus` est orange, pas blanc ·
+  - **La règle de contraste à ne jamais enfreindre**, et elle s'est INVERSÉE le 23.12 :
+    sur l'aplat d'accent le texte est **blanc**, plus jamais noir. Tant que l'accent était
+    l'orange `#FF6600`, le blanc tombait à 2,94:1 et le noir tenait à 7,15:1. Sur le corail
+    `#C23741` c'est l'inverse — noir 3,69:1, blanc 5,36:1. La règle n'a pas changé, la
+    couleur en dessous si. Ne jamais recopier l'ancienne consigne sans mesurer.
+  - **DEUX corails, et c'est délibéré.** Le `#F04450` du brief ne peut ni être du texte
+    (3,72:1 sur blanc) ni en porter (blanc dessus : 3,72:1). Il échoue aux deux bouts.
+    D'où `accent` = `#C23741`, le corail lisible qui porte tout ce qui est écrit, et
+    `accentBright` = `#F04450`, réservé à ce qui ne porte AUCUN texte : anneau de calories,
+    barres de macros, pastilles. Sur un fond déjà teinté de corail, le texte prend
+    `accentInk` = `#A62F39` (5,06:1 au pire cas).
+  - **`danger` a dû quitter le rouge.** Avec une marque rouge, « rouge = attention » cesse
+    de fonctionner : `#C01025` n'était qu'à 16,7 de deltaE de l'accent, sous le seuil de 20
+    du projet. Il est passé au bordeaux `#7A1230`, à 27,4. Ce qui protège une suppression
+    reste sa confirmation, pas sa couleur.
+  - Jetons : `accent` = `#C23741` + `onAccent` = `#FFFFFF` · `focus` est corail, pas blanc ·
     `tintNeutral` pour les fonds d'avatar et d'encart neutre. **Les jetons bleus n'existent
     plus** : `brand`, `brandSoft`, `brandLight`, `brandDeep`, `onBrand`, `tintBrand`,
     `tintBrandSoft`, `bronze`. Les variantes de bouton `blue` et `onBrand` s'appellent
     maintenant `secondary` et `onAccent`.
-  - **L'orange est un accent, pas une couleur de texte.** Il porte le chiffre qui compte, le
-    lien, l'état actif, le bouton plein, les courbes. Le texte courant est blanc, le secondaire
-    gris, et le libellé d'un bouton NON plein est blanc — l'orange sur « Se déconnecter » ou
-    « Annuler » fait crier des gestes qui ne demandent rien.
-  - **Les bulles de messages envoyés sont orange** à texte noir. Essayées en `surfaceRaised`,
+  - **Le corail est un accent, pas une couleur de texte.** Il porte le chiffre qui compte, le
+    lien, l'état actif, le bouton plein, les courbes. Le texte courant est `text`, le
+    secondaire gris, et le libellé d'un bouton NON plein est `text` — du corail sur
+    « Se déconnecter » ou « Annuler » fait crier des gestes qui ne demandent rien.
+  - **Les bulles de messages envoyés sont corail** à texte blanc. Essayées en `surfaceRaised`,
     elles n'étaient qu'à 1,22:1 des bulles reçues : la conversation perdait ses deux voix.
-  - **Échelle typographique obligatoire** : `typo`. Corps 18 px, interlignage 1,6, **plancher
-    16 px**. Deux exceptions actées : libellés d'onglets et en-têtes de colonnes à 13 px.
+  - **Échelle typographique** : `typo`. **Changée le 23.12** pour celle du brief, sur décision
+    explicite d'Eric : corps **14 px**, secondaire 12 px. Elle remplace un corps de 18 px et
+    un **plancher de 16 px qui avait été posé pour une clientèle de 55 à 70 ans**. C'est une
+    perte de lisibilité assumée, pas un oubli : si un client s'en plaint, la remonter est un
+    seul fichier. Deux exceptions actées : libellés d'onglets et en-têtes de colonnes à 11 px.
     Cibles tactiles 48 px. Rien de tout ça ne dépend de la couleur du fond.
-  - **Pas d'ombre portée**, `shadow` est vide. Les cartes se tiennent par leur bordure et
-    par un filet de crête clair sur leur bord HAUT seulement (`lineHi`).
+  - **Les ombres sont de retour**, `shadow` n'est plus vide — Eric en a demandé davantage deux
+    fois de suite le 23.12, contre le « ombres très légères » du brief. `card`, `raised`,
+    `glow` et `glowSmall`. Les cartes gardent en plus leur filet de crête clair sur le bord
+    HAUT seulement (`lineHi`). Rayons : carte 24, bouton 20 (ce n'est PLUS une pilule),
+    champ 16, barre d'onglets flottante 35.
   - Toute couleur ajoutée doit atteindre 4,5:1 si elle porte du texte, 3:1 si c'est un
-    élément graphique. **Le pire cas n'est pas le fond noir mais la carte relevée `#2C2C2E`**,
-    et c'est lui qu'il faut mesurer. Le gris de la maquette, `#8E8E93`, y tombait à 4,27:1 :
-    il a fallu l'éclaircir à `#A1A1A6`. Une couleur relevée sur une image n'est pas vérifiée.
+    élément graphique. **Le pire cas n'est pas le fond mais la surface secondaire `#E9EEF5`**,
+    et c'est lui qu'il faut mesurer. Le gris du brief, `#85888F`, y tombait à 3,05:1 : il a
+    fallu l'assombrir à `#686A70`. Le passage du pavé `#F5F5F5` au `#E9EEF5` a fait tomber
+    d'un coup les **quinze** couleurs de catégorie entre 4,30 et 4,42:1 — six avatars, trois
+    activités, trois familles d'offres, l'eau — toutes réassombries. Changer un fond, c'est
+    remesurer tout ce qui se pose dessus. Une couleur relevée sur une image n'est pas vérifiée.
   - **Le fond vit à quatre endroits**, et ils doivent rester d'accord : `lib/theme.ts`,
     `app.json`, `public/manifest.json`, `scripts-postbuild.mjs`. Les trois derniers avaient
     été oubliés pendant trois changements de palette.
-  - **Inter seul**, deux graisses. Figtree retiré le 29.11 : son fichier renvoyait du HTML,
+  - **AUCUNE police chargée depuis le 23.12.** `fonts` sert une pile système
+    (`ui-sans-serif, system-ui, -apple-system, ...`), les graisses sont explicites via
+    `weights`. `document.fonts.size` vaut donc 0 et il n'y a plus de TTF dans
+    `assets/vendor/` : leur absence ne prouve plus rien. La garde de polices de
+    `app/_layout.tsx` a été retirée faute d'objet. **Si une police revient un jour**, la
+    garde doit revenir AVEC son délai de 1,5 s et ne jamais redevenir bloquante, pour la
+    raison ci-dessous, et le paragraphe suivant redevient valable tel quel.
+  - ~~**Inter seul**~~, deux graisses. Figtree retiré le 29.11 : son fichier renvoyait du HTML,
     `FontFace` échouait, `useFonts` ne se résolvait jamais et la garde bloquait tout le routeur,
     d'où un écran blanc en production. La garde a depuis un délai de 1,5 s dans `app/_layout.tsx` :
     **ne jamais la rendre bloquante à nouveau**. **Corrigé le 12.12** : la note du 03.12 qui disait que les
@@ -92,7 +121,19 @@ Pour regarder le rendu : `python3 -m http.server 4173 --directory dist`. Le serv
   - Cours collectifs 45 min, 6 places, Versoix ; PT 45 min ; créneaux PT « Visio, Nations ou Versoix » (`FLEX_LOCATION`)
 - Offres et paiements SumUp (liens manuels + validation coach) : `components/OffersSection.tsx`, table `offers`, `passes`
 - Ajout à l'agenda du téléphone (.ics / Google Agenda) : `lib/calendar.ts`
-- Hydratation & sommeil : `components/DailyTracker.tsx`, table `daily_logs`
+- Hydratation, sommeil **et pas** : `components/DailyTracker.tsx`, table `daily_logs`
+  (`water_ml`, `sleep_hours`, `sleep_quality`, `steps`). Les pas se saisissent à la main,
+  objectif fixe à 10 000 ; `steps` est NULLABLE, à la différence de `water_ml` — zéro pas et
+  « pas encore saisi » ne sont pas la même chose, un zéro par défaut fausserait la moyenne.
+  **Sur react-native-web, `onEndEditing` n'est JAMAIS appelé** : toute saisie qui part quand
+  on quitte un champ s'écrit sur `onBlur`. Le bug est invisible si on regarde le champ, il
+  ne se voit que sur la valeur recalculée à côté
+- Accueil client redessiné le 23.12 sur le brief « suivi santé premium » : `components/HomeCards.tsx`
+  (carte de bilans, carte nutrition avec anneau et macros), `lib/pending.ts` (ce qui attend
+  vraiment le client, 0 à 3 items, la carte disparaît à 0), `lib/unread.ts` (pastille de non-lus).
+  Barre d'onglets flottante : Nutrition y est entrée, **Progrès en est sorti** et n'est plus
+  atteignable que par la carte « Mes progrès » de l'accueil — ne pas la retirer sans lui
+  donner une autre porte
 - Tableau de bord coach : `app/statistiques.tsx`
 - Programmes types assignables : `components/AssignTemplateCard.tsx`, tables `program_templates`, `template_sessions`, `template_items`, RPC `assign_template`
   - 8 modèles (4 objectifs x homme/femme), 12 semaines en 3 blocs de 4, volume réduit de 40 % la 4e semaine de chaque bloc
@@ -118,5 +159,14 @@ Online coaching 1 mois 300 CHF / 3 mois 780 CHF · Carte 5 cours 200 CHF (45 j) 
 - CGV et confidentialité à faire relire par un juriste (forme juridique, TVA, responsabilité).
 - Paiement intégré (SumUp Online / TWINT ou Stripe) pour activer les cartes automatiquement.
 - Publication App Store / Play Store (EAS) : Apple 99 USD/an, Google 25 USD une fois ; vente de ressources numériques sur iPhone = règles Apple (achats intégrés) à étudier.
-- Montres connectées (Apple Santé / Google Fit), comptes pour d'autres coachs (ex. yoga), un seul agenda (Resadmin tourne encore en parallèle).
+- **Montres connectées — vérifié le 23.12, et c'est plus fermé qu'il n'y paraît.** Apple Santé
+  est hors de portée d'une PWA : HealthKit vit sur l'appareil et n'a aucune API web, tous les
+  contournements publics passent par du natif. Google Fit, la seule porte REST, ferme :
+  inscriptions coupées depuis mai 2024, support garanti jusqu'à fin 2026 seulement, et Google
+  écrit qu'il n'y a **pas** de successeur REST (Health Connect est on-device uniquement).
+  Restent les montres à cloud propre — Garmin, Withings, Polar, Fitbit — qui s'ouvrent en OAuth
+  depuis le web, sans app native : compte développeur par marque, Edge Function pour les jetons,
+  compter 1 à 1,5 jour par marque, et ça ne sert que les porteurs de cette marque. Pour la
+  majorité des clients, qui sont sur iPhone, la vraie réponse est la publication native via EAS.
+- Comptes pour d'autres coachs (ex. yoga), un seul agenda (Resadmin tourne encore en parallèle).
 - Parcours client à tester avec un vrai compte client (réservation, liste d'attente, CGV, hydratation).
