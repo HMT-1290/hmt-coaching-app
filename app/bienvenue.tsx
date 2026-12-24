@@ -72,8 +72,8 @@ export default function Bienvenue() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       {/* Halos de couleur en fond */}
-      <View pointerEvents="none" style={{ position: 'absolute', top: -120, left: -100, width: 320, height: 320, borderRadius: 160, backgroundColor: 'rgba(255,102,0,0.10)' }} />
-      <View pointerEvents="none" style={{ position: 'absolute', top: 260, right: -140, width: 300, height: 300, borderRadius: 150, backgroundColor: 'rgba(255,102,0,0.07)' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', top: -120, left: -100, width: 320, height: 320, borderRadius: 160, backgroundColor: colors.accentHalo }} />
+      <View pointerEvents="none" style={{ position: 'absolute', top: 260, right: -140, width: 300, height: 300, borderRadius: 150, backgroundColor: colors.accentHaloSoft }} />
 
       {/* La marge basse était un nombre écrit à la main (130). La barre fixe mesure plus
           que ça dès que sa phrase passe sur deux lignes, et la dernière carte disparaissait

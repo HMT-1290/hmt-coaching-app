@@ -26,7 +26,7 @@ export function DeleteClientCard({ clientId, name }: { clientId: string; name: s
   }
 
   return (
-    <Card style={{ borderColor: 'rgba(255,138,122,0.45)' }}>
+    <Card style={{ borderColor: colors.dangerLine }}>
       <Label>Supprimer le compte</Label>
       {!open ? (
         <>

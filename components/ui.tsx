@@ -25,7 +25,7 @@ function useHover() {
  * au point qu'on ne le voit pas en le cherchant, et tres visible quand il manque —
  * sans lui, l'en-tete et le titre flottent sur du vide.
  *
- * Chez eux le lavis est rose, parce que leur marque est rouge. Ici il est bleu.
+ * Il prend `colors.accent`, donc il suit la marque : rouge depuis le 23.12.
  * Opacite max 0,07 : assez pour exister, trop peu pour toucher un contraste.
  */
 function Lavis() {

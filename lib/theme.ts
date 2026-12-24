@@ -71,6 +71,20 @@ export const colors = {
   onAccent: '#FFFFFF',
   accentTint: 'rgba(240,68,80,0.12)',
   accentTintSoft: 'rgba(240,68,80,0.07)',
+  /**
+   * Le HALO decoratif : les deux grands disques du haut de l'ecran d'accueil.
+   *
+   * Ils etaient ecrits en dur, `rgba(255,102,0,0.10)`, et sont restes a l'orange
+   * pendant tout le passage au fond clair. Sur du noir un orange a 10 % etait un
+   * halo chaud qu'on ne voyait pas ; sur du #F0F3F8 il devenait deux cercles peche
+   * a bord net, qui se lisent comme un defaut d'affichage et non comme un decor.
+   *
+   * L'alpha est plus BAS que celui des `accentTint` : un disque de 320 px sans
+   * degrade montre son bord des qu'on le voit, donc la discretion ne peut venir
+   * que de l'opacite. Mesure sur le rendu : 0,12 se lit encore rose, 0,06 non.
+   */
+  accentHalo: 'rgba(194,55,65,0.06)',
+  accentHaloSoft: 'rgba(194,55,65,0.04)',
   accentLine: 'rgba(194,55,65,0.38)',
   /**
    * Corail pose SUR une teinte de corail : pastille d'onglet actif, encart corail.
